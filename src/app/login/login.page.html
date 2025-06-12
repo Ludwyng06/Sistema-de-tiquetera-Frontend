@@ -1,0 +1,145 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>
+      Tiquetera App
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="login-container">
+    <div class="logo-container">
+      <ion-icon name="restaurant-outline" class="logo-icon"></ion-icon>
+      <h1>Tiquetera Restaurant</h1>
+      <p>Sistema de gestión de tiqueteras</p>
+    </div>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-segment (ionChange)="segmentChanged($event)" [value]="segmentType" mode="ios" class="login-segment">
+          <ion-segment-button value="empleado">
+            <ion-icon name="people-outline"></ion-icon>
+            <ion-label>Empleado</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="cliente">
+            <ion-icon name="person-outline"></ion-icon>
+            <ion-label>Cliente</ion-label>
+          </ion-segment-button>
+        </ion-segment>
+      </ion-card-header>
+
+      <ion-card-content>
+        <!-- Formulario de empleados -->
+        <div *ngIf="segmentType === 'empleado'" class="form-container">
+          <form [formGroup]="loginForm" (ngSubmit)="onLoginSubmit()">
+            <ion-item>
+              <ion-label position="floating">Usuario</ion-label>
+              <ion-input type="text" formControlName="usuario" placeholder="Ingrese su usuario"></ion-input>
+              <ion-icon name="person" slot="start"></ion-icon>
+            </ion-item>
+            <div class="validation-error" *ngIf="loginForm.get('usuario')?.touched && loginForm.get('usuario')?.errors?.['required']">
+              El usuario es requerido
+            </div>
+
+            <ion-item>
+              <ion-label position="floating">Contraseña</ion-label>
+              <ion-input type="password" formControlName="contrasena" placeholder="Ingrese su contraseña"></ion-input>
+              <ion-icon name="lock-closed" slot="start"></ion-icon>
+            </ion-item>
+            <div class="validation-error" *ngIf="loginForm.get('contrasena')?.touched && loginForm.get('contrasena')?.errors?.['required']">
+              La contraseña es requerida
+            </div>
+            <div class="validation-error" *ngIf="loginForm.get('contrasena')?.touched && loginForm.get('contrasena')?.errors?.['minlength']">
+              La contraseña debe tener al menos 6 caracteres
+            </div>
+
+            <ion-button expand="block" type="submit" [disabled]="loginForm.invalid || loading" class="ion-margin-top">
+              <ion-spinner *ngIf="loading"></ion-spinner>
+              <span *ngIf="!loading">Iniciar Sesión</span>
+            </ion-button>
+
+            <div class="forgot-password">
+              <ion-button fill="clear" size="small" (click)="forgotPassword()">
+                ¿Olvidaste tu contraseña?
+              </ion-button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Formulario de clientes -->
+        <div *ngIf="segmentType === 'cliente'" class="form-container">
+          <form [formGroup]="loginForm" (ngSubmit)="onLoginSubmit()">
+            <ion-item>
+              <ion-label position="floating">Usuario</ion-label>
+              <ion-input type="text" formControlName="usuario" placeholder="Ingrese su usuario"></ion-input>
+              <ion-icon name="person" slot="start"></ion-icon>
+            </ion-item>
+            <div class="validation-error" *ngIf="loginForm.get('usuario')?.touched && loginForm.get('usuario')?.errors?.['required']">
+              El usuario es requerido
+            </div>
+
+            <ion-item>
+              <ion-label position="floating">Contraseña</ion-label>
+              <ion-input type="password" formControlName="contrasena" placeholder="Ingrese su contraseña"></ion-input>
+              <ion-icon name="lock-closed" slot="start"></ion-icon>
+            </ion-item>
+            <div class="validation-error" *ngIf="loginForm.get('contrasena')?.touched && loginForm.get('contrasena')?.errors?.['required']">
+              La contraseña es requerida
+            </div>
+            <div class="validation-error" *ngIf="loginForm.get('contrasena')?.touched && loginForm.get('contrasena')?.errors?.['minlength']">
+              La contraseña debe tener al menos 6 caracteres
+            </div>
+
+            <ion-button expand="block" type="submit" [disabled]="loginForm.invalid || loading" class="ion-margin-top">
+              <ion-spinner *ngIf="loading"></ion-spinner>
+              <span *ngIf="!loading">Iniciar Sesión</span>
+            </ion-button>
+
+            <div class="forgot-password">
+              <ion-button fill="clear" size="small" (click)="forgotPassword()">
+                ¿Olvidaste tu contraseña?
+              </ion-button>
+            </div>
+          </form>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card class="test-accounts">
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="information-circle-outline"></ion-icon>
+          Cuentas de demostración
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="4">
+              <ion-badge color="primary">Administrador</ion-badge>
+              <p>admin / admin123</p>
+            </ion-col>
+            <ion-col size="4">
+              <ion-badge color="secondary">Mesero</ion-badge>
+              <p>mesero / mesero123</p>
+            </ion-col>
+            <ion-col size="4">
+              <ion-badge color="tertiary">Cajero</ion-badge>
+              <p>cajero / cajero123</p>
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col size="12" class="ion-text-center">
+              <ion-badge color="success">Cliente</ion-badge>
+              <p>cliente / cliente123</p>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <div class="version-info">
+      <p>Versión 1.0.0</p>
+    </div>
+  </div>
+</ion-content> 

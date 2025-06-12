@@ -1,0 +1,54 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Panel de Mesero</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="logout()">
+        <ion-icon name="log-out" slot="start"></ion-icon>
+        Cerrar sesión
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <!-- Saludo al usuario -->
+  <div class="user-greeting">
+    <h2>Bienvenido, {{ currentUser?.nombre || 'Mesero' }}</h2>
+    <p>Área de Meseros</p>
+  </div>
+
+  <!-- Tarjetas de menú principal -->
+  <div class="menu-grid">
+    <ion-card *ngFor="let item of menuItems" (click)="navigateTo(item.route)" class="menu-card">
+      <ion-card-content class="ion-text-center">
+        <ion-icon [name]="item.icon" class="menu-icon"></ion-icon>
+        <h3>{{ item.title }}</h3>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Sección de estado actual -->
+  <div class="status-section">
+    <h3>Estado Actual</h3>
+    <ion-list>
+      <ion-item>
+        <ion-label>
+          <h2>Mesas asignadas</h2>
+          <p>5 mesas</p>
+        </ion-label>
+      </ion-item>
+      <ion-item>
+        <ion-label>
+          <h2>Pedidos activos</h2>
+          <p>3 pedidos</p>
+        </ion-label>
+      </ion-item>
+      <ion-item>
+        <ion-label>
+          <h2>Última actividad</h2>
+          <p>Pedido #32 - 10 minutos atrás</p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+  </div>
+</ion-content> 
