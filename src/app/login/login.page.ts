@@ -61,6 +61,13 @@ export class LoginPage implements OnInit {
       return;
     }
 
+    // Esperar a que el storage esté listo antes de continuar
+    if ((this.authService as any).storageReady === false) {
+      if (this.authService.initStorage) {
+        await this.authService.initStorage();
+      }
+    }
+
     this.loading = true;
     const loading = await this.loadingCtrl.create({
       message: 'Iniciando sesión...',
@@ -77,7 +84,6 @@ export class LoginPage implements OnInit {
       error: async (error) => {
         loading.dismiss();
         this.loading = false;
-        
         const alert = await this.alertCtrl.create({
           header: 'Error',
           message: error.error?.message || 'Error al iniciar sesión',

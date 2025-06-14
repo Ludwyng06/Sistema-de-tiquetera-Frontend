@@ -1,12 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule, ModalController, AlertController, ToastController } from '@ionic/angular';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormControl } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormControl, AbstractControl, ValidationErrors } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TiqueteraService } from '../../services/tiquetera.service';
 import { AuthService, User } from '../../services/auth.service';
 import { UserService, UserDTO } from '../../services/users.service';
-import { debounceTime, distinctUntilChanged, finalize } from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, finalize, map, switchMap, first } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
 
 @Component({
   selector: 'app-tiquetera-crear',
@@ -26,6 +27,7 @@ export class TiqueteraCrearComponent implements OnInit {
   usuarios: User[] = []; // Lista de usuarios con rol 'cliente'
   filteredUsuarios: User[] = [];
   searching = false;
+  selectedClienteNombre: string = '';
 
   constructor(
     private tiqueteraService: TiqueteraService,
@@ -40,15 +42,24 @@ export class TiqueteraCrearComponent implements OnInit {
     this.tiqueteraForm = this.fb.group({
       cliente_id: ['', Validators.required],
       cantidadTickets: [30, [Validators.required, Validators.min(1)]],
-      fechaVencimiento: [null]
+      fechaVencimiento: [null],
+      price: [225000, [Validators.required, Validators.min(1)]]
     });
 
     this.userForm = this.fb.group({
-      username: ['', [Validators.required, Validators.minLength(4)]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
-      nombre: ['', [Validators.required]],
-      cedula: ['', [Validators.required]],
-      pin: ['', [Validators.required, Validators.minLength(4), Validators.maxLength(4)]]
+      nombre: ['', {
+        validators: [Validators.required],
+        asyncValidators: [this.nombreDisponibleValidator.bind(this)],
+        updateOn: 'change'
+      }],
+      usuario: ['', {
+        validators: [Validators.required],
+        asyncValidators: [this.usuarioDisponibleValidator.bind(this)],
+        updateOn: 'change'
+      }],
+      contrasena: ['', Validators.required],
+      cedula: ['', Validators.required],
+      pin: ['', Validators.required]
     });
   }
 
@@ -95,29 +106,42 @@ export class TiqueteraCrearComponent implements OnInit {
       });
   }
 
+  nombreDisponibleValidator(control: AbstractControl): Observable<ValidationErrors | null> {
+    if (!control.value || !control.value.trim()) {
+      return of(null);
+    }
+    return this.userService.checkNombreExists(control.value.trim()).pipe(
+      map(exists => exists ? { nombreOcupado: true } : null),
+      first()
+    );
+  }
+
+  usuarioDisponibleValidator(control: AbstractControl): Observable<ValidationErrors | null> {
+    if (!control.value || !control.value.trim()) {
+      return of(null);
+    }
+    return this.userService.checkUsernameExists(control.value.trim()).pipe(
+      map(exists => exists ? { usuarioOcupado: true } : null),
+      first()
+    );
+  }
+
   searchUsers(query: string) {
     if (!query || query.trim() === '') {
       this.filteredUsuarios = [];
       return;
     }
-
     this.searching = true;
-    console.log('Buscando usuarios con query:', query);
-    
-    // Buscar usuarios por nombre en el backend
     this.userService.searchByName(query)
-      .pipe(finalize(() => this.searching = false))
+      .pipe(
+        finalize(() => this.searching = false),
+        map(users => users.filter(u => u.nombre?.toLowerCase().includes(query.toLowerCase())))
+      )
       .subscribe({
         next: (usuarios) => {
-          console.log('Usuarios encontrados:', usuarios);
           this.filteredUsuarios = usuarios;
         },
         error: (error) => {
-          console.error('Error en búsqueda de usuarios:', error);
-          console.error('Status:', error.status);
-          console.error('Mensaje:', error.message);
-          console.error('Error completo:', error);
-          // En caso de error, usar búsqueda local como respaldo
           this.filteredUsuarios = this.userService.searchByNameMock(query);
           this.showErrorToast('Error en la búsqueda. Mostrando resultados locales.');
         }
@@ -126,6 +150,7 @@ export class TiqueteraCrearComponent implements OnInit {
 
   selectUser(user: User) {
     this.tiqueteraForm.patchValue({ cliente_id: user.id });
+    this.selectedClienteNombre = user.nombre;
     this.filteredUsuarios = [];
     this.searchControl.setValue(user.nombre, { emitEvent: false });
   }
@@ -139,31 +164,23 @@ export class TiqueteraCrearComponent implements OnInit {
 
   async createUser() {
     if (this.userForm.invalid) return;
-    
     this.loading = true;
-    
-    const userData: UserDTO = {
-      ...this.userForm.value,
-      rol: 'cliente',
-      activo: true
+    const userData = {
+      nombre: this.userForm.value.nombre,
+      usuario: this.userForm.value.usuario,
+      contrasena: this.userForm.value.contrasena,
+      cedula: this.userForm.value.cedula,
+      pin: this.userForm.value.pin,
+      // rol y activo no son necesarios, el backend lo fuerza a cliente
     };
-    
-    // Crear usuario en el backend
     this.userService.create(userData)
       .pipe(finalize(() => this.loading = false))
       .subscribe({
         next: (nuevoUsuario) => {
-          // Añadir a la lista local
           this.usuarios = [...this.usuarios, nuevoUsuario];
-          
-          // Seleccionar el nuevo usuario
           this.tiqueteraForm.patchValue({ cliente_id: nuevoUsuario.id });
-          
-          // Ocultar el formulario
           this.showUserForm = false;
           this.userForm.reset();
-          
-          // Mostrar mensaje de éxito
           this.toastCtrl.create({
             message: 'Usuario creado exitosamente',
             duration: 2000,
@@ -176,7 +193,6 @@ export class TiqueteraCrearComponent implements OnInit {
           if (error.error?.message) {
             mensajeError = error.error.message;
           }
-          
           this.alertCtrl.create({
             header: 'Error',
             message: mensajeError,
@@ -192,8 +208,10 @@ export class TiqueteraCrearComponent implements OnInit {
     this.loading = true;
     const formData = {
       cliente_id: this.tiqueteraForm.value.cliente_id,
+      nombreCliente: this.selectedClienteNombre,
       saldoInicial: this.tiqueteraForm.value.cantidadTickets, // Mapeamos cantidadTickets a saldoInicial
-      fechaVencimiento: this.tiqueteraForm.value.fechaVencimiento
+      fechaVencimiento: this.tiqueteraForm.value.fechaVencimiento,
+      price: this.tiqueteraForm.value.price
     };
     
     // Crear tiquetera en el backend

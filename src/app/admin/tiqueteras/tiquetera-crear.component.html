@@ -69,69 +69,83 @@
           </ion-note>
         </ion-item>
 
-        <!-- Formulario para crear nuevo usuario -->
-        <div *ngIf="showUserForm">
-          <form [formGroup]="userForm" (ngSubmit)="createUser()">
-            <ion-item>
-              <ion-label position="floating">Nombre completo</ion-label>
-              <ion-input type="text" formControlName="nombre"></ion-input>
-              <ion-note slot="error" *ngIf="userForm.get('nombre')?.touched && userForm.get('nombre')?.errors?.['required']">
-                El nombre es requerido
-              </ion-note>
-            </ion-item>
+        <!-- Formulario para crear nuevo usuario (fuera del form principal) -->
+        <div *ngIf="showUserForm" [formGroup]="userForm">
+          <ion-card>
+            <ion-card-header>
+              <ion-card-title>Crear Nuevo Usuario</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              <ion-item>
+                <ion-label position="floating">Nombre completo</ion-label>
+                <ion-input type="text" formControlName="nombre"></ion-input>
+              </ion-item>
+              <div style="min-height: 25px; padding-left: 16px;" *ngIf="userForm.get('nombre')?.invalid && (userForm.get('nombre')?.dirty || userForm.get('nombre')?.touched)">
+                <ion-note color="danger" style="font-size: 1em; font-weight: bold;">
+                  <span *ngIf="userForm.get('nombre')?.hasError('required')">
+                    El nombre completo es obligatorio.
+                  </span>
+                  <span *ngIf="userForm.get('nombre')?.hasError('nombreOcupado')">
+                    Ya existe un cliente con este nombre.
+                  </span>
+                </ion-note>
+              </div>
 
-            <ion-item>
-              <ion-label position="floating">Nombre de usuario</ion-label>
-              <ion-input type="text" formControlName="username"></ion-input>
-              <ion-note slot="error" *ngIf="userForm.get('username')?.touched && userForm.get('username')?.errors?.['required']">
-                El nombre de usuario es requerido
-              </ion-note>
-              <ion-note slot="error" *ngIf="userForm.get('username')?.touched && userForm.get('username')?.errors?.['minlength']">
-                El nombre de usuario debe tener al menos 4 caracteres
-              </ion-note>
-            </ion-item>
+              <ion-item>
+                <ion-label position="floating">Nombre de usuario</ion-label>
+                <ion-input type="text" formControlName="usuario"></ion-input>
+              </ion-item>
+              <div style="min-height: 25px; padding-left: 16px;" *ngIf="userForm.get('usuario')?.invalid && (userForm.get('usuario')?.dirty || userForm.get('usuario')?.touched)">
+                <ion-note color="danger" style="font-size: 1em; font-weight: bold;">
+                  <span *ngIf="userForm.get('usuario')?.hasError('required')">
+                    El nombre de usuario es obligatorio.
+                  </span>
+                  <span *ngIf="userForm.get('usuario')?.hasError('usuarioOcupado')">
+                    Este nombre de usuario ya está registrado.
+                  </span>
+                </ion-note>
+              </div>
 
-            <ion-item>
-              <ion-label position="floating">Contraseña</ion-label>
-              <ion-input type="password" formControlName="password"></ion-input>
-              <ion-note slot="error" *ngIf="userForm.get('password')?.touched && userForm.get('password')?.errors?.['required']">
-                La contraseña es requerida
-              </ion-note>
-              <ion-note slot="error" *ngIf="userForm.get('password')?.touched && userForm.get('password')?.errors?.['minlength']">
-                La contraseña debe tener al menos 6 caracteres
-              </ion-note>
-            </ion-item>
-
-            <ion-item>
-              <ion-label position="floating">Cédula</ion-label>
-              <ion-input type="text" formControlName="cedula"></ion-input>
-              <ion-note slot="error" *ngIf="userForm.get('cedula')?.touched && userForm.get('cedula')?.errors?.['required']">
-                La cédula es requerida
-              </ion-note>
-            </ion-item>
-
-            <ion-item>
-              <ion-label position="floating">PIN (4 dígitos)</ion-label>
-              <ion-input type="password" maxlength="4" formControlName="pin"></ion-input>
-              <ion-note slot="error" *ngIf="userForm.get('pin')?.touched && userForm.get('pin')?.errors?.['required']">
-                El PIN es requerido
-              </ion-note>
-              <ion-note slot="error" *ngIf="userForm.get('pin')?.touched && 
-                  (userForm.get('pin')?.errors?.['minlength'] || userForm.get('pin')?.errors?.['maxlength'])">
-                El PIN debe tener 4 dígitos
-              </ion-note>
-            </ion-item>
-
-            <ion-button 
-              expand="block" 
-              type="submit" 
-              [disabled]="userForm.invalid || loading"
-              class="ion-margin-top">
-              <ion-spinner *ngIf="loading"></ion-spinner>
-              <span *ngIf="!loading">Crear Usuario</span>
-            </ion-button>
-          </form>
+              <ion-item>
+                <ion-label position="floating">Contraseña</ion-label>
+                <ion-input type="password" formControlName="contrasena"></ion-input>
+                <ion-note slot="error" *ngIf="userForm.get('contrasena')?.touched && userForm.get('contrasena')?.errors?.['required']">
+                  La contraseña es requerida
+                </ion-note>
+                <ion-note slot="error" *ngIf="userForm.get('contrasena')?.touched && userForm.get('contrasena')?.errors?.['minlength']">
+                  La contraseña debe tener al menos 6 caracteres
+                </ion-note>
+              </ion-item>
+              <ion-item>
+                <ion-label position="floating">Cédula</ion-label>
+                <ion-input type="text" formControlName="cedula"></ion-input>
+                <ion-note slot="error" *ngIf="userForm.get('cedula')?.touched && userForm.get('cedula')?.errors?.['required']">
+                  La cédula es requerida
+                </ion-note>
+              </ion-item>
+              <ion-item>
+                <ion-label position="floating">PIN (4 dígitos)</ion-label>
+                <ion-input type="password" maxlength="4" formControlName="pin"></ion-input>
+                <ion-note slot="error" *ngIf="userForm.get('pin')?.touched && userForm.get('pin')?.errors?.['required']">
+                  El PIN es requerido
+                </ion-note>
+                <ion-note slot="error" *ngIf="userForm.get('pin')?.touched && 
+                    (userForm.get('pin')?.errors?.['minlength'] || userForm.get('pin')?.errors?.['maxlength'])">
+                  El PIN debe tener 4 dígitos
+                </ion-note>
+              </ion-item>
+              <ion-button 
+                expand="block" 
+                [disabled]="userForm.invalid || loading"
+                class="ion-margin-top"
+                (click)="createUser()">
+                <ion-spinner *ngIf="loading"></ion-spinner>
+                <span *ngIf="!loading">Crear Usuario</span>
+              </ion-button>
+            </ion-card-content>
+          </ion-card>
         </div>
+        <!-- Fin del formulario de usuario -->
         
         <!-- Resto del formulario de tiquetera -->
         <ion-item>
@@ -143,6 +157,18 @@
           </ion-note>
           <ion-note slot="error" *ngIf="tiqueteraForm.get('cantidadTickets')?.hasError('min') && tiqueteraForm.get('cantidadTickets')?.touched">
             La cantidad de tickets debe ser mayor a cero
+          </ion-note>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Precio (COP)</ion-label>
+          <ion-input type="number" formControlName="price"></ion-input>
+          <ion-note slot="helper">Precio total de la tiquetera (por defecto: 225.000)</ion-note>
+          <ion-note slot="error" *ngIf="tiqueteraForm.get('price')?.hasError('required') && tiqueteraForm.get('price')?.touched">
+            El precio es requerido
+          </ion-note>
+          <ion-note slot="error" *ngIf="tiqueteraForm.get('price')?.hasError('min') && tiqueteraForm.get('price')?.touched">
+            El precio debe ser mayor a cero
           </ion-note>
         </ion-item>
 

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
-import { map, tap, catchError } from 'rxjs/operators';
+import { BehaviorSubject, Observable, of, throwError, from } from 'rxjs';
+import { map, tap, catchError, switchMap } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { ToastController } from '@ionic/angular';
 import { environment } from '../../environments/environment';
@@ -71,7 +71,7 @@ export class AuthService {
 
     return this.http.post<AuthResponse>(`${environment.apiUrl}/auth/login`, backendCredentials)
       .pipe(
-        tap(async response => {
+        switchMap(response => {
           console.log('Respuesta del backend:', response);
           const user: User = {
             id: response.user.id,
@@ -79,12 +79,16 @@ export class AuthService {
             nombre: response.user.nombre,
             rol: response.user.role
           };
-
-          await this.storeAuthData({
+          // Esperar a que se guarde el token antes de emitir el resultado
+          return from(this.storeAuthData({
             token: response.access_token,
             user: user
-          });
-          this.currentUserSubject.next(user);
+          })).pipe(
+            map(() => {
+              this.currentUserSubject.next(user);
+              return response;
+            })
+          );
         }),
         catchError(async (error: HttpErrorResponse) => {
           console.error('Error en login:', error);

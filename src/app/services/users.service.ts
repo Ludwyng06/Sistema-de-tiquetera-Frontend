@@ -3,13 +3,13 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { User } from './auth.service';
+import { map } from 'rxjs/operators';
 
 export interface UserDTO {
   id?: string;
-  username: string;
-  password?: string;
   nombre: string;
-  rol: string;
+  usuario: string;
+  contrasena: string;
   cedula?: string;
   pin?: string;
   activo?: boolean;
@@ -38,9 +38,9 @@ export class UserService {
   create(user: UserDTO): Observable<User> {
     // Mapear al formato esperado por el backend
     const backendUser = {
-      username: user.username,
-      password: user.password,
-      role: user.rol,
+      nombre: user.nombre,
+      usuario: user.usuario,
+      contrasena: user.contrasena,
       cedula: user.cedula,
       pin: user.pin
     };
@@ -50,8 +50,7 @@ export class UserService {
   update(id: string, user: Partial<UserDTO>): Observable<User> {
     // Mapear al formato esperado por el backend
     const backendUser = {
-      password: user.password,
-      role: user.rol,
+      contrasena: user.contrasena,
       isActive: user.activo,
       cedula: user.cedula,
       pin: user.pin
@@ -90,5 +89,15 @@ export class UserService {
     return this.getUsersMock().filter(user => 
       user.nombre.toLowerCase().includes(lowerName)
     );
+  }
+
+  checkUsernameExists(username: string): Observable<boolean> {
+    return this.http.get<{ exists: boolean }>(`${this.apiUrl}/exists/usuario/${encodeURIComponent(username)}`)
+      .pipe(map(res => res.exists));
+  }
+
+  checkNombreExists(nombre: string): Observable<boolean> {
+    return this.http.get<{ exists: boolean }>(`${this.apiUrl}/exists/nombre/${encodeURIComponent(nombre)}`)
+      .pipe(map(res => res.exists));
   }
 } 
