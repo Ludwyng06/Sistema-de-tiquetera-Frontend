@@ -21,11 +21,11 @@
       <ion-col size="12" size-md="6">
         <ion-item>
           <ion-label>Estado</ion-label>
-          <ion-select [(ngModel)]="filtroEstado" (ionChange)="applyFilters()">
-            <ion-select-option value="todas">Todas</ion-select-option>
-            <ion-select-option value="disponible">Disponibles</ion-select-option>
-            <ion-select-option value="ocupada">Ocupadas</ion-select-option>
-            <ion-select-option value="reservada">Reservadas</ion-select-option>
+          <ion-select [(ngModel)]="filtroEstadoId" (ionChange)="applyFilters()">
+            <ion-select-option [value]="null">Todas</ion-select-option>
+            <ion-select-option *ngFor="let estado of estados" [value]="estado.id">
+              {{ estado.nombre | titlecase }}
+            </ion-select-option>
           </ion-select>
         </ion-item>
       </ion-col>
@@ -65,7 +65,7 @@
             <ion-card-subtitle>
               Mesa {{ mesa.numero }}
               <ion-badge [color]="getEstadoColor(mesa.estado)" class="ion-float-right">
-                {{ mesa.estado }}
+                {{ mesa.estado.nombre | titlecase }}
               </ion-badge>
             </ion-card-subtitle>
             <ion-card-title>{{ mesa.zona }}</ion-card-title>
@@ -81,7 +81,7 @@
                 </ion-col>
               </ion-row>
               
-              <ion-row *ngIf="mesa.estado === 'ocupada'">
+              <ion-row *ngIf="mesa.estado?.nombre === 'ocupada'">
                 <ion-col>
                   <ion-label>
                     <ion-icon name="time"></ion-icon>
@@ -106,7 +106,6 @@
                     fill="clear" 
                     color="danger" 
                     size="small"
-                    [disabled]="mesa.estado !== 'disponible'"
                     (click)="confirmDeleteMesa(mesa)">
                     Eliminar
                   </ion-button>
@@ -135,4 +134,44 @@
       <ion-icon name="add"></ion-icon>
     </ion-fab-button>
   </ion-fab>
+
+  <!-- Modal para Crear/Editar Mesa -->
+  <ion-modal [isOpen]="showForm" (didDismiss)="cancelarForm()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>{{ editMode ? 'Editar Mesa' : 'Nueva Mesa' }}</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="cancelarForm()">Cerrar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <form [formGroup]="mesaForm" (ngSubmit)="guardarMesa()">
+          <ion-item>
+            <ion-label position="floating">Número</ion-label>
+            <ion-input type="number" formControlName="numero"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label position="floating">Capacidad</ion-label>
+            <ion-input type="number" formControlName="capacidad"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label position="floating">Zona</ion-label>
+            <ion-input type="text" formControlName="zona"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label>Estado</ion-label>
+            <ion-select formControlName="estado" interface="popover">
+              <ion-select-option *ngFor="let estado of estados" [value]="estado.id">{{ estado.nombre | titlecase }}</ion-select-option>
+            </ion-select>
+          </ion-item>
+          <div class="ion-text-end ion-margin-top">
+            <ion-button fill="clear" color="medium" type="button" (click)="cancelarForm()">Cancelar</ion-button>
+            <ion-button fill="solid" color="primary" type="submit" [disabled]="mesaForm.invalid">Guardar</ion-button>
+          </div>
+        </form>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
 </ion-content> 

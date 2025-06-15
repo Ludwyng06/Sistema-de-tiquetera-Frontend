@@ -19,8 +19,8 @@ import { CommonModule } from '@angular/common';
 })
 export class LoginPage implements OnInit {
   loginForm!: FormGroup;
-  segmentType = 'empleado';
   loading = false;
+  loginError = false;
 
   constructor(
     private fb: FormBuilder,
@@ -33,7 +33,6 @@ export class LoginPage implements OnInit {
   }
 
   ngOnInit() {
-    // Verificar si ya hay sesión activa
     if (this.authService.isAuthenticated()) {
       this.redirectBasedOnRole();
     }
@@ -46,12 +45,32 @@ export class LoginPage implements OnInit {
     });
   }
 
-  segmentChanged(event: any) {
-    this.segmentType = event.detail.value;
+  get usuarioError(): string | null {
+    const control = this.loginForm.get('usuario');
+    if (control?.touched && control?.hasError('required')) {
+      return 'El usuario es requerido';
+    }
+    return null;
+  }
+
+  get contrasenaError(): string | null {
+    const control = this.loginForm.get('contrasena');
+    if (control?.touched) {
+      if (control.hasError('required')) {
+        return 'La contraseña es requerida';
+      }
+      if (control.hasError('minlength')) {
+        return 'La contraseña debe tener al menos 6 caracteres';
+      }
+    }
+    return null;
   }
 
   async onLoginSubmit() {
-    if (this.loginForm.invalid) return;
+    if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
+      return;
+    }
 
     const usuario = this.loginForm.get('usuario')?.value.trim();
     const contrasena = this.loginForm.get('contrasena')?.value;

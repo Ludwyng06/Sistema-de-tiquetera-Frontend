@@ -41,6 +41,11 @@ export class AdminDashboardComponent implements OnInit {
   tiqueteras: Tiquetera[] = [];
   loading = true;
 
+  // Propiedades agregadas para evitar errores de tipo
+  totalMesas: number = 0;
+  mesasOcupadas: number = 0;
+  mesasDisponibles: number = 0;
+
   constructor(
     private authService: AuthService,
     private router: Router,
@@ -60,7 +65,13 @@ export class AdminDashboardComponent implements OnInit {
     // Pero para desarrollo usamos los datos simulados
     
     // Cargar mesas
-    this.mesas = this.mesaService.getMesasMock();
+    this.mesaService.getMesas().subscribe(mesas => {
+      this.mesas = mesas;
+      this.totalMesas = this.mesas.length;
+      this.mesasOcupadas = this.mesas.filter(m => m.estado?.nombre === 'ocupada').length;
+      this.mesasDisponibles = this.mesas.filter(m => m.estado?.nombre === 'disponible').length;
+      this.loading = false;
+    });
     
     // Cargar órdenes
     this.ordenes = this.ordenService.getOrdenesMock();
@@ -70,15 +81,13 @@ export class AdminDashboardComponent implements OnInit {
     
     // Calcular métricas
     this.calculateMetrics();
-    
-    this.loading = false;
   }
 
   calculateMetrics() {
     // Métricas de mesas
     this.metrics.mesasTotal = this.mesas.length;
-    this.metrics.mesasOcupadas = this.mesas.filter(m => m.estado === 'ocupada').length;
-    this.metrics.mesasDisponibles = this.mesas.filter(m => m.estado === 'disponible').length;
+    this.metrics.mesasOcupadas = this.mesas.filter(m => m.estado?.nombre === 'ocupada').length;
+    this.metrics.mesasDisponibles = this.mesas.filter(m => m.estado?.nombre === 'disponible').length;
     
     // Órdenes abiertas
     this.metrics.ordenesAbiertas = this.ordenes.filter(o => o.estado === 'abierta').length;

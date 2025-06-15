@@ -100,4 +100,20 @@ export class UserService {
     return this.http.get<{ exists: boolean }>(`${this.apiUrl}/exists/nombre/${encodeURIComponent(nombre)}`)
       .pipe(map(res => res.exists));
   }
+
+  // Buscar usuario por PIN
+  searchByPin(pin: string): Observable<string | null> {
+    return this.http.get<{ resultado?: string; mensaje?: string }>(`${this.apiUrl}/search-by-pin?pin=${encodeURIComponent(pin)}`)
+      .pipe(map(res => res.resultado ? res.resultado : null));
+  }
+
+  checkPinExists(pin: string): Observable<boolean> {
+    return this.http.get<{ exists: boolean }>(`${this.apiUrl}/exists/pin/${encodeURIComponent(pin)}`)
+      .pipe(map(res => res.exists));
+  }
+
+  // Buscar usuario por PIN (devuelve el usuario completo)
+  findByPin(pin: string): Observable<UserDTO | null> {
+    return this.http.get<UserDTO | null>(`${this.apiUrl}/find-by-pin/${encodeURIComponent(pin)}`);
+  }
 } 

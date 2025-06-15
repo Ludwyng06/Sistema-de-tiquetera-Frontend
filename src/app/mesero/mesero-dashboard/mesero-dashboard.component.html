@@ -3,44 +3,65 @@
     <ion-title>Panel de Mesero</ion-title>
     <ion-buttons slot="end">
       <ion-button (click)="logout()">
-        <ion-icon name="log-out" slot="start"></ion-icon>
-        Cerrar sesión
+        <ion-icon name="log-out-outline" slot="start"></ion-icon>
+        Cerrar Sesión
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
-  <!-- Saludo al usuario -->
-  <div class="user-greeting">
-    <h2>Bienvenido, {{ currentUser?.nombre || 'Mesero' }}</h2>
-    <p>Área de Meseros</p>
+  <div class="welcome-message">
+    <h2>Bienvenido, {{ currentUser?.nombre }}</h2>
+    <p>¿Qué te gustaría hacer hoy?</p>
   </div>
 
-  <!-- Tarjetas de menú principal -->
+  <!-- Menú de accesos directos en 2x2 -->
   <div class="menu-grid">
-    <ion-card *ngFor="let item of menuItems" (click)="navigateTo(item.route)" class="menu-card">
-      <ion-card-content class="ion-text-center">
-        <ion-icon [name]="item.icon" class="menu-icon"></ion-icon>
-        <h3>{{ item.title }}</h3>
-      </ion-card-content>
-    </ion-card>
+    <div class="menu-row">
+      <ion-card button="true" class="menu-card" (click)="navigateTo('mesas')">
+        <ion-card-content class="ion-text-center">
+          <ion-icon name="restaurant-outline" class="menu-icon"></ion-icon>
+          <div>Mesas</div>
+        </ion-card-content>
+      </ion-card>
+      <ion-card button="true" class="menu-card" (click)="navigateTo('pedidos-activos')">
+        <ion-card-content class="ion-text-center">
+          <ion-icon name="list-outline" class="menu-icon"></ion-icon>
+          <div>Pedidos Activos</div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+    <div class="menu-row">
+      <ion-card button="true" class="menu-card" (click)="navigateTo('orden')">
+        <ion-card-content class="ion-text-center">
+          <ion-icon name="add-circle-outline" class="menu-icon"></ion-icon>
+          <div>Nuevo Pedido</div>
+        </ion-card-content>
+      </ion-card>
+      <ion-card button="true" class="menu-card" (click)="navigateTo('perfil')">
+        <ion-card-content class="ion-text-center">
+          <ion-icon name="person-outline" class="menu-icon"></ion-icon>
+          <div>Mi Perfil</div>
+        </ion-card-content>
+      </ion-card>
+    </div>
   </div>
 
-  <!-- Sección de estado actual -->
-  <div class="status-section">
+  <!-- Resumen de estado actual -->
+  <div class="status-summary">
     <h3>Estado Actual</h3>
-    <ion-list>
+    <ion-list lines="none">
       <ion-item>
         <ion-label>
           <h2>Mesas asignadas</h2>
-          <p>5 mesas</p>
+          <p>{{ mesasAsignadas }} mesas</p>
         </ion-label>
       </ion-item>
       <ion-item>
         <ion-label>
           <h2>Pedidos activos</h2>
-          <p>3 pedidos</p>
+          <p>{{ pedidosActivos }} pedidos</p>
         </ion-label>
       </ion-item>
       <ion-item>

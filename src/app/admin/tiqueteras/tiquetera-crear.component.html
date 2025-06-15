@@ -126,14 +126,20 @@
               <ion-item>
                 <ion-label position="floating">PIN (4 dígitos)</ion-label>
                 <ion-input type="password" maxlength="4" formControlName="pin"></ion-input>
-                <ion-note slot="error" *ngIf="userForm.get('pin')?.touched && userForm.get('pin')?.errors?.['required']">
-                  El PIN es requerido
-                </ion-note>
-                <ion-note slot="error" *ngIf="userForm.get('pin')?.touched && 
-                    (userForm.get('pin')?.errors?.['minlength'] || userForm.get('pin')?.errors?.['maxlength'])">
-                  El PIN debe tener 4 dígitos
-                </ion-note>
               </ion-item>
+              <div style="min-height: 25px; padding-left: 16px;" *ngIf="userForm.get('pin')?.invalid && (userForm.get('pin')?.dirty || userForm.get('pin')?.touched)">
+                <ion-note color="danger" style="font-size: 1em; font-weight: bold;">
+                  <span *ngIf="userForm.get('pin')?.hasError('required')">
+                    El PIN es requerido
+                  </span>
+                  <span *ngIf="userForm.get('pin')?.hasError('minlength') || userForm.get('pin')?.hasError('maxlength')">
+                    El PIN debe tener 4 dígitos
+                  </span>
+                  <span *ngIf="userForm.get('pin')?.hasError('pinOcupado')">
+                    Este PIN ya está registrado. Por favor, elige otro.
+                  </span>
+                </ion-note>
+              </div>
               <ion-button 
                 expand="block" 
                 [disabled]="userForm.invalid || loading"

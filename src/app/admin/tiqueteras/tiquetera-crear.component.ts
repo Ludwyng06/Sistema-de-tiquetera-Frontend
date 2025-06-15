@@ -59,7 +59,11 @@ export class TiqueteraCrearComponent implements OnInit {
       }],
       contrasena: ['', Validators.required],
       cedula: ['', Validators.required],
-      pin: ['', Validators.required]
+      pin: ['', {
+        validators: [Validators.required, Validators.minLength(4), Validators.maxLength(4)],
+        asyncValidators: [this.pinDisponibleValidator.bind(this)],
+        updateOn: 'change'
+      }]
     });
   }
 
@@ -122,6 +126,16 @@ export class TiqueteraCrearComponent implements OnInit {
     }
     return this.userService.checkUsernameExists(control.value.trim()).pipe(
       map(exists => exists ? { usuarioOcupado: true } : null),
+      first()
+    );
+  }
+
+  pinDisponibleValidator(control: AbstractControl): Observable<ValidationErrors | null> {
+    if (!control.value || !control.value.trim()) {
+      return of(null);
+    }
+    return this.userService.checkPinExists(control.value.trim()).pipe(
+      map(exists => exists ? { pinOcupado: true } : null),
       first()
     );
   }

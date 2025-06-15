@@ -2,11 +2,12 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { Estado } from './estado.service';
 
 export interface Mesa {
   id: string;
   numero: number;
-  estado: 'disponible' | 'ocupada' | 'reservada' | 'mantenimiento';
+  estado: Estado;
   capacidad: number;
   activa: boolean;
   zona: string;
@@ -55,13 +56,19 @@ export class MesaService {
     return this.http.patch<Mesa>(`${this.apiUrl}/${mesaId}/estado`, { estado });
   }
 
+  // Eliminar mesa
+  deleteMesa(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
   // Para pruebas: Datos simulados
   getMesasMock(): Mesa[] {
+    const mockEstado = (nombre: string): Estado => ({ id: Math.random(), nombre });
     return [
       {
         id: 'mesa-1',
         numero: 1,
-        estado: 'disponible',
+        estado: mockEstado('disponible'),
         capacidad: 4,
         activa: true,
         zona: 'Terraza'
@@ -69,7 +76,7 @@ export class MesaService {
       {
         id: 'mesa-2',
         numero: 2,
-        estado: 'ocupada',
+        estado: mockEstado('ocupada'),
         capacidad: 2,
         activa: true,
         zona: 'Interior',
@@ -82,7 +89,7 @@ export class MesaService {
       {
         id: 'mesa-3',
         numero: 3,
-        estado: 'reservada',
+        estado: mockEstado('reservada'),
         capacidad: 6,
         activa: true,
         zona: 'Terraza'
@@ -90,7 +97,7 @@ export class MesaService {
       {
         id: 'mesa-4',
         numero: 4,
-        estado: 'disponible',
+        estado: mockEstado('disponible'),
         capacidad: 4,
         activa: true,
         zona: 'Interior'
@@ -98,11 +105,15 @@ export class MesaService {
       {
         id: 'mesa-5',
         numero: 5,
-        estado: 'mantenimiento',
+        estado: mockEstado('mantenimiento'),
         capacidad: 8,
         activa: false,
         zona: 'VIP'
       }
     ];
+  }
+
+  getMesasByMesero(meseroId: string): Observable<Mesa[]> {
+    return this.http.get<Mesa[]>(`${this.apiUrl}?mesero_id=${meseroId}`);
   }
 } 

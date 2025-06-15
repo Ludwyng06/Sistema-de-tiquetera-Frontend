@@ -3,6 +3,8 @@ import { Router } from '@angular/router';
 import { IonicModule } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
 import { AuthService, User } from '../../services/auth.service';
+import { addIcons } from 'ionicons';
+import { logOutOutline, restaurantOutline, listOutline, addCircleOutline, personOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-mesero-dashboard',
@@ -13,24 +15,23 @@ import { AuthService, User } from '../../services/auth.service';
 })
 export class MeseroDashboardComponent implements OnInit {
   currentUser: User | null = null;
-  menuItems = [
-    { title: 'Mesas', icon: 'restaurant', route: '/mesero/mesas' },
-    { title: 'Pedidos Activos', icon: 'list', route: '/mesero/pedidos' },
-    { title: 'Nuevo Pedido', icon: 'add-circle', route: '/mesero/nuevo-pedido' },
-    { title: 'Mi Perfil', icon: 'person', route: '/mesero/perfil' }
-  ];
+  mesasAsignadas = 0;
+  pedidosActivos = 0;
 
   constructor(
     private authService: AuthService,
     private router: Router
-  ) { }
+  ) {
+    addIcons({ logOutOutline, restaurantOutline, listOutline, addCircleOutline, personOutline });
+  }
 
   ngOnInit() {
     this.currentUser = this.authService.getCurrentUser();
+    // Aquí se puede añadir la lógica para cargar los resúmenes (mesasAsignadas, etc.)
   }
 
   navigateTo(route: string) {
-    this.router.navigateByUrl(route);
+    this.router.navigate(['/mesero/' + route]);
   }
 
   async logout() {
