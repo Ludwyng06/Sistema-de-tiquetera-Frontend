@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { IonicModule } from '@ionic/angular';
+import { IonicModule, MenuController } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { AuthService, User } from '../../services/auth.service';
 import { MesaService, Mesa } from '../../services/mesa.service';
@@ -9,7 +9,7 @@ import { OrdenService, Orden, OrdenItem } from '../../services/orden.service';
 import { TiqueteraService, Tiquetera } from '../../services/tiquetera.service';
 import { OrdenesService } from '../../services/ordenes.service';
 import { addIcons } from 'ionicons';
-import { settingsOutline, logOutOutline, cashOutline, restaurantOutline, fastFoodOutline, peopleOutline, ticketOutline } from 'ionicons/icons';
+import { settingsOutline, logOutOutline, cashOutline, restaurantOutline, fastFoodOutline, peopleOutline, ticketOutline, menuOutline } from 'ionicons/icons';
 import { PreciosComidaService } from '../../services/precios-comida.service';
 import { ConfigPreciosComidasService, ConfigPreciosComidas } from '../../services/config-precios-comidas.service';
 
@@ -72,7 +72,8 @@ export class AdminDashboardComponent implements OnInit {
     private tiqueteraService: TiqueteraService,
     private ordenesService: OrdenesService,
     private preciosComidaService: PreciosComidaService,
-    private configPreciosComidasService: ConfigPreciosComidasService
+    private configPreciosComidasService: ConfigPreciosComidasService,
+    private menuCtrl: MenuController
   ) { 
     addIcons({
       settingsOutline,
@@ -81,7 +82,8 @@ export class AdminDashboardComponent implements OnInit {
       restaurantOutline,
       fastFoodOutline,
       peopleOutline,
-      ticketOutline
+      ticketOutline,
+      menuOutline
     });
   }
 
@@ -139,16 +141,19 @@ export class AdminDashboardComponent implements OnInit {
       .reduce((sum, orden) => sum + orden.total, 0);
   }
 
-  async logout() {
-    await this.authService.logout();
-  }
-
-  navigateToSection(route: string) {
+  async navigateToSection(route: string) {
+    await this.menuCtrl.close('admin-menu');
     this.router.navigate(['/admin/' + route]);
   }
 
-  irAGestionComidas() {
+  async irAGestionComidas() {
+    await this.menuCtrl.close('admin-menu');
     this.router.navigate(['/admin/comidas']);
+  }
+
+  async logout() {
+    await this.menuCtrl.close('admin-menu');
+    await this.authService.logout();
   }
 
   capitalizeName(nombre: string | undefined | null): string {
@@ -269,5 +274,31 @@ export class AdminDashboardComponent implements OnInit {
       this.porcentajeTiqueteras = totalIngresos > 0 ? 100 - this.porcentajeEfectivo : 0;
       this.fechaResumen = hoy;
     });
+  }
+
+  async openMenu() {
+    try {
+      console.log('Dashboard: Intentando toggle del menú...');
+      const result = await this.menuCtrl.toggle('admin-menu');
+      console.log('Dashboard: Resultado toggle:', result);
+      
+      // Si toggle no funciona, intentar con el método isOpen y open
+      if (!result) {
+        console.log('Dashboard: Toggle falló, intentando método alternativo...');
+        const isOpen = await this.menuCtrl.isOpen('admin-menu');
+        console.log('Dashboard: ¿Menú abierto?', isOpen);
+        
+        if (!isOpen) {
+          // Forzar la apertura usando el elemento DOM directamente
+          const menu = document.querySelector('ion-menu[menuId="admin-menu"]');
+          if (menu) {
+            console.log('Dashboard: Encontré el elemento del menú, abriendo...');
+            (menu as any).open();
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Dashboard: Error:', error);
+    }
   }
 } 

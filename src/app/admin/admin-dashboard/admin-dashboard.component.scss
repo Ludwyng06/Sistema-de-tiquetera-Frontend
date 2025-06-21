@@ -87,26 +87,85 @@ ion-card[button="true"] {
 
 // Estilo para el card de productos más vendidos
 ion-card.productos-mas-vendidos-card {
-  background: var(--ion-color-primary-shade, #222e3c);
+  background: #323336 !important;
+  border-radius: 16px;
   color: #fff;
   box-shadow: 0 4px 16px rgba(0,0,0,0.15);
 
-  ion-card-header, ion-card-subtitle, ion-card-title, ion-card-content, ion-label, h3 {
+  ion-card-header {
+    padding: 1.5rem 1rem 0.8rem 1rem;
+    text-align: center;
+  }
+
+  .productos-title {
+    color: #fff !important;
+    font-size: 1.1rem !important;
+    font-weight: 700 !important;
+    margin-bottom: 0 !important;
+    letter-spacing: 0.5px !important;
+  }
+
+  ion-card-content {
+    padding: 0.5rem 0 1rem 0 !important;
+  }
+
+  ion-card-header, ion-card-title, ion-card-content, ion-label, h3 {
     color: #fff !important;
   }
 
   ion-list {
     background: transparent !important;
+    padding: 0 !important;
   }
   ion-item {
     --background: transparent !important;
+    --padding-start: 1rem !important;
+    --padding-end: 1rem !important;
+    --padding-top: 0.75rem !important;
+    --padding-bottom: 0.75rem !important;
     color: #fff !important;
     border-radius: 8px;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    
+    &:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+    
+    h3 {
+      font-size: 1rem !important;
+      font-weight: 500 !important;
+      color: #fff !important;
+      margin: 0 !important;
+      line-height: 1.4 !important;
+    }
   }
   ion-badge {
-    font-size: 1rem;
-    font-weight: bold;
+    font-size: 0.85rem !important;
+    font-weight: 600 !important;
+    padding: 0.3rem 0.6rem !important;
+    border-radius: 12px !important;
+  }
+
+  .no-productos-data {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: #8b949e;
+    
+    ion-icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.8rem;
+      opacity: 0.7;
+      display: block;
+    }
+    
+    p {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 500;
+      opacity: 0.8;
+    }
   }
 }
 
@@ -237,4 +296,105 @@ ion-card {
     margin-left: 0.7rem;
     letter-spacing: 0.5px;
   }
-} 
+}
+
+/* Estilos para la nueva grilla de navegación */
+.section-title {
+  margin-top: 2.5rem;
+  margin-bottom: 1.5rem;
+  h3 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #e0e0e0;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--ion-color-primary);
+    display: inline-block;
+  }
+}
+
+.navigation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.nav-card {
+  background: #323336 !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  border: 1px solid transparent;
+  min-height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+
+  &:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2) !important;
+    border-color: var(--ion-color-primary);
+  }
+
+  .nav-card-content {
+    padding: 1rem;
+    
+    ion-icon {
+      font-size: 2.5rem;
+      color: var(--ion-color-primary);
+      margin-bottom: 0.8rem;
+    }
+
+    ion-card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #fff !important;
+    }
+
+    p {
+      font-size: 0.9rem;
+      color: #ccc !important;
+      margin-top: 0.5rem;
+      line-height: 1.4;
+    }
+  }
+}
+
+/* Estilos responsivos para el menú hamburguesa */
+/* Pantallas grandes (desktop) - mostrar grid, ocultar menu hamburguesa */
+@media (min-width: 992px) {
+  .navigation-grid, .section-title {
+    display: block !important;
+  }
+  
+  .ion-hide-lg-up {
+    display: none !important;
+  }
+  
+  .ion-hide-lg-down {
+    display: inline-block !important;
+  }
+}
+
+/* Pantallas pequeñas (mobile/tablet) - ocultar grid, mostrar menu hamburguesa */
+@media (max-width: 991.98px) {
+  .navigation-grid, .section-title {
+    display: none !important;
+  }
+  
+  .ion-hide-lg-up {
+    display: inline-block !important;
+  }
+  
+  .ion-hide-lg-down {
+    display: none !important;
+  }
+}
+
+.logout-menu-item {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+}

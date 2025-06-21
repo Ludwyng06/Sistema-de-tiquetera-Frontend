@@ -42,6 +42,7 @@ export class CajeroDashboardComponent implements OnInit {
   private calcularSubtotal(cliente: any): number {
     if (!this.configPrecios) return 0;
     let subtotal = 0;
+    
     // Lógica para clientes con tiquetera
     if (cliente.cliente_id) {
       if (cliente.comidaBandeja && cliente.comidaSopa) {
@@ -67,6 +68,7 @@ export class CajeroDashboardComponent implements OnInit {
       }
       return subtotal;
     }
+    
     // Lógica para clientes en efectivo
     if (cliente.comidaBandeja) {
       subtotal += Number(this.preciosComidaService.getPrecios(this.configPrecios, { esTiquetera: false })?.bandeja);
@@ -98,6 +100,7 @@ export class CajeroDashboardComponent implements OnInit {
         return new Date(date.getFullYear(), date.getMonth(), date.getDate());
       };
       const fechaSeleccionada = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+      
       const ordenesHoy = ordenes.filter(orden => {
         const fechaOrden = getColombiaDate(orden.created_at);
         const estadoNombre = this.getEstadoNombre(orden.estado);
@@ -106,9 +109,10 @@ export class CajeroDashboardComponent implements OnInit {
                fechaOrden.getFullYear() === fechaSeleccionada.getFullYear() &&
                (estadoNombre === 'pagada' || estadoNombre === 'cerrada');
       });
-      console.log('Órdenes del día:', ordenesHoy);
+
       // Cargar tiquetera activa para cada cliente con cliente_id
       await this.cargarTiqueterasClientes(ordenesHoy);
+      
       let totalEfectivo = 0;
       ordenesHoy.forEach(orden => {
         if (orden.clientes) {
@@ -119,6 +123,7 @@ export class CajeroDashboardComponent implements OnInit {
           });
         }
       });
+
       this.ventasHoy = totalEfectivo;
       this.operacionesHoy = ordenesHoy.length;
       this.loading = false;
