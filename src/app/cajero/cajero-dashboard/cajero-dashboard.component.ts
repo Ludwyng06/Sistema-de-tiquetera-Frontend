@@ -82,15 +82,31 @@ export class CajeroDashboardComponent implements OnInit {
     return subtotal;
   }
 
+  private getEstadoNombre(estado: any): string {
+    if (!estado) return '';
+    if (typeof estado === 'string') return estado;
+    if (typeof estado === 'object' && 'nombre' in estado) return estado.nombre;
+    return '';
+  }
+
   async loadDashboardData() {
     this.loading = true;
     this.ordenService.getOrdenes().subscribe(async ordenes => {
       const hoy = new Date();
-      const esHoy = (fecha: any) => {
-        const d = new Date(fecha);
-        return d.getDate() === hoy.getDate() && d.getMonth() === hoy.getMonth() && d.getFullYear() === hoy.getFullYear();
+      const getColombiaDate = (dateStr: string) => {
+        const date = new Date(dateStr);
+        return new Date(date.getFullYear(), date.getMonth(), date.getDate());
       };
-      const ordenesHoy = ordenes.filter(o => esHoy(o.created_at) && (o.estado === 'pagada' || o.estado === 'cerrada'));
+      const fechaSeleccionada = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+      const ordenesHoy = ordenes.filter(orden => {
+        const fechaOrden = getColombiaDate(orden.created_at);
+        const estadoNombre = this.getEstadoNombre(orden.estado);
+        return fechaOrden.getDate() === fechaSeleccionada.getDate() &&
+               fechaOrden.getMonth() === fechaSeleccionada.getMonth() &&
+               fechaOrden.getFullYear() === fechaSeleccionada.getFullYear() &&
+               (estadoNombre === 'pagada' || estadoNombre === 'cerrada');
+      });
+      console.log('Órdenes del día:', ordenesHoy);
       // Cargar tiquetera activa para cada cliente con cliente_id
       await this.cargarTiqueterasClientes(ordenesHoy);
       let totalEfectivo = 0;

@@ -32,81 +32,57 @@
     <ion-skeleton-text animated style="width: 100%; height: 120px;"></ion-skeleton-text>
   </div>
 
+  <!-- Título principal mejorado -->
+  <div class="dashboard-title">
+    <ion-icon name="stats-chart-outline"></ion-icon>
+    <span>Resumen del Día</span>
+    <span class="dashboard-title-date">- {{ fechaResumen | date: 'dd MMM yyyy' }}</span>
+  </div>
+
+  <!-- Card de resumen principal -->
+  <div class="resumen-card">
+    <div class="resumen-metrics">
+      <div class="resumen-metric resumen-total">
+        <div class="resumen-label">INGRESOS TOTALES</div>
+        <div class="resumen-value">${{ ingresosTotales | number:'1.0-0' }}</div>
+        <div class="resumen-desc">Efectivo + Tiqueteras</div>
+      </div>
+      <div class="resumen-metric resumen-efectivo">
+        <div class="resumen-label">EFECTIVO</div>
+        <div class="resumen-value">${{ ingresosEfectivo | number:'1.0-0' }}</div>
+        <div class="resumen-desc">{{ porcentajeEfectivo }}% del total</div>
+      </div>
+      <div class="resumen-metric resumen-tiquetera">
+        <div class="resumen-label">TIQUETERAS</div>
+        <div class="resumen-value">${{ ingresosTiqueteras | number:'1.0-0' }}</div>
+        <div class="resumen-desc">{{ porcentajeTiqueteras }}% del total</div>
+      </div>
+      <div class="resumen-metric resumen-ordenes">
+        <div class="resumen-label">ÓRDENES</div>
+        <div class="resumen-value">{{ totalOrdenes }}</div>
+        <div class="resumen-desc">Promedio: ${{ promedioOrden | number:'1.0-0' }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cards secundarios: clientes atendidos y mesas disponibles -->
+  <div style="display: flex; gap: 2rem; margin-top: 1.5rem;">
+    <div class="clientes-card" style="flex:1; text-align:center; padding: 1.5rem 0;">
+      <div class="ion-text-center">CLIENTES ATENDIDOS</div>
+      <div class="clientes-value">{{ clientesAtendidos }}</div>
+      <div class="clientes-desc">Hoy</div>
+    </div>
+    <div class="clientes-card" style="flex:1; text-align:center; padding: 1.5rem 0;">
+      <div class="ion-text-center">MESAS DISPONIBLES</div>
+      <div class="clientes-value">{{ mesasDisponibles }}</div>
+      <div class="clientes-desc">De {{ totalMesas }} totales</div>
+    </div>
+  </div>
+
   <!-- Métricas del Dashboard -->
   <ion-grid *ngIf="!loading">
     <ion-row>
-      <!-- Ventas del día -->
-      <ion-col size="12" size-md="4">
-        <ion-card>
-          <ion-card-header>
-            <ion-card-subtitle>Ventas del día</ion-card-subtitle>
-            <ion-card-title class="ion-text-center" color="primary">
-              ${{ metrics.ventasHoy | number:'1.0-0' }}
-            </ion-card-title>
-          </ion-card-header>
-          <ion-card-content class="ion-text-center">
-            <ion-icon name="cash-outline" size="large" color="success"></ion-icon>
-          </ion-card-content>
-        </ion-card>
-      </ion-col>
-
-      <!-- Estado de mesas -->
-      <ion-col size="12" size-md="4">
-        <ion-card>
-          <ion-card-header>
-            <ion-card-subtitle>Mesas</ion-card-subtitle>
-          </ion-card-header>
-          <ion-card-content>
-            <div class="metrics-container">
-              <div class="metric-item">
-                <span class="metric-value">{{ metrics.mesasTotal }}</span>
-                <span class="metric-label">Total</span>
-              </div>
-              <div class="metric-item">
-                <span class="metric-value" [ngClass]="{'text-success': metrics.mesasDisponibles > 0}">
-                  {{ metrics.mesasDisponibles }}
-                </span>
-                <span class="metric-label">Disponibles</span>
-              </div>
-              <div class="metric-item">
-                <span class="metric-value" [ngClass]="{'text-warning': metrics.mesasOcupadas > 0}">
-                  {{ metrics.mesasOcupadas }}
-                </span>
-                <span class="metric-label">Ocupadas</span>
-              </div>
-            </div>
-          </ion-card-content>
-        </ion-card>
-      </ion-col>
-
-      <!-- Órdenes activas -->
-      <ion-col size="12" size-md="4">
-        <ion-card>
-          <ion-card-header>
-            <ion-card-subtitle>Actividad</ion-card-subtitle>
-          </ion-card-header>
-          <ion-card-content>
-            <div class="metrics-container">
-              <div class="metric-item">
-                <span class="metric-value" [ngClass]="{'text-warning': metrics.ordenesAbiertas > 0}">
-                  {{ metrics.ordenesAbiertas }}
-                </span>
-                <span class="metric-label">Órdenes abiertas</span>
-              </div>
-              <div class="metric-item">
-                <span class="metric-value">
-                  {{ metrics.tiqueterasActivas }}
-                </span>
-                <span class="metric-label">Tiqueteras activas</span>
-              </div>
-            </div>
-          </ion-card-content>
-        </ion-card>
-      </ion-col>
-    </ion-row>
-
-    <!-- Productos más vendidos -->
-    <ion-row>
+      <!-- Productos más vendidos -->
       <ion-col size="12">
         <ion-card class="productos-mas-vendidos-card">
           <ion-card-header>
@@ -130,10 +106,8 @@
           </ion-card-content>
         </ion-card>
       </ion-col>
-    </ion-row>
 
-    <!-- Navegación a secciones -->
-    <ion-row>
+      <!-- Navegación a secciones -->
       <ion-col size="12" size-md="6" size-lg="3">
         <ion-card button="true" (click)="navigateToSection('config-precios-comidas')">
           <ion-card-header>

@@ -11,4 +11,35 @@ ion-card {
 
 ion-list {
   padding: 0;
+}
+
+ion-content {
+  --background: var(--ion-color-light);
+}
+
+.search-card {
+  margin-top: 1rem;
+}
+
+.search-item {
+  --padding-start: 0;
+  --inner-padding-end: 0;
+}
+
+.results-list {
+  margin-top: 1rem;
+}
+
+.result-item {
+  h2 {
+    font-weight: 600;
+  }
+  p {
+    color: var(--ion-color-medium);
+  }
+}
+
+.error-message {
+  color: var(--ion-color-danger);
+  margin-top: 0.5rem;
 } 

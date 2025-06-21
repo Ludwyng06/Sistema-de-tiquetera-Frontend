@@ -123,4 +123,118 @@ ion-card {
 .metrics-container .metric-item .metric-value {
   color: #fff !important;
   text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+
+.resumen-card {
+  background: #323336;
+  border-radius: 16px;
+  margin-bottom: 1.5rem;
+  .ion-text-center {
+    color: #7ec0f9;
+    font-size: 1.3rem;
+    margin-bottom: 1.2rem;
+  }
+  .resumen-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    justify-content: space-between;
+    align-items: stretch;
+    margin-top: 1.5rem;
+  }
+  .resumen-metric {
+    flex: 1 1 0;
+    min-width: 180px;
+    background: #5dade2;
+    border-radius: 12px;
+    padding: 1.2rem 1rem 1rem 1rem;
+    color: #fff;
+    text-align: center;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    transition: transform 0.2s;
+  }
+  .resumen-metric.resumen-total {
+    background: #5dade2;
+  }
+  .resumen-metric.resumen-efectivo {
+    background: #27ae60;
+  }
+  .resumen-metric.resumen-tiquetera {
+    background: #17a2b8;
+  }
+  .resumen-metric.resumen-ordenes {
+    background: #ffc107;
+    color: #222;
+  }
+  .resumen-label {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+    letter-spacing: 0.5px;
+  }
+  .resumen-value {
+    font-size: 2.3rem;
+    font-weight: bold;
+    margin-bottom: 0.2rem;
+  }
+  .resumen-desc {
+    font-size: 1rem;
+    font-weight: 400;
+    opacity: 0.85;
+  }
+}
+
+.clientes-card {
+  background: #323336;
+  border-radius: 16px;
+  .ion-text-center {
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.7rem;
+  }
+  .clientes-value {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #fff;
+    margin-bottom: 0.2rem;
+  }
+  .clientes-desc {
+    font-size: 1rem;
+    color: #ccc;
+  }
+}
+
+// Card de mesas disponibles (no modificar)
+// ... existing code ... 
+
+.dashboard-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #7ec0f9;
+  margin-bottom: 2rem;
+  letter-spacing: 0.5px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.10);
+  gap: 0.7rem;
+
+  ion-icon {
+    font-size: 2.2rem;
+    color: #7ec0f9;
+    margin-right: 0.5rem;
+  }
+  .dashboard-title-date {
+    font-size: 1.2rem;
+    font-weight: 400;
+    color: #b2d6f7;
+    margin-left: 0.7rem;
+    letter-spacing: 0.5px;
+  }
 } 

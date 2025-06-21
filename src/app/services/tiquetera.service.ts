@@ -119,6 +119,17 @@ export class TiqueteraService {
     return this.http.get<MovimientoTiquetera[]>(`${this.apiUrl}/${id}/movimientos`);
   }
 
+  // Buscar tiqueteras por término de búsqueda (nombre, email, id, etc.)
+  buscarTiqueteras(termino: string): Observable<Tiquetera[]> {
+    if (!termino.trim()) {
+      return new Observable(subscriber => {
+        subscriber.next([]);
+        subscriber.complete();
+      });
+    }
+    return this.http.get<Tiquetera[]>(`${this.apiUrl}/buscar/${termino}`);
+  }
+
   // Para pruebas: Obtener tiqueteras simuladas
   getTiqueterasMock(): Tiquetera[] {
     return [

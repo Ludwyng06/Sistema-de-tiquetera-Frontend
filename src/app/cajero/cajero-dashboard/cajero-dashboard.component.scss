@@ -28,4 +28,48 @@ ion-card {
 ion-card-title.ion-text-center {
   font-size: 1.8rem;
   font-weight: bold;
+}
+
+.metric-card {
+  border-radius: 18px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+  animation: fadeInUp 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+  transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.2s;
+  &:hover {
+    transform: translateY(-4px) scale(1.03);
+    box-shadow: 0 8px 32px rgba(56,128,255,0.18);
+  }
+  .card-subtitle {
+    color: #fff;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+  .metric-value {
+    font-size: 2.7rem;
+    font-weight: bold;
+    margin-bottom: 0.3rem;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .success-value {
+    color: #2dd36f;
+  }
+  .primary-value {
+    color: #3880ff;
+  }
+  ion-icon {
+    font-size: 2.3rem;
+    margin-top: 0.1rem;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.18));
+  }
+}
+
+@keyframes fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(30px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 } 

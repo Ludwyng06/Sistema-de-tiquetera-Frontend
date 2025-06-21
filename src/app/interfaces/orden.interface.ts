@@ -62,6 +62,9 @@ export interface Orden {
   fecha?: string;
   comidas?: Comida[];
   productos?: PedidoProducto[];
+  // Propiedades para distinguir método de pago
+  metodo_pago?: string;
+  metodoPago?: string;
 }
 
 // --- DTOs para creación y actualización ---
