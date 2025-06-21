@@ -3,7 +3,8 @@ import { CommonModule } from '@angular/common';
 import { IonicModule, AlertController, ToastController, ModalController } from '@ionic/angular';
 import { FormsModule } from '@angular/forms';
 import { MesaService, Mesa } from '../../services/mesa.service';
-import { EstadoService, Estado } from '../../services/estado.service';
+import { EstadoService } from '../../services/estado.service';
+import { Estado } from '../../interfaces/estado.interface';
 import { Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 
@@ -18,7 +19,7 @@ export class AdminMesasComponent implements OnInit {
   mesas: Mesa[] = [];
   filteredMesas: Mesa[] = [];
   loading = true;
-  filtroEstadoId: number | null = null;
+  filtroEstadoId: string | null = null;
   filtroZona: string = '';
   zonas: string[] = [];
   showForm = false;
@@ -121,8 +122,13 @@ export class AdminMesasComponent implements OnInit {
       return;
     }
     const data = this.mesaForm.value;
+    const payload = {
+      ...data,
+      estado_id: data.estado,
+    };
+    delete payload.estado;
     const request = this.editMode
-      ? this.mesaService.updateMesa(this.mesaEditId!, data)
+      ? this.mesaService.updateMesa(this.mesaEditId!, payload)
       : this.mesaService.createMesa(data);
 
     request.subscribe({

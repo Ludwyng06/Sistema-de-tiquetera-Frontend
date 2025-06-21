@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environment } from '../../environments/environment';
-import { Estado } from './estado.service';
+import { environment } from 'src/environments/environment';
+import { Estado } from '../interfaces/estado.interface';
+import { of } from 'rxjs';
 
 export interface Mesa {
   id: string;
@@ -63,7 +64,7 @@ export class MesaService {
 
   // Para pruebas: Datos simulados
   getMesasMock(): Mesa[] {
-    const mockEstado = (nombre: string): Estado => ({ id: Math.random(), nombre });
+    const mockEstado = (nombre: string): Estado => ({ id: Math.random().toString(), nombre });
     return [
       {
         id: 'mesa-1',

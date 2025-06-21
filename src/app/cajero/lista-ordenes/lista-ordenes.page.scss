@@ -1,0 +1,147 @@
+// FONDO NEGRO FORZADO PARA TODA LA PÁGINA
+:host {
+  background: #000000 !important;
+  display: block;
+  height: 100vh;
+}
+
+.ion-page {
+  background: #000000 !important;
+  min-height: 100vh;
+}
+
+// Clase específica para el fondo negro
+.black-background {
+  --background: #000000 !important;
+  background: #000000 !important;
+  
+  &::part(scroll) {
+    background: #000000 !important;
+  }
+  
+  .scroll-content {
+    background: #000000 !important;
+  }
+  
+  .inner-scroll {
+    background: #000000 !important;
+  }
+}
+
+// Forzar fondo negro en todos los elementos de contenido
+ion-content {
+  --background: #000000 !important;
+  background: #000000 !important;
+}
+
+ion-content .scroll-content {
+  background: #000000 !important;
+}
+
+ion-content .inner-scroll {
+  background: #000000 !important;
+}
+
+// FORZAR FONDO NEGRO EN ION-LIST (esta era la causa del problema!)
+ion-list {
+  background: #000000 !important;
+  --background: #000000 !important;
+}
+
+.black-list {
+  background: #000000 !important;
+  --background: #000000 !important;
+  --ion-item-background: transparent !important;
+}
+
+// Asegurar que los elementos ion-item dentro de ion-list sean transparentes
+ion-item {
+  --background: transparent !important;
+  background: transparent !important;
+}
+
+// Estilo para las tarjetas de órdenes - mejorado para tema oscuro
+ion-card {
+  margin: 16px;
+  border-radius: 12px;
+  
+  ion-card-header {
+    padding-bottom: 8px;
+  }
+  
+  ion-card-content {
+    padding-top: 8px;
+  }
+}
+
+// Estilo para los chips de estado
+.status-chip {
+  margin-left: 8px;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+// Fila completa con mesa y zona alineadas
+.mesa-info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+// Contenedor izquierdo para mesa y número
+.mesa-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+// Chip de zona alineado a la derecha
+.zona-chip-aligned {
+  font-weight: 600;
+  font-size: 0.75rem;
+  --background: var(--ion-color-secondary);
+  --color: var(--ion-color-secondary-contrast);
+  border-radius: 12px;
+  min-height: 24px;
+  flex-shrink: 0;
+}
+
+// Título unificado y elegante para mesa y número
+.mesa-title {
+  font-weight: 600;
+  font-size: 1.2rem;
+  color: var(--ion-color-dark);
+  letter-spacing: 0.5px;
+  line-height: 1.3;
+}
+
+// Mejorar la presentación del título de la tarjeta
+ion-card-title {
+  padding: 0;
+  margin-bottom: 8px;
+}
+
+.empty-icon {
+  font-size: 4rem;
+  color: var(--ion-color-medium-shade);
+}
+
+// Estilo ya movido arriba
+
+.view-detail-button {
+  margin-top: 8px;
+  float: right;
+}
+
+// Estilo para el mensaje cuando no hay órdenes
+.ion-text-center {
+  background: transparent;
+}
+
+// Mejorar el spinner de carga
+ion-spinner {
+  --color: var(--ion-color-primary);
+}
+

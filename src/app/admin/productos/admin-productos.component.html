@@ -1,11 +1,14 @@
 <ion-header>
   <ion-toolbar color="primary">
     <ion-buttons slot="start">
-      <ion-button (click)="volver()">
-        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
-      </ion-button>
+      <ion-back-button defaultHref="/admin"></ion-back-button>
     </ion-buttons>
     <ion-title>Gestión de Productos</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="recargar()">
+        <ion-icon slot="icon-only" name="refresh"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
@@ -17,14 +20,23 @@
   </div>
 
   <!-- Lista de productos -->
-  <ion-list *ngIf="!loading">
-    <ion-item *ngFor="let producto of productos">
-      <ion-label>
-        <h2>{{ producto.nombre }}</h2>
-        <p>{{ producto.descripcion }}</p>
-      </ion-label>
-      <ion-note slot="end" color="primary">${{ producto.precio }}</ion-note>
-    </ion-item>
+  <ion-list *ngIf="!loading && filteredProductos.length > 0">
+    <ion-item-sliding *ngFor="let producto of filteredProductos">
+      <ion-item>
+        <ion-label>
+          <h2>{{ producto.nombre }}</h2>
+          <p>{{ producto.descripcion }}</p>
+        </ion-label>
+        <ion-note slot="end" color="primary">
+          $ {{ producto.precio | number:'1.0-0':'es-CO' }}
+        </ion-note>
+      </ion-item>
+      <ion-item-options side="end">
+        <ion-item-option (click)="openEditModal(producto)" color="primary">
+          Editar
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
 
     <!-- Mensaje si no hay productos -->
     <ion-item *ngIf="productos.length === 0">
@@ -37,8 +49,17 @@
 
   <!-- Botón flotante para agregar producto -->
   <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-    <ion-fab-button>
+    <ion-fab-button (click)="goToCreateProducto()">
       <ion-icon name="add"></ion-icon>
     </ion-fab-button>
   </ion-fab>
+
+  <ion-card class="footer-card" button (click)="goToCategorias()">
+    <ion-card-header>
+      <ion-card-title>Gestionar Categorías</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <p>Ver, crear y editar las categorías de los productos.</p>
+    </ion-card-content>
+  </ion-card>
 </ion-content> 

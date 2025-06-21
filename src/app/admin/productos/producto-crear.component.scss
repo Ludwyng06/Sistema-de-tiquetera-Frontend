@@ -1,0 +1,18 @@
+ion-item {
+    --padding-start: 0;
+    margin-bottom: 1rem;
+}
+
+/* Agrega más espacio vertical para las etiquetas flotantes */
+ion-label[position="floating"] {
+    margin-bottom: 6px;
+}
+
+ion-toggle {
+    --handle-background: var(--ion-color-light);
+    --handle-background-checked: var(--ion-color-success);
+}
+
+ion-button[type="submit"] {
+    margin-top: 1.5rem;
+} 

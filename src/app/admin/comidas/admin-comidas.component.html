@@ -1,0 +1,54 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="volver()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Gestión de Comidas</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="refresh()" fill="clear">
+        <ion-icon name="refresh-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-searchbar [(ngModel)]="busqueda" (ionInput)="filtrarComidas()" placeholder="Buscar comida por nombre"></ion-searchbar>
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+    <p>Cargando comidas...</p>
+  </div>
+
+  <ion-list *ngIf="!loading">
+    <ion-item *ngFor="let comida of comidasFiltradas" (click)="verComida(comida)">
+      <ion-label>
+        <div class="comida-row">
+          <div class="comida-info">
+            <h2>{{ comida.nombre }}</h2>
+            <p>{{ comida.descripcion }}</p>
+          </div>
+          <div class="comida-precio">
+            {{ '$' + (comida.precio | number:'1.0-0') }}
+          </div>
+        </div>
+      </ion-label>
+    </ion-item>
+    <ion-item *ngIf="comidasFiltradas.length === 0">
+      <ion-label>No hay comidas registradas.</ion-label>
+    </ion-item>
+  </ion-list>
+
+  <ion-card class="footer-card-boton card-gestion-tipos" (click)="irAGestionTiposComida()">
+    <ion-card-content class="ion-text-start">
+      <h2 class="gestion-title">Gestionar Tipos de Comida</h2>
+      <p class="gestion-desc">Ver, crear, editar y eliminar tipos de comida</p>
+    </ion-card-content>
+  </ion-card>
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button (click)="crearComida()">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content> 

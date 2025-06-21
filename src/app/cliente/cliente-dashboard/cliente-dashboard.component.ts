@@ -26,6 +26,10 @@ export class ClienteDashboardComponent implements OnInit {
   ) { }
 
   ngOnInit() {
+    this.loadDashboardData();
+  }
+
+  loadDashboardData() {
     this.currentUser = this.authService.getCurrentUser();
     this.loadTiqueteras();
   }
@@ -69,5 +73,17 @@ export class ClienteDashboardComponent implements OnInit {
 
   async logout() {
     await this.authService.logout();
+  }
+
+  capitalizeName(nombre: string | undefined | null): string {
+    if (!nombre || typeof nombre !== 'string') return '';
+    return nombre.charAt(0).toUpperCase() + nombre.slice(1).toLowerCase();
+  }
+
+  doRefresh(event: any) {
+    this.loadDashboardData();
+    setTimeout(() => {
+      event.target.complete();
+    }, 800);
   }
 } 

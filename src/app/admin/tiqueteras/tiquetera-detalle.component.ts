@@ -5,6 +5,8 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TiqueteraService, Tiquetera, MovimientoTiquetera } from '../../services/tiquetera.service';
+import { addIcons } from 'ionicons';
+import { eye, create, refresh, flash, addCircle, card } from 'ionicons/icons';
 
 @Component({
   selector: 'app-tiquetera-detalle',
@@ -23,6 +25,8 @@ export class TiqueteraDetalleComponent implements OnInit {
   cargarSaldoForm: FormGroup;
   errorMessage = '';
   activeTab = 'info';
+  loadingMovimientos = false;
+  error: string | null = null;
 
   constructor(
     private tiqueteraService: TiqueteraService,
@@ -30,6 +34,7 @@ export class TiqueteraDetalleComponent implements OnInit {
     private router: Router,
     private fb: FormBuilder
   ) {
+    addIcons({ eye, create, refresh, flash, addCircle, card });
     this.tiqueteraForm = this.fb.group({
       activa: [true],
       fechaVencimiento: [null]
@@ -47,34 +52,51 @@ export class TiqueteraDetalleComponent implements OnInit {
       this.loadTiquetera();
       this.loadMovimientos();
     } else {
-      this.router.navigate(['/admin/tiqueteras']);
+      this.error = 'ID de tiquetera no válido';
+      this.loading = false;
     }
   }
 
   loadTiquetera() {
-    // En un entorno real, usaríamos:
-    // this.tiqueteraService.getTiqueteraById(this.tiqueteraId).subscribe(...)
-    
-    // Para desarrollo, usamos datos simulados
-    this.tiquetera = this.tiqueteraService.getTiqueterasMock()
-      .find(t => t.id === this.tiqueteraId) || null;
-      
-    if (this.tiquetera) {
-      this.tiqueteraForm.patchValue({
-        activa: this.tiquetera.activo,
-        fechaVencimiento: this.tiquetera.fechaVencimiento
-      });
-    }
-    
-    this.loading = false;
+    this.loading = true;
+    this.error = null;
+
+    this.tiqueteraService.getTiqueteraById(this.tiqueteraId).subscribe({
+      next: (tiquetera) => {
+        this.tiquetera = tiquetera;
+        this.loading = false;
+        console.log('Tiquetera cargada:', tiquetera);
+        if (this.tiquetera) {
+          this.tiqueteraForm.patchValue({
+            activa: this.tiquetera.activo,
+            fechaVencimiento: this.tiquetera.fechaVencimiento
+          });
+        }
+      },
+      error: (error) => {
+        console.error('Error al cargar tiquetera:', error);
+        this.error = 'Error al cargar la tiquetera. Por favor, intente nuevamente.';
+        this.loading = false;
+      }
+    });
   }
 
   loadMovimientos() {
-    // En un entorno real, usaríamos:
-    // this.tiqueteraService.getMovimientos(this.tiqueteraId).subscribe(...)
-    
-    // Para desarrollo, usamos datos simulados
-    this.movimientos = this.tiqueteraService.getMovimientosMock(this.tiqueteraId);
+    this.loadingMovimientos = true;
+
+    this.tiqueteraService.getMovimientos(this.tiqueteraId).subscribe({
+      next: (movimientos) => {
+        this.movimientos = movimientos;
+        this.loadingMovimientos = false;
+        console.log('Movimientos cargados:', movimientos);
+      },
+      error: (error) => {
+        console.error('Error al cargar movimientos:', error);
+        this.loadingMovimientos = false;
+        // No mostrar error para movimientos, usar datos mock como fallback
+        this.movimientos = this.tiqueteraService.getMovimientosMock(this.tiqueteraId);
+      }
+    });
   }
 
   segmentChanged(event: any) {
@@ -141,7 +163,54 @@ export class TiqueteraDetalleComponent implements OnInit {
     }, 800);
   }
 
+  getPorcentajeDisponible(): number {
+    if (!this.tiquetera || !this.tiquetera.saldoInicial || this.tiquetera.saldoInicial === 0) {
+      return 0;
+    }
+    return Math.round((this.tiquetera.saldoDisponible / this.tiquetera.saldoInicial) * 100);
+  }
+
+  getColorEstado(): string {
+    if (!this.tiquetera) return 'medium';
+    
+    switch (this.tiquetera.estado) {
+      case 'activa': return 'success';
+      case 'vencida': return 'warning';
+      case 'agotada': return 'danger';
+      case 'cancelada': return 'medium';
+      case 'inactiva': return 'medium';
+      default: return 'medium';
+    }
+  }
+
+  getIconoTipoMovimiento(tipo: string): string {
+    switch (tipo) {
+      case 'carga': return 'add-circle';
+      case 'consumo': return 'remove-circle';
+      case 'ajuste': return 'create-circle';
+      default: return 'help-circle';
+    }
+  }
+
+  getColorTipoMovimiento(tipo: string): string {
+    switch (tipo) {
+      case 'carga': return 'success';
+      case 'consumo': return 'danger';
+      case 'ajuste': return 'warning';
+      default: return 'medium';
+    }
+  }
+
+  editarTiquetera() {
+    this.router.navigate(['/admin/tiqueteras/editar', this.tiqueteraId]);
+  }
+
   volver() {
     this.router.navigate(['/admin/tiqueteras']);
+  }
+
+  recargar() {
+    this.loadTiquetera();
+    this.loadMovimientos();
   }
 } 

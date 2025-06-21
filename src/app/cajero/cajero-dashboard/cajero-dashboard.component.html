@@ -11,8 +11,17 @@
 </ion-header>
 
 <ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content
+      pullingIcon="arrow-down"
+      refreshingSpinner="circles"
+      pullingText="Desliza para refrescar"
+      refreshingText="Actualizando...">
+    </ion-refresher-content>
+  </ion-refresher>
+
   <div class="user-greeting">
-    <h2>Bienvenido, {{ currentUser?.nombre || 'Cajero' }}</h2>
+    <h2>¡Te damos la bienvenida, {{ capitalizeName(currentUser?.nombre) || 'Cajero' }}!</h2>
     <p>Panel de Caja</p>
   </div>
 
@@ -28,12 +37,10 @@
       <ion-col size="12" size-md="6">
         <ion-card>
           <ion-card-header>
-            <ion-card-subtitle>Ventas del día</ion-card-subtitle>
-            <ion-card-title class="ion-text-center" color="primary">
-              ${{ ventasHoy | number:'1.0-0' }}
-            </ion-card-title>
+            <ion-card-subtitle class="ion-text-center">Ventas del día en Efectivo</ion-card-subtitle>
           </ion-card-header>
           <ion-card-content class="ion-text-center">
+            <div style="font-size: 2.5rem; color: #3880ff; font-weight: bold; margin-bottom: 0.5rem;">${{ ventasHoy | number:'1.0-0' }}</div>
             <ion-icon name="cash-outline" size="large" color="success"></ion-icon>
           </ion-card-content>
         </ion-card>
@@ -77,7 +84,7 @@
             <ion-button 
               expand="block" 
               color="secondary" 
-              (click)="navigateTo('ordenes')" 
+              (click)="navigateTo('lista-ordenes')" 
               class="feature-button">
               <ion-icon name="receipt-outline" slot="start"></ion-icon>
               Órdenes

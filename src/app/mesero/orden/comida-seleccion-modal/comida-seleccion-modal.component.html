@@ -1,0 +1,117 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="cancelar()">CANCELAR</ion-button>
+    </ion-buttons>
+    <ion-title class="ion-text-center">Selección de Comida</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="guardar()" [strong]="true">GUARDAR</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  
+  <!-- Selector de Tipo de Comida -->
+  <ion-segment [(ngModel)]="tipoComidaSeleccion" value="completo">
+    <ion-segment-button value="completo">
+      <ion-label>Completo</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="bandeja">
+      <ion-label>Bandeja</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="sopa">
+      <ion-label>Sopa</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <!-- Selectores de Comidas Principales -->
+  <div class="ion-margin-top">
+    <!-- Selector de Bandeja -->
+    <ion-item *ngIf="tipoComidaSeleccion === 'completo' || tipoComidaSeleccion === 'bandeja'">
+      <ion-label>Bandeja</ion-label>
+      <ion-select [(ngModel)]="bandejaSeleccionadaId" placeholder="Seleccione una bandeja">
+        <ion-select-option *ngFor="let bandeja of bandejas" [value]="bandeja.id">
+          {{ bandeja.nombre }}
+        </ion-select-option>
+      </ion-select>
+    </ion-item>
+    
+    <!-- Selector de Sopa -->
+    <ion-item *ngIf="tipoComidaSeleccion === 'completo' || tipoComidaSeleccion === 'sopa'">
+      <ion-label>Sopa</ion-label>
+      <ion-select [(ngModel)]="sopaSeleccionadaId" placeholder="Seleccione una sopa">
+        <ion-select-option *ngFor="let sopa of sopas" [value]="sopa.id">
+          {{ sopa.nombre }}
+        </ion-select-option>
+      </ion-select>
+    </ion-item>
+  </div>
+
+  <!-- Productos Adicionales -->
+  <ion-card class="ion-margin-top">
+    <ion-card-header>
+      <ion-card-title>Productos Adicionales</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <!-- Productos Seleccionados -->
+      <div *ngIf="productosSeleccionados.size > 0" class="seleccionados-container">
+        <ion-list-header>
+          <ion-label>Agregados</ion-label>
+        </ion-list-header>
+        <ion-list lines="none">
+          <ion-item *ngFor="let item of productosSeleccionadosArray">
+            <ion-label>
+              <h2>{{ item.producto.nombre }}</h2>
+              <p>{{ item.producto.precio | currency:'USD':'symbol':'1.0-0' }}</p>
+            </ion-label>
+            <div class="stepper" slot="end">
+              <ion-button fill="clear" size="small" (click)="disminuirAdicional(item.producto)">
+                <ion-icon name="remove-circle-outline"></ion-icon>
+              </ion-button>
+              <span>{{ item.cantidad }}</span>
+              <ion-button fill="clear" size="small" (click)="agregarAdicional(item.producto)">
+                <ion-icon name="add-circle-outline"></ion-icon>
+              </ion-button>
+            </div>
+          </ion-item>
+        </ion-list>
+      </div>
+
+      <!-- Buscador -->
+      <ion-searchbar 
+        [(ngModel)]="busquedaAdicional" 
+        (ionInput)="filtrarAdicionales()"
+        placeholder="Buscar gaseosa, postre, etc.">
+      </ion-searchbar>
+      
+      <div *ngIf="loading" class="ion-text-center">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+
+      <ion-list *ngIf="!loading">
+        <ion-item *ngFor="let producto of productosAdicionalesFiltrados">
+          <ion-label>
+            <h2>{{ producto.nombre }}</h2>
+            <p>{{ producto.precio | currency:'USD':'symbol':'1.0-0' }}</p>
+          </ion-label>
+          <div class="stepper" slot="end">
+            <ion-button fill="clear" size="small" (click)="disminuirAdicional(producto)">
+              <ion-icon name="remove-circle-outline"></ion-icon>
+            </ion-button>
+            <span>{{ productosSeleccionados.get(producto.id) || 0 }}</span>
+            <ion-button fill="clear" size="small" (click)="agregarAdicional(producto)">
+              <ion-icon name="add-circle-outline"></ion-icon>
+            </ion-button>
+          </div>
+        </ion-item>
+      </ion-list>
+      
+      <ion-item *ngIf="productosAdicionalesFiltrados.length === 0 && !loading" lines="none">
+        <ion-label class="ion-text-center">No se encontraron productos.</ion-label>
+      </ion-item>
+
+    </ion-card-content>
+  </ion-card>
+
+</ion-content>

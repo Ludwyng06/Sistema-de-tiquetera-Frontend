@@ -12,6 +12,12 @@ export interface User {
   username: string;
   nombre: string;
   rol: string;
+  cedula?: string;
+  usuario?: string;
+  activo?: boolean;
+  createdAt?: Date;
+  updatedAt?: Date;
+  pin?: string;
 }
 
 export interface AuthResponse {

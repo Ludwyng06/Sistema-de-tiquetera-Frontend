@@ -1,0 +1,74 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin" (click)="regresar()"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Configuración de Precios de Comidas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card class="config-precios-card">
+    <ion-card-header>
+      <ion-card-title>Configuración de Precios de Comidas</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <form (ngSubmit)="guardar()">
+        <ion-item>
+          <ion-label position="stacked">Precio Completo</ion-label>
+          <ion-input
+            type="text"
+            [value]="precioCompletoFormateado"
+            (ionInput)="onPrecioCompletoInput($event)"
+            inputmode="numeric"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            maxlength="12"
+            min="0"
+            required
+          ></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">Porcentaje Bandeja</ion-label>
+          <ion-input
+            type="text"
+            [value]="porcentajeBandejaFormateado"
+            (ionInput)="onPorcentajeBandejaInput($event)"
+            inputmode="numeric"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            maxlength="5"
+            min="0"
+            required
+          ></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">Porcentaje Sopa/Seco</ion-label>
+          <ion-input
+            type="text"
+            [value]="porcentajeSopaFormateado"
+            (ionInput)="onPorcentajeSopaInput($event)"
+            inputmode="numeric"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            maxlength="5"
+            min="0"
+            required
+          ></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label>Precio Bandeja</ion-label>
+          <ion-note slot="end">${{ precioBandeja }}</ion-note>
+        </ion-item>
+        <ion-item>
+          <ion-label>Precio Sopa</ion-label>
+          <ion-note slot="end" style="color: #22c55e; font-weight: bold;">${{ precioSopa }}</ion-note>
+        </ion-item>
+        <ion-button expand="block" type="submit" color="primary">Guardar</ion-button>
+      </form>
+    </ion-card-content>
+  </ion-card>
+</ion-content> 

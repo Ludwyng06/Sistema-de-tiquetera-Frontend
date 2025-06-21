@@ -19,6 +19,7 @@ export interface Tiquetera {
   pendientes: number;
   activo: boolean;
   estado: string;
+  price?: number; // Precio pagado por la tiquetera (opcional)
   fechaVencimiento?: Date;
   fechaCreacion: Date;
   fechaActualizacion: Date;
@@ -36,6 +37,8 @@ export interface MovimientoTiquetera {
   descripcion?: string;
   usuario_id?: string;
   fecha: Date;
+  // Propiedades extendidas para visualización
+  clienteNombre?: string;
 }
 
 // DTO para crear transacciones/movimientos
@@ -134,6 +137,7 @@ export class TiqueteraService {
         pendientes: 0,
         activo: true,
         estado: 'activa',
+        price: 100,
         fechaVencimiento: new Date('2024-10-01'),
         fechaCreacion: new Date('2023-10-01'),
         fechaActualizacion: new Date('2023-10-01')
@@ -153,6 +157,7 @@ export class TiqueteraService {
         pendientes: 0,
         activo: true,
         estado: 'activa',
+        price: 100,
         fechaVencimiento: new Date('2024-09-15'),
         fechaCreacion: new Date('2023-09-15'),
         fechaActualizacion: new Date('2023-09-15')

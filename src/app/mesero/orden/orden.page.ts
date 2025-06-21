@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonicModule } from '@ionic/angular';
+import { IonicModule, ToastController, ModalController } from '@ionic/angular';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MesaService, Mesa } from '../../services/mesa.service';
 import { ProductoService, Producto } from '../../services/producto.service';
@@ -9,11 +9,34 @@ import { OrdenService } from '../../services/orden.service';
 import { UserService, UserDTO } from '../../services/users.service';
 import { AuthService, User } from '../../services/auth.service';
 import { TiqueteraService, Tiquetera } from '../../services/tiquetera.service';
-import { ToastController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { personCircleOutline, closeCircle } from 'ionicons/icons';
+import { personCircleOutline, closeCircle, search, addCircleOutline } from 'ionicons/icons';
 import { ClienteBusquedaModal } from './cliente-busqueda.modal';
-import { ModalController } from '@ionic/angular';
+import { ComidaSeleccionModalComponent } from './comida-seleccion-modal/comida-seleccion-modal.component';
+import { OrdenesService } from 'src/app/services/ordenes.service';
+import { ClienteOrdenDto, CreateOrdenDto } from 'src/app/interfaces/orden.interface';
+import { EstadoService } from 'src/app/services/estado.service';
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { Geolocation } from '@capacitor/geolocation';
+
+// Tipo extendido para manejar la UI.
+// Hereda las propiedades opcionales del DTO y añade las que necesita la UI.
+type ClienteParaOrden = Partial<ClienteOrdenDto> & {
+  id?: string; // ID del cliente si es de tiquetera
+  nombre?: string;
+  pin?: string;
+  metodoPago: 'efectivo' | 'tiquetera' | '';
+  
+  // Resumen visual para la tarjeta del cliente
+  resumenComida?: {
+    bandeja: string | null;
+    sopa: string | null;
+    adicionales: { nombre: string | undefined, cantidad: number | undefined }[];
+  };
+
+  // Propiedad que usa el modal de selección de comida para la UI
+  tipo_comida_seleccion?: 'completo' | 'bandeja' | 'sopa';
+};
 
 @Component({
   selector: 'app-orden',
@@ -42,7 +65,9 @@ export class OrdenPage implements OnInit {
   resultadoPinCliente: string = '';
   clientePorPin: UserDTO | null = null;
   cantidadClientes: number = 1;
-  clientesSeleccionados: ({ nombre?: string; id?: string; metodoPago: string; pin?: string } | null)[] = [];
+  clientesSeleccionados: (ClienteParaOrden | null)[] = [];
+  private estadoInicialId: string | undefined;
+  loadingError: string | null = null;
 
   constructor(
     private route: ActivatedRoute,
@@ -54,24 +79,60 @@ export class OrdenPage implements OnInit {
     private authService: AuthService,
     private tiqueteraService: TiqueteraService,
     private toastCtrl: ToastController,
-    private modalCtrl: ModalController
+    private modalCtrl: ModalController,
+    private ordenesService: OrdenesService,
+    private estadoService: EstadoService
   ) {
     addIcons({
       'person-circle-outline': personCircleOutline,
-      'close-circle': closeCircle
+      'close-circle': closeCircle,
+      'search': search,
+      'add-circle-outline': addCircleOutline,
+      'restaurant-outline': 'restaurant-outline',
+      'cafe-outline': 'cafe-outline'
     });
   }
 
-  ngOnInit() {
+  async ngOnInit() {
     this.mesaId = this.route.snapshot.paramMap.get('id') || '';
-    this.cargarMesa();
-    this.cargarProductos();
+    this.loading = true;
+    this.loadingError = null;
+
+    // 1. Cargar mesero (usuario autenticado)
     this.mesero = this.authService.getCurrentUser();
+    if (!this.mesero) {
+      await this.authService.loadStoredUser();
+      this.mesero = this.authService.getCurrentUser();
+    }
+    if (!this.mesero) {
+      this.loadingError = 'No se pudo obtener el usuario autenticado. Por favor, vuelve a iniciar sesión.';
+      this.loading = false;
+      return;
+    }
+
+    // 2. Cargar mesa
+    this.cargarMesa();
+    // 3. Cargar productos
+    this.cargarProductos();
+    // 4. Cargar estado inicial
+    this.estadoService.getEstados().subscribe(estados => {
+      const estadoDisponible = estados.find(e => e.nombre.toLowerCase() === 'disponible');
+      if (estadoDisponible) {
+        this.estadoInicialId = String(estadoDisponible.id);
+      } else {
+        this.loadingError = 'No se encontró el estado "disponible". Contacta al administrador.';
+        this.loading = false;
+      }
+      this.checkLoadingDone();
+    }, err => {
+      this.loadingError = 'Error al cargar los estados. Intenta recargar la página.';
+      this.loading = false;
+    });
     this.actualizarClientesSeleccionados();
   }
 
   actualizarClientesSeleccionados() {
-    const nuevos: ({ nombre?: string; id?: string; metodoPago: string; pin?: string } | null)[] = [];
+    const nuevos: (ClienteParaOrden | null)[] = [];
     for (let i = 0; i < this.cantidadClientes; i++) {
       nuevos[i] = this.clientesSeleccionados[i] || null;
     }
@@ -80,8 +141,13 @@ export class OrdenPage implements OnInit {
 
   cargarMesa() {
     this.mesaService.getMesaById(this.mesaId).subscribe({
-      next: (mesa) => { this.mesa = mesa; },
-      error: () => { this.mesa = null; }
+      next: (mesa) => { this.mesa = mesa; this.checkLoadingDone(); },
+      error: () => {
+        this.mesa = null;
+        this.loadingError = 'No se pudo cargar la información de la mesa. Intenta recargar la página.';
+        this.loading = false;
+        this.checkLoadingDone();
+      }
     });
   }
 
@@ -205,68 +271,193 @@ export class OrdenPage implements OnInit {
     }
   }
 
-  crearOrden() {
-    const clienteSeleccionado = this.clientesSeleccionados.find(c => c);
-    if (!this.mesa || !clienteSeleccionado || !this.mesero || this.productosSeleccionados.length === 0) {
-      this.mostrarToast('Completa todos los campos', 'warning');
+  async abrirBusquedaCliente(indice: number) {
+    this.blurActiveElement();
+    const modal = await this.modalCtrl.create({
+      component: ClienteBusquedaModal,
+    });
+    await modal.present();
+
+    const { data } = await modal.onWillDismiss();
+
+    if (!data) {
+      return; // Si el usuario cierra el modal sin seleccionar nada
+    }
+
+    if (data.cliente && data.cliente.metodoPago === 'efectivo') {
+      this.clientesSeleccionados[indice] = {
+        metodoPago: 'efectivo',
+        nombre: 'EFECTIVO'
+      };
       return;
     }
-    // Solo asignar this.cliente si es un cliente real (tiene id y nombre)
-    if (clienteSeleccionado.id && clienteSeleccionado.nombre) {
-      this.cliente = clienteSeleccionado as any; // UserDTO
-    } else {
-      this.cliente = null;
-    }
-    this.metodoPago = clienteSeleccionado.metodoPago;
-    if (this.metodoPago === 'tiquetera' && clienteSeleccionado.id) {
-      this.tiqueteraService.getTiqueterasByCliente(clienteSeleccionado.id).subscribe({
-        next: (tiqueteras) => {
-          const activa = tiqueteras.find(t => t.activo && t.estado === 'activa');
-          if (!activa) {
-            this.mostrarToast('El cliente no tiene tiquetera activa', 'danger');
-            return;
-          }
-          this.tiqueteraActiva = activa;
-          this.procesarCreacionOrden(clienteSeleccionado.id);
-        },
-        error: () => {
-          this.mostrarToast('Error al buscar la tiquetera', 'danger');
-        }
-      });
-    } else {
-      this.procesarCreacionOrden(clienteSeleccionado.id || null);
+    if (data.cliente) {
+      // Caso 2: El usuario seleccionó un cliente de tiquetera
+      this.clientesSeleccionados[indice] = {
+        id: data.cliente.id,
+        nombre: data.cliente.nombre,
+        pin: data.cliente.pin,
+        metodoPago: 'tiquetera',
+        tipo_comida_seleccion: undefined,
+        comida_bandeja_id: undefined,
+        comida_sopa_id: undefined,
+        productosAdicionales: undefined
+      };
     }
   }
 
-  procesarCreacionOrden(clienteId: string | null = null) {
-    const items = this.productosSeleccionados.map(p => ({
-      productoId: p.producto.id,
-      nombre: p.producto.nombre,
-      cantidad: p.cantidad,
-      precio: p.producto.precio,
-      subtotal: p.producto.precio * p.cantidad,
-      estado: 'pendiente'
-    }));
-    const subtotal = items.reduce((sum, i) => sum + i.subtotal, 0);
-    const ordenData: any = {
-      mesa_id: this.mesaId,
-      mesero_id: this.mesero?.id,
-      cliente_id: clienteId,
-      estado: 'abierta',
-      items,
-      subtotal,
-      impuestos: 0,
-      total: subtotal,
-      metodo_pago: this.metodoPago,
-      tiquetera_id: this.tiqueteraActiva ? this.tiqueteraActiva.id : undefined
+  async abrirModalSeleccionComida(indice: number) {
+    if (!this.clientesSeleccionados[indice]) {
+      this.clientesSeleccionados[indice] = { metodoPago: 'efectivo', id: undefined };
+    }
+  
+    const clienteActual = this.clientesSeleccionados[indice];
+    
+    let tipoComida: 'completo' | 'bandeja' | 'sopa' = 'completo';
+    if(clienteActual?.tipo_comida_seleccion === 'bandeja') {
+      tipoComida = 'bandeja';
+    } else if (clienteActual?.tipo_comida_seleccion === 'sopa') {
+      tipoComida = 'sopa';
+    }
+  
+    const modal = await this.modalCtrl.create({
+      component: ComidaSeleccionModalComponent,
+      componentProps: {
+        tipoComidaSeleccion: tipoComida,
+        bandejaSeleccionadaId: clienteActual?.comida_bandeja_id,
+        sopaSeleccionadaId: clienteActual?.comida_sopa_id,
+        adicionalesSeleccionados: clienteActual?.productosAdicionales || []
+      }
+    });
+  
+    await modal.present();
+  
+    const { data } = await modal.onDidDismiss();
+  
+    if (data) {
+      const clienteParaOrden = this.clientesSeleccionados[indice]!;
+      
+      clienteParaOrden.tipo_comida_seleccion = data.tipoComida === 'completo' ? 'completo' : data.tipoComida === 'bandeja' ? 'bandeja' : 'sopa';
+      clienteParaOrden.comida_bandeja_id = data.bandejaId;
+      clienteParaOrden.comida_sopa_id = data.sopaId;
+      clienteParaOrden.productosAdicionales = data.adicionales.map((p: any) => ({
+        producto_id: String(p.producto_id),
+        cantidad: p.cantidad
+      }));
+
+      const bandeja = data.bandejaId ? (await this.ordenesService.getComidaById(data.bandejaId).toPromise())?.nombre : null;
+      const sopa = data.sopaId ? (await this.ordenesService.getComidaById(data.sopaId).toPromise())?.nombre : null;
+      const adicionales = await Promise.all(data.adicionales.map(async (p: any) => {
+        const prod = await this.productoService.getProductoById(p.producto_id).toPromise();
+        return { nombre: prod?.nombre, cantidad: p.cantidad };
+      }));
+
+      clienteParaOrden.resumenComida = {
+        bandeja: bandeja || null,
+        sopa: sopa || null,
+        adicionales: adicionales
+      };
+    }
+  }
+
+  formatClienteInfo(cliente: ClienteParaOrden): string {
+    if (!cliente) return "Seleccionar cliente";
+    // Si el método de pago es efectivo
+    if (cliente.metodoPago && cliente.metodoPago.toLowerCase() === 'efectivo') {
+      return 'EFECTIVO';
+    }
+    // Si tiene pin y nombre
+    if (cliente.pin && cliente.nombre) {
+      return `${cliente.pin} ${cliente.nombre}`.toUpperCase();
+    }
+    // Si solo tiene nombre
+    if (cliente.nombre) {
+      return cliente.nombre.toUpperCase();
+    }
+    // Si solo tiene pin
+    if (cliente.pin) {
+      return cliente.pin.toUpperCase();
+    }
+    return 'CLIENTE SELECCIONADO';
+  }
+
+  limpiarCliente(indice: number) {
+    this.clientesSeleccionados[indice] = null;
+  }
+
+  getOpcionesCantidadClientes(): number[] {
+    const capacidad = this.mesa?.capacidad || 1;
+    return Array.from({ length: capacidad }, (_, i) => i + 1);
+  }
+
+  puedeCrearOrden(): boolean {
+    // Validar que mesa, mesero y estado estén cargados
+    if (!this.mesa || !this.mesero || !this.estadoInicialId) {
+      return false;
+    }
+    const clientesAsignados = this.clientesSeleccionados.filter(c => c !== null);
+    if (clientesAsignados.length === 0) {
+      return false;
+    }
+    // Todos los clientes que han sido asignados deben tener una selección de comida.
+    return clientesAsignados.every(c => c && c.tipo_comida_seleccion);
+  }
+
+  createOrden() {
+    this.blurActiveElement();
+
+    if (!this.puedeCrearOrden() || !this.mesero?.id || !this.estadoInicialId) {
+      this.mostrarToast('Faltan datos esenciales (Mesa, Mesero o Estado).', 'danger');
+      return;
+    }
+
+    // Mapeo final y correcto de los datos de la UI al DTO que espera la API
+    const clientesDto: ClienteOrdenDto[] = this.clientesSeleccionados.map(cliente => {
+      if (!cliente) {
+        throw new Error('Cliente nulo en la selección, esto no debería ocurrir si puedeCrearOrden funciona.');
+      }
+      
+      const tipoComidaMap = { 'completo': 1, 'bandeja': 2, 'sopa': 3 };
+      const tipoComidaId = tipoComidaMap[cliente.tipo_comida_seleccion || 'completo'] || 1;
+
+      return {
+        cliente_id: cliente.metodoPago === 'tiquetera' ? cliente.id : undefined,
+        nombre_cliente_efectivo: cliente.metodoPago === 'efectivo' ? cliente.nombre || 'Cliente Efectivo' : undefined,
+        tipo_comida_id: tipoComidaId,
+        comida_bandeja_id: cliente.comida_bandeja_id ? Number(cliente.comida_bandeja_id) : undefined,
+        comida_sopa_id: cliente.comida_sopa_id ? Number(cliente.comida_sopa_id) : undefined,
+        productosAdicionales: (cliente.productosAdicionales || []).map((p: any) => ({
+          producto_id: String(p.producto_id || p.producto_id),
+          cantidad: p.cantidad
+        }))
+      };
+    });
+
+    // Construcción final del DTO de la orden con los nombres correctos
+    const ordenDto: CreateOrdenDto = {
+      mesaid: this.mesaId,
+      meseroid: this.mesero.id,
+      estadoid: this.estadoInicialId!,
+      clientes: clientesDto,
     };
-    this.ordenService.createOrden(ordenData).subscribe({
-      next: (orden) => {
-        this.mostrarToast('Orden creada correctamente', 'success');
+
+    // DEBUG: Mostrar los producto_id de los productos adicionales
+    ordenDto.clientes.forEach((cliente, i) => {
+      if (cliente.productosAdicionales && cliente.productosAdicionales.length > 0) {
+        cliente.productosAdicionales.forEach((prod, j) => {
+          console.log(`cliente[${i}].productosAdicionales[${j}].producto_id:`, prod.producto_id);
+        });
+      }
+    });
+
+    this.ordenesService.createOrden(ordenDto).subscribe({
+      next: async (ordenCreada) => {
+        await this.mostrarToast(`Orden #${ordenCreada.id} creada con éxito.`, 'success');
         this.router.navigate(['/mesero/mesas']);
       },
-      error: () => {
-        this.mostrarToast('Error al crear la orden', 'danger');
+      error: (err) => {
+        console.error('Error al crear la orden:', err);
+        this.mostrarToast(`Error al crear la orden: ${err.error?.message || 'Error desconocido'}`, 'danger');
       }
     });
   }
@@ -274,30 +465,31 @@ export class OrdenPage implements OnInit {
   async mostrarToast(mensaje: string, color: string = 'primary') {
     const toast = await this.toastCtrl.create({
       message: mensaje,
-      duration: 2500,
-      color
+      duration: 3000,
+      color: color
     });
     toast.present();
   }
 
   volver() {
+    this.blurActiveElement();
     this.router.navigate(['/mesero/mesas']);
   }
 
-  async abrirBusquedaCliente(indice: number) {
-    const modal = await this.modalCtrl.create({
-      component: ClienteBusquedaModal,
-      componentProps: { indice }
-    });
-    modal.present();
-    const { data } = await modal.onDidDismiss();
-    if (data && data.cliente != null && typeof data.indice === 'number') {
-      this.clientesSeleccionados[data.indice] = data.cliente;
+  private blurActiveElement() {
+    const activeElement = document.activeElement as HTMLElement;
+    if (activeElement && activeElement.blur) {
+      activeElement.blur();
     }
   }
 
-  getOpcionesCantidadClientes(): number[] {
-    if (!this.mesa || !this.mesa.capacidad) return [1];
-    return Array.from({ length: this.mesa.capacidad }, (_, i) => i + 1);
+  private checkLoadingDone() {
+    // Solo desactivar el loader cuando los tres datos estén listos o haya error
+    if ((this.mesa && this.mesero && this.estadoInicialId) || this.loadingError) {
+      this.loading = false;
+      if (!this.mesa) console.error('Mesa no cargada');
+      if (!this.mesero) console.error('Mesero no cargado');
+      if (!this.estadoInicialId) console.error('Estado inicial no cargado');
+    }
   }
 } 

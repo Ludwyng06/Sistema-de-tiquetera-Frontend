@@ -37,6 +37,13 @@ export class MesasPage implements OnInit {
     }
   }
 
+  ionViewWillEnter() {
+    this.currentUser = this.authService.getCurrentUser();
+    if (this.currentUser) {
+      this.loadMesasAsignadas();
+    }
+  }
+
   loadMesasAsignadas() {
     this.loading = true;
     this.mesaService.getMesasByMesero(this.currentUser!.id).subscribe({

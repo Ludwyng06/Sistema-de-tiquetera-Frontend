@@ -1,0 +1,206 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="volver()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Detalle del Cliente</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="recargar()" [disabled]="loading">
+        <ion-icon slot="icon-only" name="refresh"></ion-icon>
+      </ion-button>
+      <ion-button (click)="editarCliente()" [disabled]="loading || !cliente">
+        <ion-icon slot="icon-only" name="create"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <!-- Loading indicator -->
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+    <p>Cargando cliente...</p>
+  </div>
+
+  <!-- Error message -->
+  <ion-card *ngIf="error && !loading" color="danger">
+    <ion-card-content>
+      <ion-icon name="alert-circle" class="ion-margin-end"></ion-icon>
+      {{ error }}
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Información del cliente -->
+  <div *ngIf="!loading && cliente">
+    
+    <!-- Información personal -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>
+          <ion-avatar class="header-avatar">
+            <ion-icon name="person-circle" size="large"></ion-icon>
+          </ion-avatar>
+          {{ cliente.nombre }}
+        </ion-card-title>
+        <ion-card-subtitle>
+          <ion-badge [color]="getColorEstado()">{{ getEstadoTexto() }}</ion-badge>
+        </ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+                         <ion-col size="12" size-md="6" *ngIf="cliente.cedula">
+               <ion-item lines="none">
+                 <ion-icon name="card" slot="start" color="primary"></ion-icon>
+                 <ion-label>
+                   <h3>Cédula</h3>
+                   <p>{{ cliente.cedula }}</p>
+                 </ion-label>
+               </ion-item>
+             </ion-col>
+             <ion-col size="12" size-md="6" *ngIf="cliente.usuario">
+               <ion-item lines="none">
+                 <ion-icon name="person" slot="start" color="primary"></ion-icon>
+                 <ion-label>
+                   <h3>Usuario</h3>
+                   <p>{{ cliente.usuario }}</p>
+                 </ion-label>
+               </ion-item>
+             </ion-col>
+           </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Información del sistema -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="information-circle" class="ion-margin-end"></ion-icon>
+          Información del Sistema
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="12" size-md="6">
+              <ion-item lines="none">
+                <ion-icon name="calendar" slot="start" color="medium"></ion-icon>
+                                 <ion-label>
+                   <h3>Fecha de Registro</h3>
+                   <p>{{ cliente.createdAt | date:'dd/MM/yyyy HH:mm' }}</p>
+                 </ion-label>
+               </ion-item>
+             </ion-col>
+             <ion-col size="12" size-md="6">
+               <ion-item lines="none">
+                 <ion-icon name="time" slot="start" color="medium"></ion-icon>
+                 <ion-label>
+                   <h3>Última Actualización</h3>
+                   <p>{{ cliente.updatedAt | date:'dd/MM/yyyy HH:mm' }}</p>
+                 </ion-label>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col size="12">
+              <ion-item lines="none">
+                <ion-icon name="finger-print" slot="start" color="medium"></ion-icon>
+                <ion-label>
+                  <h3>ID del Cliente</h3>
+                  <p style="font-family: monospace;">{{ cliente.id }}</p>
+                </ion-label>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Estadísticas de tiqueteras -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="card" class="ion-margin-end"></ion-icon>
+          Tiqueteras del Cliente
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="6" size-md="3">
+              <div class="stat-item">
+                <h2>{{ cliente.totalTiqueteras || 0 }}</h2>
+                <p>Total</p>
+              </div>
+            </ion-col>
+            <ion-col size="6" size-md="3">
+              <div class="stat-item">
+                <h2>{{ cliente.tiqueterasActivas || 0 }}</h2>
+                <p>Activas</p>
+              </div>
+            </ion-col>
+            <ion-col size="6" size-md="3">
+              <div class="stat-item">
+                <h2>{{ getTiqueterasInactivas() }}</h2>
+                <p>Inactivas</p>
+              </div>
+            </ion-col>
+            <ion-col size="6" size-md="3">
+              <div class="stat-item">
+                <h2>{{ getPorcentajeActividad() }}%</h2>
+                <p>Actividad</p>
+              </div>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+
+        <!-- Mensaje si no tiene tiqueteras -->
+        <div *ngIf="!cliente.totalTiqueteras || cliente.totalTiqueteras === 0" class="no-tiqueteras">
+          <ion-icon name="card-outline" size="large" color="medium"></ion-icon>
+          <h3>Sin tiqueteras</h3>
+          <p>Este cliente aún no tiene tiqueteras asignadas</p>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Acciones rápidas -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="flash" class="ion-margin-end"></ion-icon>
+          Acciones Rápidas
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="12" size-md="6">
+              <ion-button expand="block" fill="outline" (click)="editarCliente()">
+                <ion-icon name="create" slot="start"></ion-icon>
+                Editar Cliente
+              </ion-button>
+            </ion-col>
+            <ion-col size="12" size-md="6">
+              <ion-button expand="block" fill="outline" (click)="crearTiquetera()">
+                <ion-icon name="add-circle" slot="start"></ion-icon>
+                Nueva Tiquetera
+              </ion-button>
+            </ion-col>
+          </ion-row>
+          <ion-row *ngIf="cliente.totalTiqueteras && cliente.totalTiqueteras > 0">
+            <ion-col size="12">
+              <ion-button expand="block" color="secondary" (click)="verTiqueteras()">
+                <ion-icon name="card" slot="start"></ion-icon>
+                Ver Tiqueteras ({{ cliente.totalTiqueteras }})
+              </ion-button>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+  </div>
+</ion-content> 

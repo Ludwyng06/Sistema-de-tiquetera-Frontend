@@ -7,6 +7,9 @@ import { MesaService, Mesa } from '../../services/mesa.service';
 import { ProductoService, Producto } from '../../services/producto.service';
 import { OrdenService, Orden, OrdenItem } from '../../services/orden.service';
 import { TiqueteraService, Tiquetera } from '../../services/tiquetera.service';
+import { OrdenesService } from '../../services/ordenes.service';
+import { addIcons } from 'ionicons';
+import { settingsOutline, logOutOutline, cashOutline, restaurantOutline, fastFoodOutline, peopleOutline, ticketOutline } from 'ionicons/icons';
 
 interface DashboardMetrics {
   mesasOcupadas: number;
@@ -52,8 +55,19 @@ export class AdminDashboardComponent implements OnInit {
     private mesaService: MesaService,
     private productoService: ProductoService,
     private ordenService: OrdenService,
-    private tiqueteraService: TiqueteraService
-  ) { }
+    private tiqueteraService: TiqueteraService,
+    private ordenesService: OrdenesService
+  ) { 
+    addIcons({
+      settingsOutline,
+      logOutOutline,
+      cashOutline,
+      restaurantOutline,
+      fastFoodOutline,
+      peopleOutline,
+      ticketOutline
+    });
+  }
 
   ngOnInit() {
     this.currentUser = this.authService.getCurrentUser();
@@ -61,26 +75,30 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   loadDashboardData() {
-    // En un entorno real, estas llamadas serían a la API
-    // Pero para desarrollo usamos los datos simulados
-    
-    // Cargar mesas
+    this.loading = true;
     this.mesaService.getMesas().subscribe(mesas => {
       this.mesas = mesas;
       this.totalMesas = this.mesas.length;
       this.mesasOcupadas = this.mesas.filter(m => m.estado?.nombre === 'ocupada').length;
       this.mesasDisponibles = this.mesas.filter(m => m.estado?.nombre === 'disponible').length;
+      this.calculateMetrics();
       this.loading = false;
     });
-    
-    // Cargar órdenes
-    this.ordenes = this.ordenService.getOrdenesMock();
-    
-    // Cargar tiqueteras
-    this.tiqueteras = this.tiqueteraService.getTiqueterasMock();
-    
-    // Calcular métricas
-    this.calculateMetrics();
+    this.cargarProductosMasVendidos();
+    // Si tienes más datos a recargar, agrégalos aquí
+  }
+
+  cargarProductosMasVendidos() {
+    this.ordenesService.getTopProductosVendidos(3).subscribe(async (data) => {
+      const productos = (await this.productoService.getProductos().toPromise()) || [];
+      this.metrics.productosMasVendidos = data.map((item: any, idx: number) => {
+        const prod = productos.find((p: any) => p.id === item.producto_id);
+        return {
+          nombre: prod ? prod.nombre : 'Desconocido',
+          cantidad: Number(item.total_vendidos)
+        };
+      });
+    });
   }
 
   calculateMetrics() {
@@ -99,28 +117,6 @@ export class AdminDashboardComponent implements OnInit {
     this.metrics.ventasHoy = this.ordenes
       .filter(o => o.estado === 'pagada' || o.estado === 'cerrada')
       .reduce((sum, orden) => sum + orden.total, 0);
-    
-    // Productos más vendidos (simulado)
-    const productosIds: Array<{ id: string, cantidad: number }> = [];
-    this.ordenes.forEach(o => {
-      o.items.forEach(item => {
-        productosIds.push({ id: item.productoId, cantidad: item.cantidad });
-      });
-    });
-    
-    const productosCount: {[key: string]: number} = {};
-    productosIds.forEach(p => {
-      productosCount[p.id] = (productosCount[p.id] || 0) + p.cantidad;
-    });
-    
-    const productos = this.productoService.getProductosMock();
-    this.metrics.productosMasVendidos = Object.entries(productosCount)
-      .map(([id, cantidad]) => ({
-        nombre: productos.find(p => p.id === id)?.nombre || 'Desconocido',
-        cantidad
-      }))
-      .sort((a, b) => b.cantidad - a.cantidad)
-      .slice(0, 3);
   }
 
   async logout() {
@@ -129,5 +125,21 @@ export class AdminDashboardComponent implements OnInit {
 
   navigateToSection(route: string) {
     this.router.navigate(['/admin/' + route]);
+  }
+
+  irAGestionComidas() {
+    this.router.navigate(['/admin/comidas']);
+  }
+
+  capitalizeName(nombre: string | undefined | null): string {
+    if (!nombre || typeof nombre !== 'string') return '';
+    return nombre.charAt(0).toUpperCase() + nombre.slice(1).toLowerCase();
+  }
+
+  doRefresh(event: any) {
+    this.loadDashboardData();
+    setTimeout(() => {
+      event.target.complete();
+    }, 800);
   }
 } 

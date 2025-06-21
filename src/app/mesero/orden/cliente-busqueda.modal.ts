@@ -21,11 +21,11 @@ import { FormsModule } from '@angular/forms';
     <ion-content class="ion-padding">
       <ion-item>
         <ion-label position="floating">Nombre completo</ion-label>
-        <ion-input [(ngModel)]="busquedaNombre" (ionInput)="buscarPorNombre()"></ion-input>
+        <ion-input [(ngModel)]="busquedaNombre" (ionInput)="onNombreInput($event)"></ion-input>
       </ion-item>
       <ion-item>
         <ion-label position="floating">PIN</ion-label>
-        <ion-input [(ngModel)]="busquedaPin" (ionInput)="buscarPorPin()"></ion-input>
+        <ion-input [(ngModel)]="busquedaPin" (ionInput)="onPinInput($event)"></ion-input>
       </ion-item>
       <ion-list *ngIf="resultados.length > 0">
         <ion-item *ngFor="let cliente of resultados" (click)="seleccionar(cliente)" button>
@@ -49,10 +49,34 @@ export class ClienteBusquedaModal {
   busquedaPin: string = '';
   resultados: UserDTO[] = [];
   mensajeError: string = '';
+  private nombreSearchTimeout: any;
+  private pinSearchTimeout: any;
 
   constructor(private modalCtrl: ModalController, private userService: UserService) {}
 
+  private blurActiveElement() {
+    const activeElement = document.activeElement as HTMLElement;
+    if (activeElement && activeElement.blur) {
+      activeElement.blur();
+    }
+  }
+
+  onNombreInput(event: any) {
+    clearTimeout(this.nombreSearchTimeout);
+    this.nombreSearchTimeout = setTimeout(() => {
+      this.buscarPorNombre();
+    }, 300);
+  }
+
+  onPinInput(event: any) {
+    clearTimeout(this.pinSearchTimeout);
+    this.pinSearchTimeout = setTimeout(() => {
+      this.buscarPorPin();
+    }, 300);
+  }
+
   cerrar() {
+    this.blurActiveElement();
     this.modalCtrl.dismiss();
   }
 
@@ -70,7 +94,7 @@ export class ClienteBusquedaModal {
           usuario: c.username || '',
           contrasena: '',
           cedula: '',
-          pin: '',
+          pin: c.pin || '',
           activo: true
         }));
         if (this.resultados.length === 0) {
@@ -105,10 +129,12 @@ export class ClienteBusquedaModal {
   }
 
   seleccionar(cliente: UserDTO) {
+    this.blurActiveElement();
     this.modalCtrl.dismiss({ cliente: { ...cliente, metodoPago: 'tiquetera' }, indice: this.indice });
   }
 
   seleccionarEfectivo() {
+    this.blurActiveElement();
     this.modalCtrl.dismiss({ cliente: { metodoPago: 'efectivo' }, indice: this.indice });
   }
 } 

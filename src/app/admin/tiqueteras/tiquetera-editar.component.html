@@ -1,0 +1,234 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="volver()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Editar Tiquetera</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="verDetalle()" [disabled]="loading || !tiquetera">
+        <ion-icon slot="icon-only" name="eye"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <!-- Loading indicator -->
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+    <p>Cargando tiquetera...</p>
+  </div>
+
+  <!-- Error message -->
+  <ion-card *ngIf="error && !loading" color="danger">
+    <ion-card-content>
+      <ion-icon name="alert-circle" class="ion-margin-end"></ion-icon>
+      {{ error }}
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Success message -->
+  <ion-card *ngIf="success && !loading" color="success">
+    <ion-card-content>
+      <ion-icon name="checkmark-circle" class="ion-margin-end"></ion-icon>
+      {{ success }}
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Formulario de edición -->
+  <div *ngIf="!loading && tiquetera">
+    
+    <!-- Información de la tiquetera (solo lectura) -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="information-circle" class="ion-margin-end"></ion-icon>
+          Información de la Tiquetera
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="12" size-md="6">
+              <ion-item lines="none">
+                <ion-label>
+                  <h3>Cliente</h3>
+                  <p>{{ tiquetera.cliente?.nombre || 'Sin nombre' }}</p>
+                </ion-label>
+              </ion-item>
+            </ion-col>
+            <ion-col size="12" size-md="6">
+              <ion-item lines="none">
+                <ion-label>
+                  <h3>Estado Actual</h3>
+                  <ion-badge [color]="getColorEstado()">{{ tiquetera.estado | titlecase }}</ion-badge>
+                </ion-label>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col size="12" size-md="6">
+              <ion-item lines="none">
+                <ion-label>
+                  <h3>Saldo Disponible</h3>
+                  <p>{{ tiquetera.saldoDisponible || 0 }} de {{ tiquetera.saldoInicial || 0 }} tickets</p>
+                </ion-label>
+              </ion-item>
+            </ion-col>
+            <ion-col size="12" size-md="6">
+              <ion-item lines="none">
+                <ion-label>
+                  <h3>Tickets Usados</h3>
+                  <p>{{ tiquetera.usados || 0 }} tickets</p>
+                </ion-label>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Formulario de edición -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="create" class="ion-margin-end"></ion-icon>
+          Configuración Editable
+        </ion-card-title>
+        <ion-card-subtitle>
+          Modifica las configuraciones permitidas de la tiquetera
+        </ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <form [formGroup]="editForm" (ngSubmit)="onSubmit()">
+          
+          <!-- Estado activo/inactivo -->
+          <ion-item>
+            <ion-label>
+              <h3>Estado de la Tiquetera</h3>
+              <p>Activar o desactivar la tiquetera</p>
+            </ion-label>
+            <ion-toggle 
+              formControlName="activa" 
+              slot="end">
+            </ion-toggle>
+          </ion-item>
+
+          <ion-note class="ion-margin-start ion-margin-bottom" color="medium">
+            <ion-icon name="information-circle" class="ion-margin-end"></ion-icon>
+            <span *ngIf="editForm.get('activa')?.value">La tiquetera está activa y puede ser utilizada</span>
+            <span *ngIf="!editForm.get('activa')?.value">La tiquetera está inactiva y no puede ser utilizada</span>
+          </ion-note>
+
+          <!-- Fecha de vencimiento -->
+          <ion-item>
+            <ion-label position="stacked">
+              <h3>Fecha de Vencimiento</h3>
+              <p>Opcional - Deja vacío para sin vencimiento</p>
+            </ion-label>
+            <ion-datetime-button datetime="fechaVencimiento"></ion-datetime-button>
+          </ion-item>
+
+          <ion-modal [keepContentsMounted]="true">
+            <ng-template>
+              <ion-datetime 
+                id="fechaVencimiento"
+                formControlName="fechaVencimiento"
+                presentation="date"
+                locale="es-ES"
+                [min]="minDate"
+                [showDefaultButtons]="true"
+                cancelText="Cancelar"
+                doneText="Confirmar">
+              </ion-datetime>
+            </ng-template>
+          </ion-modal>
+
+          <!-- Fecha actual mostrada -->
+          <ion-note *ngIf="hasFechaVencimiento()" class="ion-margin-start" color="medium">
+            <ion-icon name="calendar" class="ion-margin-end"></ion-icon>
+            Vence el: {{ getFechaVencimientoFormatted() }}
+          </ion-note>
+
+          <ion-note *ngIf="!hasFechaVencimiento()" class="ion-margin-start" color="medium">
+            <ion-icon name="infinite" class="ion-margin-end"></ion-icon>
+            Sin fecha de vencimiento
+          </ion-note>
+
+          <!-- Botón para limpiar fecha -->
+          <ion-button 
+            *ngIf="hasFechaVencimiento()"
+            fill="clear" 
+            size="small"
+            (click)="clearFechaVencimiento()"
+            class="ion-margin-start">
+            <ion-icon name="close-circle" slot="start"></ion-icon>
+            Quitar fecha de vencimiento
+          </ion-button>
+
+          <!-- Botones de acción -->
+          <div class="ion-margin-top">
+            <ion-button 
+              expand="block" 
+              type="submit" 
+              [disabled]="isFormDisabled()"
+              color="primary">
+              <ion-spinner *ngIf="saving" class="ion-margin-end"></ion-spinner>
+              <ion-icon *ngIf="!saving" name="save" slot="start"></ion-icon>
+              {{ getSaveButtonText() }}
+            </ion-button>
+
+            <ion-button 
+              expand="block" 
+              fill="outline" 
+              (click)="volver()"
+              [disabled]="isSaveButtonDisabled()"
+              class="ion-margin-top">
+              <ion-icon name="list" slot="start"></ion-icon>
+              Volver a la Lista
+            </ion-button>
+          </div>
+
+        </form>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Información adicional -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="help-circle" class="ion-margin-end"></ion-icon>
+          Información Importante
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list>
+          <ion-item>
+            <ion-icon name="warning" slot="start" color="warning"></ion-icon>
+            <ion-label>
+              <h3>Estado de la Tiquetera</h3>
+              <p>Desactivar una tiquetera impedirá que se pueda usar para realizar consumos.</p>
+            </ion-label>
+          </ion-item>
+          <ion-item>
+            <ion-icon name="calendar" slot="start" color="primary"></ion-icon>
+            <ion-label>
+              <h3>Fecha de Vencimiento</h3>
+              <p>Una vez vencida, la tiquetera automáticamente se marcará como "vencida" y no se podrá usar.</p>
+            </ion-label>
+          </ion-item>
+          <ion-item>
+            <ion-icon name="shield-checkmark" slot="start" color="success"></ion-icon>
+            <ion-label>
+              <h3>Limitaciones</h3>
+              <p>No se puede modificar el saldo, cliente asociado, o tickets usados desde esta pantalla.</p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+
+  </div>
+</ion-content> 

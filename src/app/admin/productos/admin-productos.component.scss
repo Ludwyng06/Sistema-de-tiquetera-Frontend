@@ -5,4 +5,14 @@ ion-list {
 ion-note {
   font-size: 1rem;
   font-weight: bold;
+}
+
+.footer-card {
+  margin-top: 2rem;
+  --background: var(--ion-color-light);
+}
+
+.footer-card ion-card-title {
+  font-size: 1.1rem;
+  color: var(--ion-color-primary);
 } 

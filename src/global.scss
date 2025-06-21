@@ -35,3 +35,90 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.system.css';
+
+/**
+ * Estilos globales personalizados para la aplicación
+ * -----------------------------------------------------
+ */
+
+// FONDO NEGRO FORZADO GLOBALMENTE
+html, body {
+  background: #000000 !important;
+}
+
+ion-app {
+  background: #000000 !important;
+}
+
+.ion-page {
+  background: #000000 !important;
+}
+
+ion-content {
+  --background: #000000 !important;
+  background: #000000 !important;
+}
+
+// Selectores más específicos para forzar fondo negro
+ion-content::part(scroll) {
+  background: #000000 !important;
+}
+
+ion-content .scroll-content {
+  background: #000000 !important;
+}
+
+ion-content .inner-scroll {
+  background: #000000 !important;
+}
+
+// FORZAR FONDO NEGRO EN ION-LIST (causa común del fondo gris)
+ion-list {
+  background: #000000 !important;
+  --background: #000000 !important;
+  --ion-item-background: transparent !important;
+}
+
+ion-item {
+  --background: transparent !important;
+  background: transparent !important;
+}
+
+// Para la página específica de lista de órdenes
+app-lista-ordenes {
+  background: #000000 !important;
+  
+  .ion-page {
+    background: #000000 !important;
+  }
+  
+  ion-content {
+    --background: #000000 !important;
+    background: #000000 !important;
+  }
+  
+  ion-list {
+    background: #000000 !important;
+    --background: #000000 !important;
+  }
+}
+
+// Mejorar la apariencia de las tarjetas en tema oscuro
+ion-card {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+// Estilo para botones principales
+ion-button.button-fill-solid {
+  --border-radius: 8px;
+  font-weight: 600;
+}
+
+// Chips de estado más atractivos
+ion-chip {
+  --border-radius: 16px;
+  font-weight: 600;
+  font-size: 0.85rem;
+}

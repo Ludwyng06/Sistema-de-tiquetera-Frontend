@@ -25,9 +25,8 @@ ion-card {
 }
 
 .cliente-noasignado {
-  background: #333;
-  color: #bbb;
-  font-weight: normal;
+  color: var(--ion-color-warning);
+  font-weight: bold;
 }
 
 .cliente-item-row {
@@ -35,6 +34,17 @@ ion-card {
   --background: transparent;
   --padding-start: 0;
   --inner-padding-end: 0;
+  .cliente-label-container {
+    flex: 1;
+    min-width: 0;
+  }
+  .cliente-title {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .cliente-seleccionado-inline {
     background: #1976d2;
     color: #fff;
@@ -99,4 +109,56 @@ ion-card {
     width: 1.2em;
     height: 1.2em;
   }
+}
+
+.resumen-comida {
+  margin-bottom: 8px;
+  border: 1px solid var(--ion-color-medium-tint);
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.resumen-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.resumen-item ion-icon {
+  font-size: 1.2em;
+  margin-right: 8px;
+  color: var(--ion-color-primary);
+}
+
+.resumen-item ion-label p {
+  margin: 0;
+  font-size: 0.9em;
+  color: var(--ion-color-medium-shade);
+}
+
+.cliente-info-wrapper {
+  background-color: rgba(255, 255, 255, 0.1);
+  padding: 4px 8px;
+  border-radius: 6px;
+  margin-left: 8px;
+}
+
+.cliente-info-text {
+  font-weight: bold;
+  font-size: 0.9em;
+  color: var(--ion-color-secondary);
+}
+
+.cliente-info-text.efectivo {
+  color: var(--ion-color-success);
+}
+
+.resumen-comida ul {
+  padding-left: 20px;
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+
+.edit-food-button {
+  margin-top: 10px;
 } 

@@ -72,19 +72,13 @@
           </ion-row>
           
           <ion-row>
-            <ion-col size="4">
+            <ion-col size="6">
               <div class="metric-box">
                 <div class="metric-label">Efectivo</div>
                 <div class="metric-value">{{ formatCurrency(resumenDiario.ingresos.efectivo) }}</div>
               </div>
             </ion-col>
-            <ion-col size="4">
-              <div class="metric-box">
-                <div class="metric-label">Tarjeta</div>
-                <div class="metric-value">{{ formatCurrency(resumenDiario.ingresos.tarjeta) }}</div>
-              </div>
-            </ion-col>
-            <ion-col size="4">
+            <ion-col size="6">
               <div class="metric-box">
                 <div class="metric-label">Tiquetera</div>
                 <div class="metric-value">{{ formatCurrency(resumenDiario.ingresos.tiquetera) }}</div>
@@ -118,6 +112,23 @@
         </ion-grid>
       </ion-card-content>
     </ion-card>
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Clientes Atendidos</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="12">
+              <div class="metric-box">
+                <div class="metric-label">Total Clientes</div>
+                <div class="metric-value">{{ totalClientes }}</div>
+              </div>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
   </div>
 
   <!-- Sección de Órdenes -->
@@ -130,17 +141,14 @@
         <ion-list *ngIf="ordenesDia.length > 0">
           <ion-item *ngFor="let orden of ordenesDia">
             <ion-label>
-              <h2>Orden #{{ orden.id }}</h2>
-              <p>Mesa: {{ orden.mesa_id }}</p>
-              <p>Estado: {{ orden.estado }}</p>
+              <h2>Orden #{{ orden.id.slice(-5) }}</h2>
+              <p>Estado: {{ getEstadoString(orden.estado) | titlecase }}</p>
             </ion-label>
             <ion-note slot="end">
               <strong>{{ formatCurrency(orden.total) }}</strong>
-              <p *ngIf="orden.metodo_pago">{{ orden.metodo_pago }}</p>
             </ion-note>
           </ion-item>
         </ion-list>
-        
         <div *ngIf="ordenesDia.length === 0" class="ion-text-center ion-padding">
           <p>No hay órdenes para mostrar en la fecha seleccionada.</p>
         </div>
@@ -158,11 +166,19 @@
         <ion-list *ngIf="movimientosDia.length > 0">
           <ion-item *ngFor="let movimiento of movimientosDia">
             <ion-label>
-              <h2>{{ movimiento.tipo === 'carga' ? 'Carga' : 'Consumo' }}</h2>
-              <p>Tiquetera: {{ movimiento.tiquetera_id }}</p>
-              <p>{{ movimiento.descripcion || 'Sin descripción' }}</p>
+              <h2>
+                <ion-icon *ngIf="movimiento.tipo === 'carga'" name="add-circle-outline" color="success"></ion-icon>
+                <ion-icon *ngIf="movimiento.tipo === 'consumo'" name="remove-circle-outline" color="danger"></ion-icon>
+                {{ movimiento.tipo === 'carga' ? 'Carga' : (movimiento.tipo === 'consumo' ? 'Consumo' : 'Ajuste') }}
+              </h2>
+              <p><strong>Tiquetera:</strong> {{ movimiento.tiquetera_id }} <span *ngIf="movimiento.clienteNombre">({{ movimiento.clienteNombre }})</span></p>
+              <p *ngIf="movimiento.saldoAnterior !== undefined && movimiento.saldoNuevo !== undefined">
+                <strong>Saldo:</strong> {{ movimiento.saldoAnterior }} → {{ movimiento.saldoNuevo }}
+              </p>
+              <p *ngIf="movimiento.usuario_id"><strong>Usuario:</strong> {{ movimiento.usuario_id }}</p>
+              <p>{{ movimiento.descripcion || (movimiento.tipo === 'consumo' && movimiento.pedido_id ? 'Consumo por orden ' + movimiento.pedido_id : 'Sin descripción') }}</p>
             </ion-label>
-            <ion-note slot="end" [color]="movimiento.tipo === 'carga' ? 'success' : 'danger'">
+            <ion-note slot="end" [color]="movimiento.tipo === 'carga' ? 'success' : (movimiento.tipo === 'consumo' ? 'danger' : 'medium')">
               <strong>{{ formatCurrency(movimiento.monto) }}</strong>
               <p>{{ movimiento.fecha | date:'short' }}</p>
             </ion-note>

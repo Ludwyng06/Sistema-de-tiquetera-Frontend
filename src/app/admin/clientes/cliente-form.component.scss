@@ -1,0 +1,98 @@
+ion-card {
+  --border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 16px;
+}
+
+ion-item {
+  --border-radius: 8px;
+  margin-bottom: 8px;
+  --border-color: #f1f1f1; /* Color de borde neutro */
+  --highlight-color-invalid: transparent; /* Sin color de resaltado en error */
+  --highlight-color-valid: var(--ion-color-primary);
+  
+  &.ion-invalid.ion-touched {
+    --border-color: var(--ion-color-danger); /* Mantenemos el borde rojo para indicar error */
+    box-shadow: 0 0 5px rgba(var(--ion-color-danger-rgb), 0.3);
+  }
+}
+
+ion-note {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+  
+  ion-icon {
+    font-size: 16px;
+  }
+}
+
+.form-actions {
+  margin-top: 24px;
+}
+
+ion-input, ion-textarea {
+  --padding-start: 12px;
+  --padding-end: 12px;
+}
+
+ion-toggle {
+  --handle-width: 20px;
+  --handle-height: 20px;
+}
+
+// Estados de validación
+.ion-invalid {
+  ion-input, ion-textarea {
+    --border-color: var(--ion-color-danger);
+  }
+}
+
+.ion-valid {
+  ion-input, ion-textarea {
+    --border-color: var(--ion-color-success);
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  ion-card {
+    margin: 0 -8px 16px -8px;
+  }
+  
+  .form-actions {
+    margin-top: 16px;
+  }
+}
+
+// Forzar visibilidad y color de los labels de los inputs
+ion-item ion-label {
+  color: #fff !important;
+  opacity: 1 !important;
+  font-weight: 500;
+  font-size: 1rem;
+  transition: none !important;
+}
+
+// Mensajes de error visibles y con buen contraste
+ion-note[slot="error"] {
+  color: #ff5252 !important;
+  font-size: 0.98rem;
+  font-weight: 500;
+  margin-top: 2px;
+  margin-left: 2px;
+  display: block;
+  letter-spacing: 0.01em;
+}
+
+// Mensajes de error fuera del ion-item
+.error-note {
+  color: #ff5252 !important;
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-top: -6px;
+  margin-bottom: 8px;
+  margin-left: 2px;
+  display: block;
+  letter-spacing: 0.01em;
+} 

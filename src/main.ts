@@ -1,3 +1,4 @@
+import { enableProdMode } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { RouteReuseStrategy, provideRouter, withPreloading, PreloadAllModules } from '@angular/router';
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular/standalone';
@@ -12,6 +13,14 @@ import { AppComponent } from './app/app.component';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { JwtInterceptor } from './app/interceptors/jwt.interceptor';
 import { ErrorInterceptor } from './app/interceptors/error.interceptor';
+import { environment } from './environments/environment';
+
+// Importaciones para localización
+import { registerLocaleData } from '@angular/common';
+import localeEsCo from '@angular/common/locales/es-CO';
+
+// Registrar los datos de la localización colombiana
+registerLocaleData(localeEsCo, 'es-CO');
 
 addIcons({
   'lock-closed': lockClosed,
@@ -21,6 +30,10 @@ addIcons({
   'information-circle-outline': informationCircleOutline,
   'restaurant-outline': restaurantOutline
 });
+
+if (environment.production) {
+  enableProdMode();
+}
 
 bootstrapApplication(AppComponent, {
   providers: [

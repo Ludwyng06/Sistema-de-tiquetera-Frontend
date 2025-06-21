@@ -1,0 +1,103 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/cajero/lista-ordenes"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Detalle de Orden</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div *ngIf="loading" class="ion-text-center">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <div *ngIf="!orden && !loading" class="ion-text-center">
+    <h2>No se pudo cargar la orden.</h2>
+    <p>Por favor, intenta volver y seleccionarla de nuevo.</p>
+  </div>
+
+  <ion-card *ngIf="orden">
+    <ion-card-header>
+      <ion-card-title>Orden #{{ orden.id.substring(0, 8) }}</ion-card-title>
+      <ion-card-subtitle>Mesa: {{ orden.mesa.nombre }} | Mesero: {{ orden.mesero.nombre }}</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <h2 class="total-orden">Total: {{ orden.total | currency:'COP':'symbol':'1.0-0' }}</h2>
+      
+      <div class="actions-container">
+        <ion-item lines="none" class="estado-select">
+          <ion-label>Estado:</ion-label>
+          <ion-select [(ngModel)]="estadoSeleccionadoId" (ionChange)="actualizarEstadoOrden()" interface="action-sheet">
+            <ion-select-option *ngFor="let estado of estados" [value]="estado.id">{{ estado.nombre | titlecase }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+        
+        <ion-button 
+          expand="block" 
+          (click)="forzarCerrarOrden()" 
+          [disabled]="!orden || orden.estado.nombre.toLowerCase() !== 'abierta'">
+          <ion-icon slot="start" name="lock-closed-outline"></ion-icon>
+          CERRAR ORDEN
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <div *ngIf="orden">
+    <ion-list-header>
+      <ion-label>Desglose por Cliente</ion-label>
+    </ion-list-header>
+    
+    <ion-card *ngFor="let cliente of orden.clientes; let i = index">
+      <ion-card-header class="cliente-header">
+        <ion-icon [name]="cliente.cliente_id ? 'ticket-outline' : 'cash-outline'" slot="start" [color]="cliente.cliente_id ? 'secondary' : 'success'"></ion-icon>
+        <ion-card-title>
+          Cliente {{ i + 1 }} - {{ obtenerNombreCliente(cliente, i) }}
+        </ion-card-title>
+        <ion-card-subtitle *ngIf="cliente.cliente_id">
+          Tiquetera
+        </ion-card-subtitle>
+        <ion-card-subtitle *ngIf="!cliente.cliente_id">
+          Efectivo
+        </ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item *ngIf="cliente.comidaBandeja || cliente.comidaSopa">
+          <ion-icon name="fast-food-outline" slot="start" color="medium"></ion-icon>
+          <ion-label>
+            <h3>Comida Principal</h3>
+            <p *ngIf="cliente.comidaBandeja">{{ cliente.comidaBandeja.nombre }}</p>
+            <p *ngIf="cliente.comidaSopa">{{ cliente.comidaSopa.nombre }}</p>
+          </ion-label>
+        </ion-item>
+
+        <ion-item *ngIf="cliente.productosAdicionales.length > 0" lines="none">
+          <ion-icon name="pricetag-outline" slot="start" color="medium"></ion-icon>
+          <ion-label>
+            <h3>Adicionales</h3>
+            <div *ngFor="let item of cliente.productosAdicionales">
+              <p>{{ item.producto.nombre }} (x{{ item.cantidad }})</p>
+            </div>
+          </ion-label>
+        </ion-item>
+
+        <p *ngIf="cliente.comidaBandeja"><strong>Bandeja:</strong> {{ cliente.comidaBandeja.nombre }} - {{ obtenerPrecioComida(cliente, 'bandeja') }}</p>
+        <p *ngIf="cliente.comidaSopa"><strong>Sopa:</strong> {{ cliente.comidaSopa.nombre }} - {{ obtenerPrecioComida(cliente, 'sopa') }}</p>
+        
+        <div *ngIf="cliente.productosAdicionales && cliente.productosAdicionales.length > 0" class="adicionales-container">
+          <p><strong>Adicionales:</strong></p>
+          <ul>
+            <li *ngFor="let item of cliente.productosAdicionales">
+              {{ item.cantidad }}x {{ item.producto.nombre }} - {{ (item.producto.precio * item.cantidad) | currency:'COP':'symbol':'1.0-0' }}
+            </li>
+          </ul>
+        </div>
+
+        <ion-card-title class="subtotal-cliente">
+          Subtotal: {{ formatearMoneda(calcularSubtotal(cliente)) }}
+        </ion-card-title>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

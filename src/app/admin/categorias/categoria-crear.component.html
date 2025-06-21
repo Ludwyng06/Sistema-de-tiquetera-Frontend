@@ -1,0 +1,34 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="volver()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Crear Categoría</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <form [formGroup]="categoriaForm" (ngSubmit)="submitForm()">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Detalles de la Categoría</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item>
+          <ion-label position="floating">Nombre</ion-label>
+          <ion-input formControlName="nombre" type="text" required></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="floating">Descripción (Opcional)</ion-label>
+          <ion-textarea formControlName="descripcion" rows="4"></ion-textarea>
+        </ion-item>
+        <ion-button expand="block" type="submit" [disabled]="categoriaForm.invalid || isSaving" class="ion-margin-top">
+          <ion-spinner *ngIf="isSaving"></ion-spinner>
+          <span *ngIf="!isSaving">Guardar Categoría</span>
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </form>
+</ion-content> 

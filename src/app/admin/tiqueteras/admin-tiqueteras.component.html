@@ -6,6 +6,11 @@
       </ion-button>
     </ion-buttons>
     <ion-title>Gestión de Tiqueteras</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="recargar()" [disabled]="loading">
+        <ion-icon slot="icon-only" name="refresh"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
@@ -16,29 +21,125 @@
     <p>Cargando tiqueteras...</p>
   </div>
 
+  <!-- Error message -->
+  <ion-card *ngIf="error && !loading" color="danger">
+    <ion-card-content>
+      <ion-icon name="alert-circle" class="ion-margin-end"></ion-icon>
+      {{ error }}
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Barra de búsqueda -->
+  <ion-searchbar 
+    *ngIf="!loading && tiqueteras.length > 0"
+    [(ngModel)]="searchTerm"
+    (ionInput)="onSearchChange()"
+    (ionClear)="clearSearch()"
+    placeholder="Buscar por nombre del cliente..."
+    show-clear-button="focus"
+    debounce="300">
+  </ion-searchbar>
+
+  <!-- Mensaje si no hay resultados de búsqueda -->
+  <ion-card *ngIf="!loading && tiqueteras.length > 0 && tiqueterasFiltradas.length === 0 && searchTerm">
+    <ion-card-content class="ion-text-center">
+      <ion-icon name="search" size="large" color="medium"></ion-icon>
+      <h3>No se encontraron resultados</h3>
+      <p>No hay tiqueteras que coincidan con "{{ searchTerm }}"</p>
+      <ion-button fill="clear" (click)="clearSearch()">
+        <ion-icon name="close" slot="start"></ion-icon>
+        Limpiar búsqueda
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
   <!-- Lista de tiqueteras -->
   <ion-list *ngIf="!loading">
-    <ion-item *ngFor="let tiquetera of tiqueteras" (click)="verDetalle(tiquetera.id)" button detail="true">
-      <ion-label>
-        <h2>Tiquetera #{{ tiquetera.id }}</h2>
-        <p>Cliente: {{ tiquetera.cliente?.nombre || 'Sin asignar' }}</p>
-        <p>Saldo: {{ tiquetera.saldoDisponible | currency:'COP':'symbol':'1.0-0' }}</p>
-        <p>Creada: {{ tiquetera.fechaCreacion | date:'dd/MM/yyyy' }}</p>
-      </ion-label>
-      <ion-badge slot="end" color="success" *ngIf="tiquetera.estado === 'activa'">Activa</ion-badge>
-      <ion-badge slot="end" color="warning" *ngIf="tiquetera.estado === 'vencida'">Vencida</ion-badge>
-      <ion-badge slot="end" color="danger" *ngIf="tiquetera.estado === 'agotada'">Agotada</ion-badge>
-      <ion-badge slot="end" color="medium" *ngIf="tiquetera.estado === 'cancelada'">Cancelada</ion-badge>
-    </ion-item>
+    <ion-item-sliding *ngFor="let tiquetera of tiqueterasFiltradas">
+      <!-- Contenido principal del item -->
+      <ion-item (click)="verDetalle(tiquetera.id)" button detail="false">
+        <ion-label>
+          <h2>{{ tiquetera.cliente?.nombre || 'Cliente sin nombre' }}</h2>
+          <p><strong>ID:</strong> {{ tiquetera.id.substring(0, 8) }}...</p>
+          <p><strong>Saldo:</strong> {{ tiquetera.saldoDisponible || 0 }} de {{ tiquetera.saldoInicial || 0 }} tickets</p>
+          <p><strong>Usados:</strong> {{ tiquetera.usados || 0 }} tickets</p>
+          <p *ngIf="tiquetera.price"><strong>Precio:</strong> {{ tiquetera.price | currency:'COP':'symbol':'1.0-0' }}</p>
+          <p><strong>Creada:</strong> {{ tiquetera.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}</p>
+          <p *ngIf="tiquetera.fechaVencimiento"><strong>Vence:</strong> {{ tiquetera.fechaVencimiento | date:'dd/MM/yyyy' }}</p>
+        </ion-label>
+        <div slot="end" class="ion-text-end">
+          <ion-badge color="success" *ngIf="tiquetera.estado === 'activa'">Activa</ion-badge>
+          <ion-badge color="warning" *ngIf="tiquetera.estado === 'vencida'">Vencida</ion-badge>
+          <ion-badge color="danger" *ngIf="tiquetera.estado === 'agotada'">Agotada</ion-badge>
+          <ion-badge color="medium" *ngIf="tiquetera.estado === 'cancelada'">Cancelada</ion-badge>
+          <ion-badge color="medium" *ngIf="tiquetera.estado === 'inactiva'">Inactiva</ion-badge>
+          <br>
+          <small class="ion-margin-top">
+            {{ getPorcentajeDisponible(tiquetera) }}% disponible
+          </small>
+        </div>
+      </ion-item>
+
+      <!-- Opciones deslizables -->
+      <ion-item-options side="end">
+        <ion-item-option (click)="verDetalle(tiquetera.id)" color="primary">
+          <ion-icon name="eye" slot="icon-only"></ion-icon>
+        </ion-item-option>
+        <ion-item-option (click)="editarTiquetera(tiquetera.id)" color="warning">
+          <ion-icon name="create" slot="icon-only"></ion-icon>
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
 
     <!-- Mensaje si no hay tiqueteras -->
-    <ion-item *ngIf="tiqueteras.length === 0">
+    <ion-item *ngIf="tiqueteras.length === 0 && !loading">
       <ion-label class="ion-text-center">
         <h2>No hay tiqueteras disponibles</h2>
         <p>Agregue nuevas tiqueteras para comenzar</p>
       </ion-label>
     </ion-item>
   </ion-list>
+
+  <!-- Estadísticas rápidas -->
+  <ion-card *ngIf="!loading && tiqueterasFiltradas.length > 0">
+    <ion-card-header>
+      <ion-card-title>
+        {{ searchTerm ? 'Resumen (Filtrado)' : 'Resumen' }}
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-grid>
+        <ion-row>
+          <ion-col size="6">
+            <div class="stat-item">
+              <h3>{{ getTotalTiqueteras() }}</h3>
+              <p>{{ searchTerm ? 'Encontradas' : 'Total Tiqueteras' }}</p>
+            </div>
+          </ion-col>
+          <ion-col size="6">
+            <div class="stat-item">
+              <h3>{{ getTiqueterasActivas() }}</h3>
+              <p>Activas</p>
+            </div>
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col size="6">
+            <div class="stat-item">
+              <h3>{{ getTotalTicketsDisponibles() }}</h3>
+              <p>Tickets Disponibles</p>
+            </div>
+          </ion-col>
+          <ion-col size="6">
+            <div class="stat-item">
+              <h3>{{ getTotalTicketsUsados() }}</h3>
+              <p>Tickets Usados</p>
+            </div>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card-content>
+  </ion-card>
 
   <!-- Botón flotante para agregar tiquetera -->
   <ion-fab vertical="bottom" horizontal="end" slot="fixed">

@@ -1,0 +1,226 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="volver()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ isEditing ? 'Editar Cliente' : 'Nuevo Cliente' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <!-- Loading indicator -->
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+    <p>{{ isEditing ? 'Cargando cliente...' : 'Preparando formulario...' }}</p>
+  </div>
+
+  <!-- Error message -->
+  <ion-card *ngIf="error && !loading" color="danger">
+    <ion-card-content>
+      <ion-icon name="alert-circle" class="ion-margin-end"></ion-icon>
+      {{ error }}
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Success message -->
+  <ion-card *ngIf="success && !loading" color="success">
+    <ion-card-content>
+      <ion-icon name="checkmark-circle" class="ion-margin-end"></ion-icon>
+      {{ success }}
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Formulario -->
+  <form *ngIf="!loading" [formGroup]="clienteForm" (ngSubmit)="onSubmit()">
+    
+    <!-- Información básica -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="person" class="ion-margin-end"></ion-icon>
+          Información Personal
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        
+        <!-- Nombre completo -->
+        <ion-item lines="full" [class.ion-invalid]="isFieldInvalid('nombre')">
+          <ion-label position="stacked">Nombre Completo *</ion-label>
+          <ion-input 
+            formControlName="nombre"
+            type="text"
+            [clearInput]="true">
+          </ion-input>
+        </ion-item>
+        <ion-note *ngIf="isFieldInvalid('nombre')" class="error-note">
+          {{ getFieldError('nombre') }}
+        </ion-note>
+
+        <!-- Nombre de usuario -->
+        <ion-item lines="full" [class.ion-invalid]="isFieldInvalid('usuario')">
+          <ion-label position="stacked">Nombre de Usuario *</ion-label>
+          <ion-input 
+            formControlName="usuario"
+            type="text"
+            [clearInput]="true">
+          </ion-input>
+        </ion-item>
+        <ion-note *ngIf="isFieldInvalid('usuario')" class="error-note">
+          {{ getFieldError('usuario') }}
+        </ion-note>
+
+        <!-- Contraseña -->
+        <ion-item lines="full" [class.ion-invalid]="isFieldInvalid('contrasena')">
+          <ion-label position="stacked">Contraseña *</ion-label>
+          <ion-input 
+            formControlName="contrasena"
+            type="password"
+            [clearInput]="true">
+          </ion-input>
+        </ion-item>
+        <ion-note *ngIf="isFieldInvalid('contrasena')" class="error-note">
+          {{ getFieldError('contrasena') }}
+        </ion-note>
+
+        <!-- Cédula -->
+        <ion-item lines="full" [class.ion-invalid]="isFieldInvalid('cedula')">
+          <ion-label position="stacked">Cédula *</ion-label>
+          <ion-input 
+            formControlName="cedula"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            [clearInput]="true">
+          </ion-input>
+        </ion-item>
+        <ion-note *ngIf="isFieldInvalid('cedula')" class="error-note">
+          {{ getFieldError('cedula') }}
+        </ion-note>
+
+        <!-- PIN -->
+        <ion-item lines="full" [class.ion-invalid]="isFieldInvalid('pin')">
+          <ion-label position="stacked">PIN (4 dígitos) *</ion-label>
+          <ion-input 
+            formControlName="pin"
+            type="password"
+            maxlength="4"
+            [clearInput]="true">
+          </ion-input>
+        </ion-item>
+        <ion-note *ngIf="isFieldInvalid('pin')" class="error-note">
+          {{ getFieldError('pin') }}
+        </ion-note>
+
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Estado del cliente -->
+    <ion-card *ngIf="isEditing">
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="settings" class="ion-margin-end"></ion-icon>
+          Configuración
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        
+        <!-- Estado activo/inactivo -->
+        <ion-item>
+          <ion-label>
+            <h3>Estado del Cliente</h3>
+            <p>Activar o desactivar el cliente</p>
+          </ion-label>
+          <ion-toggle 
+            formControlName="activo" 
+            slot="end">
+          </ion-toggle>
+        </ion-item>
+
+        <ion-note class="ion-margin-start ion-margin-bottom" color="medium">
+          <ion-icon name="information-circle" class="ion-margin-end"></ion-icon>
+          <span *ngIf="clienteForm.get('activo')?.value">El cliente está activo y puede usar el sistema</span>
+          <span *ngIf="!clienteForm.get('activo')?.value">El cliente está inactivo y no puede acceder al sistema</span>
+        </ion-note>
+
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Información adicional para edición -->
+    <ion-card *ngIf="isEditing && cliente">
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="information-circle" class="ion-margin-end"></ion-icon>
+          Información del Sistema
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="12" size-md="6">
+                             <ion-item lines="none">
+                 <ion-label>
+                   <h3>Fecha de Registro</h3>
+                   <p>{{ cliente.createdAt | date:'dd/MM/yyyy HH:mm' }}</p>
+                 </ion-label>
+               </ion-item>
+             </ion-col>
+             <ion-col size="12" size-md="6">
+               <ion-item lines="none">
+                 <ion-label>
+                   <h3>Última Actualización</h3>
+                   <p>{{ cliente.updatedAt | date:'dd/MM/yyyy HH:mm' }}</p>
+                 </ion-label>
+               </ion-item>
+            </ion-col>
+          </ion-row>
+          <ion-row *ngIf="cliente.totalTiqueteras && cliente.totalTiqueteras > 0">
+            <ion-col size="12" size-md="6">
+              <ion-item lines="none">
+                <ion-label>
+                  <h3>Total Tiqueteras</h3>
+                  <p>{{ cliente.totalTiqueteras }}</p>
+                </ion-label>
+              </ion-item>
+            </ion-col>
+            <ion-col size="12" size-md="6">
+              <ion-item lines="none">
+                <ion-label>
+                  <h3>Tiqueteras Activas</h3>
+                  <p>{{ cliente.tiqueterasActivas }}</p>
+                </ion-label>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Botones de acción -->
+    <div class="form-actions ion-margin-top">
+      <ion-button 
+        expand="block" 
+        type="submit" 
+        [disabled]="clienteForm.invalid || saving || success"
+        color="primary">
+        <ion-spinner *ngIf="saving" class="ion-margin-end"></ion-spinner>
+        <ion-icon *ngIf="!saving" [name]="isEditing ? 'save' : 'add'" slot="start"></ion-icon>
+        <span *ngIf="saving">{{ isEditing ? 'Actualizando...' : 'Creando...' }}</span>
+        <span *ngIf="!saving">{{ isEditing ? 'Actualizar Cliente' : 'Crear Cliente' }}</span>
+      </ion-button>
+
+      <ion-button 
+        expand="block" 
+        fill="outline" 
+        (click)="volver()"
+        [disabled]="saving"
+        class="ion-margin-top">
+        <ion-icon name="arrow-back" slot="start"></ion-icon>
+        Cancelar
+      </ion-button>
+    </div>
+
+  </form>
+
+</ion-content> 

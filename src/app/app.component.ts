@@ -30,7 +30,8 @@ import {
   close,
   restaurant,
   list,
-  addCircle
+  addCircle,
+  eyeOutline
 } from 'ionicons/icons';
 
 @Component({
@@ -71,7 +72,8 @@ export class AppComponent {
       close,
       restaurant,
       list,
-      addCircle
+      addCircle,
+      eyeOutline
     });
   }
 }

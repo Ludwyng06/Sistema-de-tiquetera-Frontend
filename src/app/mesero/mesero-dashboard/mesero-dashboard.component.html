@@ -12,7 +12,7 @@
 
 <ion-content class="ion-padding">
   <div class="welcome-message">
-    <h2>Bienvenido, {{ currentUser?.nombre }}</h2>
+    <h2>¡Te damos la bienvenida, {{ capitalizeName(currentUser?.nombre) || 'Mesero' }}!</h2>
     <p>¿Qué te gustaría hacer hoy?</p>
   </div>
 

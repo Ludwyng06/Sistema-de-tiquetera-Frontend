@@ -83,4 +83,44 @@ ion-card[button="true"] {
   ion-card[button="true"]:hover {
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
   }
+}
+
+// Estilo para el card de productos más vendidos
+ion-card.productos-mas-vendidos-card {
+  background: var(--ion-color-primary-shade, #222e3c);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+
+  ion-card-header, ion-card-subtitle, ion-card-title, ion-card-content, ion-label, h3 {
+    color: #fff !important;
+  }
+
+  ion-list {
+    background: transparent !important;
+  }
+  ion-item {
+    --background: transparent !important;
+    color: #fff !important;
+    border-radius: 8px;
+    margin-bottom: 4px;
+  }
+  ion-badge {
+    font-size: 1rem;
+    font-weight: bold;
+  }
+}
+
+// Texto blanco para todos los cards
+ion-card, ion-card-header, ion-card-title, ion-card-subtitle, ion-card-content {
+  color: #fff !important;
+}
+
+// Ajuste para el fondo de los cards
+ion-card {
+  background: #23272f !important;
+}
+
+.metrics-container .metric-item .metric-value {
+  color: #fff !important;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.3);
 } 

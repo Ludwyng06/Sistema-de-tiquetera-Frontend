@@ -1,0 +1,113 @@
+ion-content {
+  background: #181818;
+}
+
+ion-list {
+  margin-bottom: 80px;
+}
+
+ion-item {
+  --background: #232323;
+  color: #fff;
+  margin-bottom: 8px;
+  border-radius: 8px;
+}
+
+ion-label h2 {
+  font-size: 1.2em;
+  font-weight: bold;
+}
+
+ion-fab-button {
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+}
+
+.footer-card {
+  margin-top: 32px;
+  margin-bottom: 0;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -2px 16px rgba(0,0,0,0.2);
+}
+
+.footer-card ion-card-content {
+  padding-bottom: 80px;
+}
+
+.footer-card-boton {
+  margin: 32px auto 0 auto;
+  border-radius: 16px 16px 16px 16px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.2);
+  background: #232323;
+  cursor: pointer;
+  transition: background 0.2s;
+  max-width: 400px;
+  width: 100%;
+}
+.footer-card-boton:hover {
+  background: #2d2d2d;
+}
+.footer-card-boton ion-card-content {
+  padding: 24px 0 16px 0;
+}
+.footer-card-boton h2 {
+  margin: 8px 0 4px 0;
+  font-size: 1.2em;
+}
+.footer-card-boton p {
+  margin: 0;
+  color: #aaa;
+}
+.footer-card-boton ion-icon {
+  font-size: 2.2em;
+  color: #4caf50;
+}
+
+ion-fab[vertical="bottom"][horizontal="end"] {
+  margin-bottom: 24px;
+  margin-right: 16px;
+}
+
+.comida-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.comida-info {
+  flex: 1;
+}
+.comida-precio {
+  color: #2196f3;
+  font-weight: bold;
+  font-size: 1.1em;
+  min-width: 90px;
+  text-align: right;
+  margin-left: 12px;
+  margin-top: 2px;
+}
+
+.card-gestion-tipos {
+  background: #232b3a;
+  border-radius: 16px;
+  margin-top: 24px;
+  margin-bottom: 0;
+  max-width: 400px;
+  width: 100%;
+  padding: 18px 20px 12px 20px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+}
+.card-gestion-tipos .gestion-title {
+  color: #2196f3;
+  font-size: 1.1em;
+  margin-bottom: 4px;
+  margin-top: 0;
+}
+.card-gestion-tipos .gestion-desc {
+  color: #b0b8c1;
+  font-size: 0.97em;
+  margin: 0;
+} 

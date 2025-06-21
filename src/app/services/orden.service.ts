@@ -28,9 +28,10 @@ export interface Orden {
   total: number;
   metodo_pago?: string;
   tiquetera_id?: string;
-  fecha_creacion: Date;
+  created_at: string;
   fecha_actualizacion: Date;
   fecha_cierre?: Date;
+  clientes?: any[];
 }
 
 @Injectable({
@@ -127,7 +128,7 @@ export class OrdenService {
         subtotal: 40000,
         impuestos: 7600,
         total: 47600,
-        fecha_creacion: new Date(),
+        created_at: new Date().toISOString(),
         fecha_actualizacion: new Date()
       },
       {
@@ -153,7 +154,7 @@ export class OrdenService {
         total: 36320,
         metodo_pago: 'tiquetera',
         tiquetera_id: '1',
-        fecha_creacion: new Date(Date.now() - 24 * 60 * 60 * 1000),
+        created_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
         fecha_actualizacion: new Date(Date.now() - 23 * 60 * 60 * 1000),
         fecha_cierre: new Date(Date.now() - 23 * 60 * 60 * 1000)
       }

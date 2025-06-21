@@ -1,0 +1,63 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="volver()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Crear Nuevo Producto</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <form [formGroup]="productoForm" (ngSubmit)="submitForm()">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Información del Producto</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        
+        <ion-item>
+          <ion-label position="floating">Nombre</ion-label>
+          <ion-input formControlName="nombre" type="text" required></ion-input>
+        </ion-item>
+        
+        <ion-item>
+          <ion-label position="floating">Precio (COP)</ion-label>
+          <ion-input
+            [value]="formattedPrice"
+            (ionInput)="onPriceInput($event)"
+            type="text"
+            inputmode="tel"
+            placeholder="$ 0"
+            clearInput="true"
+            required>
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label>Categoría</ion-label>
+          <ion-select formControlName="categoriaId" placeholder="Seleccione una categoría" required>
+            <ion-select-option *ngFor="let cat of categorias" [value]="cat.id">{{ cat.nombre }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+        
+        <ion-item>
+          <ion-label>Disponible</ion-label>
+          <ion-toggle formControlName="disponible" slot="end"></ion-toggle>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="floating">Descripción</ion-label>
+          <ion-textarea formControlName="descripcion" [autoGrow]="true" rows="2" required></ion-textarea>
+        </ion-item>
+        
+        <ion-button expand="block" type="submit" [disabled]="productoForm.invalid || isSaving" class="ion-margin-top">
+          <ion-spinner *ngIf="isSaving"></ion-spinner>
+          <span *ngIf="!isSaving">Guardar Producto</span>
+        </ion-button>
+        
+      </ion-card-content>
+    </ion-card>
+  </form>
+</ion-content> 

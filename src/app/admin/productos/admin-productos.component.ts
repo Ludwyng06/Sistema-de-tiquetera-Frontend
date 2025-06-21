@@ -1,37 +1,140 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { IonicModule } from '@ionic/angular';
+import { IonicModule, IonModal, ToastController, AlertController } from '@ionic/angular';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ProductoService, Producto } from '../../services/producto.service';
+import { addIcons } from 'ionicons';
+import { addCircleOutline, trashOutline, createOutline, closeCircleOutline, eyeOutline, searchOutline, refresh, add } from 'ionicons/icons';
 
 @Component({
   selector: 'app-admin-productos',
   templateUrl: './admin-productos.component.html',
   styleUrls: ['./admin-productos.component.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule]
+  imports: [CommonModule, IonicModule, FormsModule]
 })
 export class AdminProductosComponent implements OnInit {
+  @ViewChild('editModal') editModal!: IonModal;
+  
   productos: Producto[] = [];
-  loading = true;
+  filteredProductos: Producto[] = [];
+  newProducto: Partial<Producto> = { disponible: true };
+  editingProducto: Partial<Producto> | null = null;
+  searchTerm: string = '';
+  loading: boolean = true;
+  error: string | null = null;
 
   constructor(
     private productoService: ProductoService,
+    private toastController: ToastController,
+    private alertController: AlertController,
     private router: Router
-  ) { }
+  ) {
+    addIcons({ addCircleOutline, trashOutline, createOutline, closeCircleOutline, eyeOutline, searchOutline, refresh, add });
+  }
 
   ngOnInit() {
     this.loadProductos();
   }
 
   loadProductos() {
-    // En un entorno real, esta sería una llamada al API
-    // Para desarrollo, usamos datos simulados
-    this.productos = this.productoService.getProductosMock();
-    this.loading = false;
+    this.loading = true;
+    this.error = null;
+    this.productoService.getProductos().subscribe({
+      next: (data) => {
+        this.productos = data;
+        this.filteredProductos = data;
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('Error al cargar productos:', err);
+        this.error = 'No se pudieron cargar los productos. Por favor, intente de nuevo.';
+        this.loading = false;
+        // Opcional: Cargar datos mock como fallback
+        // this.productos = this.productoService.getProductosMock();
+        // this.filteredProductos = this.productos;
+      }
+    });
   }
 
-  volver() {
-    this.router.navigate(['/admin']);
+  recargar() {
+    this.loadProductos();
+  }
+
+  filterProductos() {
+    const term = this.searchTerm.toLowerCase();
+    this.filteredProductos = this.productos.filter(p =>
+      p.nombre.toLowerCase().includes(term) ||
+      p.descripcion.toLowerCase().includes(term) ||
+      p.categoria.toLowerCase().includes(term)
+    );
+  }
+
+  openEditModal(producto: Producto) {
+    this.editingProducto = { ...producto };
+    this.editModal.present();
+  }
+
+  closeEditModal() {
+    this.editModal.dismiss();
+    this.editingProducto = null;
+  }
+
+  async saveProducto() {
+    if (!this.editingProducto || !this.editingProducto.id) {
+      return;
+    }
+    
+    try {
+      await this.productoService.updateProducto(this.editingProducto.id, this.editingProducto).toPromise();
+      this.presentToast('Producto actualizado con éxito', 'success');
+      this.closeEditModal();
+      this.loadProductos();
+    } catch (error) {
+      console.error('Error al actualizar producto:', error);
+      this.presentToast('Error al actualizar el producto', 'danger');
+    }
+  }
+
+  async deleteProducto(producto: Producto) {
+    const alert = await this.alertController.create({
+      header: 'Confirmar eliminación',
+      message: `¿Está seguro de eliminar el producto "${producto.nombre}"?`,
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Eliminar',
+          handler: async () => {
+            try {
+              await this.productoService.deleteProducto(producto.id).toPromise();
+              this.presentToast('Producto eliminado con éxito', 'success');
+              this.loadProductos();
+            } catch (error) {
+              console.error('Error al eliminar producto:', error);
+              this.presentToast('Error al eliminar el producto', 'danger');
+            }
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+
+  async presentToast(message: string, color: 'success' | 'danger') {
+    const toast = await this.toastController.create({
+      message,
+      duration: 2000,
+      color: color,
+    });
+    toast.present();
+  }
+
+  goToCreateProducto() {
+    this.router.navigate(['/admin/productos/crear']);
+  }
+
+  goToCategorias() {
+    this.router.navigate(['/admin/categorias']);
   }
 } 

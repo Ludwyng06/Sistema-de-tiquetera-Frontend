@@ -67,6 +67,11 @@ export class UserService {
     return this.http.get<User[]>(`${this.apiUrl}/search?name=${encodeURIComponent(name)}`);
   }
 
+  // Buscar clientes por nombre o cédula
+  searchClientes(query: string): Observable<User[]> {
+    return this.http.get<User[]>(`${this.apiUrl}/search-clientes?query=${encodeURIComponent(query)}`);
+  }
+
   // Para compatibilidad con el código existente, mantenemos los métodos mock
   // pero los usuarios reales se obtendrán del backend
   getUsersMock(): User[] {
@@ -115,5 +120,10 @@ export class UserService {
   // Buscar usuario por PIN (devuelve el usuario completo)
   findByPin(pin: string): Observable<UserDTO | null> {
     return this.http.get<UserDTO | null>(`${this.apiUrl}/find-by-pin/${encodeURIComponent(pin)}`);
+  }
+
+  // Obtener solo el nombre de un cliente por ID (endpoint público)
+  getClienteNombre(id: string): Observable<{id: string, nombre: string}> {
+    return this.http.get<{id: string, nombre: string}>(`${this.apiUrl}/cliente-nombre/${id}`);
   }
 } 

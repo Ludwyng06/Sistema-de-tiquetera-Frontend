@@ -26,8 +26,22 @@ export class MeseroDashboardComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.currentUser = this.authService.getCurrentUser();
-    // Aquí se puede añadir la lógica para cargar los resúmenes (mesasAsignadas, etc.)
+    this.loadDashboardData();
+  }
+
+  loadDashboardData() {
+    // Llama aquí a todas las funciones que recargan los datos del dashboard de mesero
+    // Por ejemplo:
+    // this.cargarMesas();
+    // this.cargarOrdenes();
+    // this.cargarProductosMasVendidos();
+  }
+
+  doRefresh(event: any) {
+    this.loadDashboardData();
+    setTimeout(() => {
+      event.target.complete();
+    }, 800);
   }
 
   navigateTo(route: string) {
@@ -36,5 +50,10 @@ export class MeseroDashboardComponent implements OnInit {
 
   async logout() {
     await this.authService.logout();
+  }
+
+  capitalizeName(nombre: string | undefined | null): string {
+    if (!nombre || typeof nombre !== 'string') return '';
+    return nombre.charAt(0).toUpperCase() + nombre.slice(1).toLowerCase();
   }
 } 
