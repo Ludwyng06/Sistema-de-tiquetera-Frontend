@@ -17,31 +17,57 @@
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
+  <!-- Barra de búsqueda -->
+  <div class="search-container">
+    <ion-searchbar
+      [(ngModel)]="searchTerm"
+      (ionInput)="filterCategorias()"
+      placeholder="Buscar categorías por nombre..."
+      show-clear-button="focus"
+      (ionClear)="clearSearch()"
+      class="custom-searchbar">
+    </ion-searchbar>
+  </div>
+
   <div *ngIf="loading" class="ion-text-center">
     <ion-spinner></ion-spinner>
     <p>Cargando categorías...</p>
   </div>
 
-  <ion-list *ngIf="!loading && categorias.length > 0">
-    <ion-item-sliding *ngFor="let categoria of categorias">
-      <ion-item>
+  <!-- Lista de categorías filtradas -->
+  <ion-list *ngIf="!loading && filteredCategorias.length > 0">
+    <ion-item-sliding *ngFor="let categoria of filteredCategorias">
+      <ion-item button (click)="goToDetalle(categoria.id)">
         <ion-label>
           <h2>{{ categoria.nombre }}</h2>
           <p>{{ categoria.descripcion }}</p>
         </ion-label>
+        <ion-icon name="chevron-forward-outline" slot="end"></ion-icon>
       </ion-item>
       <ion-item-options side="end">
-        <ion-item-option color="primary">
+        <ion-item-option color="primary" (click)="goToDetalle(categoria.id)">
           <ion-icon slot="icon-only" name="create-outline"></ion-icon>
         </ion-item-option>
-        <ion-item-option color="danger">
+        <ion-item-option color="danger" (click)="confirmDelete(categoria)">
           <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
         </ion-item-option>
       </ion-item-options>
     </ion-item-sliding>
   </ion-list>
 
-  <div *ngIf="!loading && categorias.length === 0" class="ion-text-center ion-padding">
+  <!-- Mensaje cuando no hay resultados de búsqueda -->
+  <div *ngIf="!loading && searchTerm && filteredCategorias.length === 0" class="no-results">
+    <ion-icon name="search-outline" size="large"></ion-icon>
+    <h3>Sin resultados</h3>
+    <p>No se encontraron categorías que coincidan con "{{ searchTerm }}"</p>
+    <ion-button fill="clear" (click)="clearSearch()">
+      <ion-icon name="close-circle-outline" slot="start"></ion-icon>
+      Limpiar búsqueda
+    </ion-button>
+  </div>
+
+  <!-- Mensaje cuando no hay categorías -->
+  <div *ngIf="!loading && !searchTerm && categorias.length === 0" class="ion-text-center ion-padding">
     <h3>No hay categorías</h3>
     <p>Cree una nueva categoría para comenzar.</p>
   </div>

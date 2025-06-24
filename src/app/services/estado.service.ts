@@ -18,6 +18,22 @@ export class EstadoService {
     return this.http.get<Estado[]>(this.apiUrlEstadosMesa);
   }
 
+  getEstadoById(id: string): Observable<Estado> {
+    return this.http.get<Estado>(`${this.apiUrlEstadosMesa}/${id}`);
+  }
+
+  createEstado(estado: { nombre: string; descripcion?: string }): Observable<Estado> {
+    return this.http.post<Estado>(this.apiUrlEstadosMesa, estado);
+  }
+
+  updateEstado(id: string, estado: { nombre: string; descripcion?: string }): Observable<Estado> {
+    return this.http.patch<Estado>(`${this.apiUrlEstadosMesa}/${id}`, estado);
+  }
+
+  deleteEstado(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrlEstadosMesa}/${id}`);
+  }
+
   // Estados para órdenes
   getEstadosOrden(): Observable<Estado[]> {
     return this.http.get<Estado[]>(this.apiUrlEstadosOrden);

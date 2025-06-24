@@ -1,0 +1,90 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="volver()" aria-label="Volver al dashboard">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Mis Pedidos Activos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <!-- Pull to refresh -->
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content
+      pullingIcon="chevron-down-circle-outline"
+      pullingText="Desliza para actualizar..."
+      refreshingSpinner="circles"
+      refreshingText="Actualizando pedidos...">
+    </ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Loading state -->
+  <div *ngIf="isLoading" class="ion-text-center ion-padding-top">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando pedidos activos...</p>
+  </div>
+
+  <!-- Empty state -->
+  <div *ngIf="!isLoading && ordenes.length === 0" class="ion-text-center ion-padding empty-state">
+    <ion-icon name="receipt-outline" class="empty-icon"></ion-icon>
+    <h3>No hay pedidos activos</h3>
+    <p>Cuando tengas órdenes abiertas aparecerán aquí.</p>
+  </div>
+
+  <!-- Orders list -->
+  <ion-list *ngIf="!isLoading && ordenes.length > 0">
+    <ion-card *ngFor="let orden of ordenes" (click)="verDetalle(orden.id)" button class="orden-card">
+      <ion-card-header>
+        <ion-card-title>
+          <div class="orden-title">
+            <span>Mesa {{ orden.mesa.numero }} - {{ orden.mesa.zona }}</span>
+            <ion-chip color="success" class="estado-chip">
+              {{ orden.estado.nombre | titlecase }}
+            </ion-chip>
+          </div>
+        </ion-card-title>
+        <ion-card-subtitle>
+          <ion-icon name="time-outline"></ion-icon>
+          {{ orden.created_at | date:'shortTime' }}
+          <span class="separator">•</span>
+          <ion-icon name="calendar-outline"></ion-icon>
+          {{ orden.created_at | date:'shortDate' }}
+        </ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="orden-info">
+          <div class="info-item">
+            <ion-icon name="cash-outline"></ion-icon>
+            <strong>Total:</strong> ${{ (orden.total | number:'1.0-0') }}
+          </div>
+          <div class="info-item">
+            <ion-icon name="people-outline"></ion-icon>
+            <strong>Clientes:</strong> {{ orden.clientes.length }}
+          </div>
+        </div>
+        <ion-button 
+          fill="clear" 
+          size="small" 
+          class="view-detail-button" 
+          (click)="$event.stopPropagation(); verDetalle(orden.id)">
+          Ver Detalle 
+          <ion-icon name="eye-outline" slot="end"></ion-icon>
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </ion-list>
+
+  <!-- Summary info -->
+  <div *ngIf="!isLoading && ordenes.length > 0" class="summary-info">
+    <ion-card color="light">
+      <ion-card-content>
+        <div class="summary-content">
+          <ion-icon name="list-outline"></ion-icon>
+          <span><strong>{{ ordenes.length }}</strong> pedido{{ ordenes.length !== 1 ? 's' : '' }} activo{{ ordenes.length !== 1 ? 's' : '' }}</span>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content> 

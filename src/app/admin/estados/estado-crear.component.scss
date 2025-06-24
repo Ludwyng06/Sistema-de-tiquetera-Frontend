@@ -1,0 +1,91 @@
+/* Estilos para crear estado */
+
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.error-message {
+  color: var(--ion-color-danger);
+  font-size: 14px;
+  margin-top: 8px;
+  padding-left: 16px;
+}
+
+.create-button {
+  margin-top: 20px;
+  --border-radius: 8px;
+  font-weight: 600;
+}
+
+ion-card {
+  margin-bottom: 16px;
+  --border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+ion-item {
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+ion-input, ion-textarea {
+  --padding-start: 12px;
+  --padding-end: 12px;
+}
+
+ion-textarea {
+  --padding-top: 12px;
+  --padding-bottom: 12px;
+}
+
+.invalid {
+  --border-color: var(--ion-color-danger);
+  --highlight-color: var(--ion-color-danger);
+}
+
+ion-card-title {
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+ion-label {
+  font-weight: 500;
+}
+
+.button-container {
+  margin-top: 24px;
+}
+
+.info-card {
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+.info-card ion-card-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--ion-color-primary);
+}
+
+.info-card ul {
+  margin: 12px 0;
+  padding-left: 20px;
+}
+
+.info-card li {
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.info-card strong {
+  color: var(--ion-color-primary-shade);
+}
+
+.info-card em {
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+} 

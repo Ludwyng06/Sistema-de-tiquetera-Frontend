@@ -1,8 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { IonicModule } from '@ionic/angular';
+import { IonicModule, ToastController, AlertController } from '@ionic/angular';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Cliente } from './admin-clientes.component';
+import { UsuarioService } from '../../services/usuario.service';
+import { Usuario } from '../../interfaces/usuario.interface';
+import { FormsModule } from '@angular/forms';
 import { addIcons } from 'ionicons';
 import { arrowBack, refresh, create } from 'ionicons/icons';
 
@@ -11,17 +13,22 @@ import { arrowBack, refresh, create } from 'ionicons/icons';
   templateUrl: './cliente-detalle.component.html',
   styleUrls: ['./cliente-detalle.component.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule]
+  imports: [CommonModule, IonicModule, FormsModule]
 })
 export class ClienteDetalleComponent implements OnInit {
-  cliente: Cliente | null = null;
+  cliente: Usuario | null = null;
   loading = true;
   error: string | null = null;
+  editMode = false;
+  formCliente: Partial<Usuario> = {};
   clienteId: string = '';
 
   constructor(
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private usuarioService: UsuarioService,
+    private toastController: ToastController,
+    private alertController: AlertController
   ) {
     addIcons({ arrowBack, refresh, create });
   }
@@ -29,33 +36,86 @@ export class ClienteDetalleComponent implements OnInit {
   ngOnInit() {
     this.clienteId = this.route.snapshot.paramMap.get('id') || '';
     if (this.clienteId) {
-      this.loadCliente();
+      this.cargarCliente(this.clienteId);
     } else {
       this.error = 'ID de cliente no válido';
       this.loading = false;
     }
   }
 
-  loadCliente() {
+  cargarCliente(id: string) {
     this.loading = true;
     this.error = null;
-
-    // Aquí iría la llamada a la API
-    // this.clienteService.getClienteById(this.clienteId).subscribe(...)
-    
-    // Simulación con datos mock
-    setTimeout(() => {
-      const clientesMock = this.getClientesMock();
-      this.cliente = clientesMock.find(c => c.id === this.clienteId) || null;
-      
-      if (this.cliente) {
+    this.usuarioService.getUsuarioById(id).subscribe({
+      next: (cliente) => {
+        this.cliente = cliente;
+        this.formCliente = { ...cliente };
         this.loading = false;
-        console.log('Cliente cargado:', this.cliente);
-      } else {
-        this.error = 'Cliente no encontrado';
+      },
+      error: (err) => {
+        this.error = 'No se pudo cargar el cliente';
         this.loading = false;
       }
-    }, 500);
+    });
+  }
+
+  activarEdicion() {
+    this.editMode = true;
+    this.formCliente = { ...this.cliente };
+  }
+
+  cancelarEdicion() {
+    this.editMode = false;
+    this.formCliente = { ...this.cliente };
+  }
+
+  guardarCambios() {
+    if (!this.cliente) return;
+    this.loading = true;
+    this.usuarioService.updateUsuario(this.cliente.id, {
+      nombre: this.formCliente.nombre,
+      usuario: this.formCliente.usuario,
+      cedula: this.formCliente.cedula,
+      pin: this.formCliente.pin
+    }).subscribe({
+      next: (updated) => {
+        this.cliente = updated;
+        this.editMode = false;
+        this.loading = false;
+        this.presentToast('Cliente actualizado correctamente', 'success');
+      },
+      error: () => {
+        this.presentToast('Error al actualizar el cliente', 'danger');
+        this.loading = false;
+      }
+    });
+  }
+
+  async confirmarEliminacion() {
+    const alert = await this.alertController.create({
+      header: 'Confirmar eliminación',
+      message: `¿Está seguro de que desea eliminar el cliente "${this.cliente?.nombre}"?`,
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Eliminar', role: 'destructive', handler: () => this.eliminarCliente() }
+      ]
+    });
+    await alert.present();
+  }
+
+  eliminarCliente() {
+    if (!this.cliente) return;
+    this.loading = true;
+    this.usuarioService.deleteUsuario(this.cliente.id).subscribe({
+      next: () => {
+        this.presentToast('Cliente eliminado correctamente', 'success');
+        this.router.navigate(['/admin/clientes']);
+      },
+      error: () => {
+        this.presentToast('Error al eliminar el cliente', 'danger');
+        this.loading = false;
+      }
+    });
   }
 
   getColorEstado(): string {
@@ -66,18 +126,6 @@ export class ClienteDetalleComponent implements OnInit {
   getEstadoTexto(): string {
     if (!this.cliente) return 'Desconocido';
     return this.cliente.activo ? 'Activo' : 'Inactivo';
-  }
-
-  getPorcentajeActividad(): number {
-    if (!this.cliente || !this.cliente.tiqueterasActivas || !this.cliente.totalTiqueteras) {
-      return 0;
-    }
-    return Math.round((this.cliente.tiqueterasActivas / this.cliente.totalTiqueteras) * 100);
-  }
-
-  getTiqueterasInactivas(): number {
-    if (!this.cliente) return 0;
-    return (this.cliente.totalTiqueteras || 0) - (this.cliente.tiqueterasActivas || 0);
   }
 
   editarCliente() {
@@ -103,51 +151,15 @@ export class ClienteDetalleComponent implements OnInit {
   }
 
   recargar() {
-    this.loadCliente();
+    this.cargarCliente(this.clienteId);
   }
 
-  // Datos mock (solo como fallback, igual que el componente principal)
-  getClientesMock(): Cliente[] {
-    return [
-      {
-        id: '1',
-        nombre: 'Juan Carlos Pérez',
-        cedula: '12345678',
-        usuario: 'juan.perez',
-        pin: '1234',
-        activo: true,
-        createdAt: new Date('2024-01-15'),
-        updatedAt: new Date('2024-01-15'),
-        rol: 'cliente',
-        totalTiqueteras: 3,
-        tiqueterasActivas: 2
-      },
-      {
-        id: '2',
-        nombre: 'María Fernanda López',
-        cedula: '87654321',
-        usuario: 'maria.lopez',
-        pin: '5678',
-        activo: true,
-        createdAt: new Date('2024-02-10'),
-        updatedAt: new Date('2024-02-20'),
-        rol: 'cliente',
-        totalTiqueteras: 1,
-        tiqueterasActivas: 1
-      },
-      {
-        id: '3',
-        nombre: 'Carlos Eduardo Martínez',
-        cedula: '11223344',
-        usuario: 'carlos.martinez',
-        pin: '9012',
-        activo: false,
-        createdAt: new Date('2024-01-08'),
-        updatedAt: new Date('2024-03-01'),
-        rol: 'cliente',
-        totalTiqueteras: 0,
-        tiqueterasActivas: 0
-      }
-    ];
+  async presentToast(message: string, color: 'success' | 'danger') {
+    const toast = await this.toastController.create({
+      message,
+      duration: 2500,
+      color
+    });
+    await toast.present();
   }
 } 

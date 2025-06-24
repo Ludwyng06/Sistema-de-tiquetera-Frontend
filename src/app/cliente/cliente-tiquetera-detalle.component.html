@@ -38,7 +38,7 @@
     <ion-card>
       <ion-card-header>
         <ion-card-subtitle>Tiquetera #{{ tiquetera.id }}</ion-card-subtitle>
-        <ion-card-title>{{ tiquetera.saldoDisponible | currency:'COP':'symbol':'1.0-0' }}</ion-card-title>
+        <ion-card-title>${{ toNumber(tiquetera.saldoDisponible) | number:'1.0-0' }}</ion-card-title>
       </ion-card-header>
       <ion-card-content>
         <ion-grid>
@@ -69,13 +69,13 @@
           <ion-item *ngFor="let movimiento of movimientos">
             <ion-label>
               <h3 [ngClass]="{'text-success': movimiento.tipo === 'carga', 'text-danger': movimiento.tipo === 'consumo'}">
-                {{ movimiento.tipo === 'carga' ? '+' : '-' }} {{ movimiento.monto | currency:'COP':'symbol':'1.0-0' }}
+                {{ movimiento.tipo === 'carga' ? '+' : '-' }} ${{ toNumber(movimiento.monto) | number:'1.0-0' }}
               </h3>
               <p>{{ movimiento.descripcion }}</p>
               <p>{{ movimiento.fecha | date:'dd/MM/yyyy HH:mm' }}</p>
             </ion-label>
             <ion-note slot="end" color="medium">
-              Saldo: {{ movimiento.saldoNuevo | currency:'COP':'symbol':'1.0-0' }}
+              Saldo: ${{ toNumber(movimiento.saldoNuevo) | number:'1.0-0' }}
             </ion-note>
           </ion-item>
           <ion-item *ngIf="movimientos.length === 0">

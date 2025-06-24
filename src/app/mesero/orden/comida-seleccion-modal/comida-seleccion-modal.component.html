@@ -67,7 +67,7 @@
             </ion-label>
             <div class="stepper" slot="end">
               <ion-button fill="clear" size="small" (click)="disminuirAdicional(item.producto)">
-                <ion-icon name="remove-circle-outline"></ion-icon>
+                <ion-icon name="remove-circle"></ion-icon>
               </ion-button>
               <span>{{ item.cantidad }}</span>
               <ion-button fill="clear" size="small" (click)="agregarAdicional(item.producto)">
@@ -97,7 +97,7 @@
           </ion-label>
           <div class="stepper" slot="end">
             <ion-button fill="clear" size="small" (click)="disminuirAdicional(producto)">
-              <ion-icon name="remove-circle-outline"></ion-icon>
+              <ion-icon name="remove-circle"></ion-icon>
             </ion-button>
             <span>{{ productosSeleccionados.get(producto.id) || 0 }}</span>
             <ion-button fill="clear" size="small" (click)="agregarAdicional(producto)">

@@ -3,9 +3,10 @@ import { CommonModule } from '@angular/common';
 import { IonicModule, IonModal, ToastController, AlertController } from '@ionic/angular';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ProductoService, Producto } from '../../services/producto.service';
+import { ProductoService } from '../../services/producto.service';
+import { Producto } from '../../interfaces/producto.interface';
 import { addIcons } from 'ionicons';
-import { addCircleOutline, trashOutline, createOutline, closeCircleOutline, eyeOutline, searchOutline, refresh, add } from 'ionicons/icons';
+import { addCircleOutline, trashOutline, createOutline, closeCircleOutline, eyeOutline, searchOutline, refresh, add, chevronForwardOutline, alertCircleOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-admin-productos',
@@ -31,7 +32,7 @@ export class AdminProductosComponent implements OnInit {
     private alertController: AlertController,
     private router: Router
   ) {
-    addIcons({ addCircleOutline, trashOutline, createOutline, closeCircleOutline, eyeOutline, searchOutline, refresh, add });
+    addIcons({ addCircleOutline, trashOutline, createOutline, closeCircleOutline, eyeOutline, searchOutline, refresh, add, chevronForwardOutline, alertCircleOutline });
   }
 
   ngOnInit() {
@@ -44,16 +45,13 @@ export class AdminProductosComponent implements OnInit {
     this.productoService.getProductos().subscribe({
       next: (data) => {
         this.productos = data;
-        this.filteredProductos = data;
+        this.filterProductos(); // Aplicar filtro actual después de cargar
         this.loading = false;
       },
       error: (err) => {
         console.error('Error al cargar productos:', err);
-        this.error = 'No se pudieron cargar los productos. Por favor, intente de nuevo.';
+        this.error = 'No se pudieron cargar los productos. Verifique la conexión con el servidor.';
         this.loading = false;
-        // Opcional: Cargar datos mock como fallback
-        // this.productos = this.productoService.getProductosMock();
-        // this.filteredProductos = this.productos;
       }
     });
   }
@@ -63,12 +61,34 @@ export class AdminProductosComponent implements OnInit {
   }
 
   filterProductos() {
-    const term = this.searchTerm.toLowerCase();
-    this.filteredProductos = this.productos.filter(p =>
-      p.nombre.toLowerCase().includes(term) ||
-      p.descripcion.toLowerCase().includes(term) ||
-      p.categoria.toLowerCase().includes(term)
-    );
+    if (!this.searchTerm.trim()) {
+      this.filteredProductos = this.productos;
+      return;
+    }
+    
+    const term = this.searchTerm.toLowerCase().trim();
+    this.filteredProductos = this.productos.filter(p => {
+      const nombreMatch = p.nombre.toLowerCase().includes(term);
+      const descripcionMatch = p.descripcion.toLowerCase().includes(term);
+      
+      let categoriaMatch = false;
+      if (p.categoria) {
+        if (typeof p.categoria === 'string') {
+          categoriaMatch = p.categoria.toLowerCase().includes(term);
+        } else if (typeof p.categoria === 'object' && (p.categoria as any).nombre) {
+          categoriaMatch = (p.categoria as any).nombre.toLowerCase().includes(term);
+        }
+      }
+      
+      const categoriaidMatch = p.categoriaid ? p.categoriaid.toLowerCase().includes(term) : false;
+      
+      return nombreMatch || descripcionMatch || categoriaMatch || categoriaidMatch;
+    });
+  }
+
+  clearSearch() {
+    this.searchTerm = '';
+    this.filteredProductos = this.productos;
   }
 
   openEditModal(producto: Producto) {
@@ -132,6 +152,10 @@ export class AdminProductosComponent implements OnInit {
 
   goToCreateProducto() {
     this.router.navigate(['/admin/productos/crear']);
+  }
+
+  goToProductoDetalle(id: string) {
+    this.router.navigate(['/admin/productos/detalle', id]);
   }
 
   goToCategorias() {

@@ -45,24 +45,44 @@
   <div class="resumen-card">
     <div class="resumen-metrics">
       <div class="resumen-metric resumen-total">
-        <div class="resumen-label">INGRESOS TOTALES</div>
-        <div class="resumen-value">${{ ingresosTotales | number:'1.0-0' }}</div>
-        <div class="resumen-desc">Efectivo + Tiqueteras</div>
+        <div class="metric-icon">
+          <ion-icon name="card-outline"></ion-icon>
+        </div>
+        <div class="metric-content">
+          <div class="resumen-label">INGRESOS&nbsp;TOTALES</div>
+          <div class="resumen-value">${{ ingresosTotales | number:'1.0-0' }}</div>
+          <div class="resumen-desc">Efectivo + Tiqueteras</div>
+        </div>
       </div>
       <div class="resumen-metric resumen-efectivo">
-        <div class="resumen-label">EFECTIVO</div>
-        <div class="resumen-value">${{ ingresosEfectivo | number:'1.0-0' }}</div>
-        <div class="resumen-desc">{{ porcentajeEfectivo }}% del total</div>
+        <div class="metric-icon">
+          <ion-icon name="cash-outline"></ion-icon>
+        </div>
+        <div class="metric-content">
+          <div class="resumen-label">EFECTIVO</div>
+          <div class="resumen-value">${{ ingresosEfectivo | number:'1.0-0' }}</div>
+          <div class="resumen-desc">{{ porcentajeEfectivo }}% del total</div>
+        </div>
       </div>
       <div class="resumen-metric resumen-tiquetera">
-        <div class="resumen-label">TIQUETERAS</div>
-        <div class="resumen-value">${{ ingresosTiqueteras | number:'1.0-0' }}</div>
-        <div class="resumen-desc">{{ porcentajeTiqueteras }}% del total</div>
+        <div class="metric-icon">
+          <ion-icon name="ticket-outline"></ion-icon>
+        </div>
+        <div class="metric-content">
+          <div class="resumen-label">TIQUETERAS</div>
+          <div class="resumen-value">${{ ingresosTiqueteras | number:'1.0-0' }}</div>
+          <div class="resumen-desc">{{ porcentajeTiqueteras }}% del total</div>
+        </div>
       </div>
       <div class="resumen-metric resumen-ordenes">
-        <div class="resumen-label">ÓRDENES</div>
-        <div class="resumen-value">{{ totalOrdenes }}</div>
-        <div class="resumen-desc">Promedio: ${{ promedioOrden | number:'1.0-0' }}</div>
+        <div class="metric-icon">
+          <ion-icon name="receipt-outline"></ion-icon>
+        </div>
+        <div class="metric-content">
+          <div class="resumen-label">ÓRDENES</div>
+          <div class="resumen-value">{{ totalOrdenes }}</div>
+          <div class="resumen-desc">Promedio: ${{ promedioOrden | number:'1.0-0' }}</div>
+        </div>
       </div>
     </div>
   </div>

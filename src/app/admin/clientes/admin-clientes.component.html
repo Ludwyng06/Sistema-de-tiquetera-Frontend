@@ -79,22 +79,6 @@
           </small>
         </div>
       </ion-item>
-
-      <!-- Opciones deslizables -->
-      <ion-item-options side="end">
-        <ion-item-option (click)="verDetalle(cliente.id)" color="primary">
-          <ion-icon name="eye" slot="icon-only"></ion-icon>
-        </ion-item-option>
-        <ion-item-option (click)="editarCliente(cliente.id)" color="warning">
-          <ion-icon name="create" slot="icon-only"></ion-icon>
-        </ion-item-option>
-        <ion-item-option (click)="toggleEstadoCliente(cliente)" [color]="cliente.activo ? 'medium' : 'success'">
-          <ion-icon [name]="cliente.activo ? 'pause' : 'play'" slot="icon-only"></ion-icon>
-        </ion-item-option>
-        <ion-item-option (click)="eliminarCliente(cliente)" color="danger">
-          <ion-icon name="trash" slot="icon-only"></ion-icon>
-        </ion-item-option>
-      </ion-item-options>
     </ion-item-sliding>
 
     <!-- Mensaje si no hay clientes -->

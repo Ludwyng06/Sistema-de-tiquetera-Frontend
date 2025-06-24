@@ -1,0 +1,151 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="volver()">
+        <ion-icon name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Mi Historial de Tickets</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content
+      pullingIcon="chevron-down-circle-outline"
+      pullingText="Desliza para actualizar"
+      refreshingSpinner="circular"
+      refreshingText="Actualizando...">
+    </ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-container">
+    <ion-spinner name="circular"></ion-spinner>
+    <p>Cargando historial...</p>
+  </div>
+
+  <!-- Content -->
+  <div *ngIf="!loading" class="content-container">
+    <!-- Calendar Section (ahora arriba) -->
+    <div class="calendar-section">
+      <div class="calendar-header">
+        <h2>
+          <ion-icon name="calendar-outline"></ion-icon>
+          Calendario de Consumos
+        </h2>
+        <p class="calendar-subtitle">Toca un día con tickets para ver el detalle</p>
+      </div>
+      <div class="calendar-nav">
+        <ion-button fill="clear" (click)="previousMonth()">
+          <ion-icon name="chevron-back"></ion-icon>
+        </ion-button>
+        <div class="month-year">
+          {{ monthNames[currentDate.getMonth()] }} {{ currentDate.getFullYear() }}
+        </div>
+        <ion-button fill="clear" (click)="nextMonth()">
+          <ion-icon name="chevron-forward"></ion-icon>
+        </ion-button>
+      </div>
+      <div class="calendar-container">
+        <div class="day-headers">
+          <div class="day-header" *ngFor="let day of dayNames">{{ day }}</div>
+        </div>
+        <div class="calendar-grid">
+          <div 
+            class="calendar-day"
+            *ngFor="let day of calendarDays"
+            [class.other-month]="!day.isCurrentMonth"
+            [class.today]="day.isToday"
+            [class.has-tickets]="day.hasTickets"
+            (click)="onDayClick(day)">
+            <div class="day-number">{{ day.date.getDate() }}</div>
+            <div class="day-indicator" *ngIf="day.hasTickets">
+              <div class="tickets-count">{{ day.ticketsCount }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Legend (ahora justo debajo del calendario) -->
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-color today"></div>
+        <span>Hoy</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color has-tickets"></div>
+        <span>Días con tickets</span>
+      </div>
+    </div>
+
+    <!-- Statistics Cards (debajo de la leyenda, en dos filas) -->
+    <div class="stats-grid stats-row">
+      <div class="stat-card total">
+        <div class="stat-info">
+          <div class="stat-number">{{ totalTicketsUsados }}</div>
+          <div class="stat-label">Tickets Usados</div>
+        </div>
+      </div>
+      <div class="stat-card available">
+        <div class="stat-info">
+          <div class="stat-number">{{ tiqueteraActiva?.saldoDisponible || 0 }}</div>
+          <div class="stat-label">Disponibles</div>
+        </div>
+      </div>
+    </div>
+    <div class="stats-grid stats-row stats-second-row">
+      <div class="stat-card month">
+        <div class="stat-info">
+          <div class="stat-number">{{ ticketsEsteMes }}</div>
+          <div class="stat-label">{{ monthNames[currentDate.getMonth()] }}</div>
+        </div>
+      </div>
+      <div class="stat-card money">
+        <div class="stat-info">
+          <div class="stat-number">${{ toNumber(totalGastado) | number:'1.0-0' }}</div>
+          <div class="stat-label">Total Gastado</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card informativo si hay tiqueteras en espera -->
+    <div *ngIf="tiqueterasEnEspera.length > 0" class="info-card">
+      <ion-card color="warning">
+        <ion-card-content>
+          <ion-icon name="information-circle-outline" style="font-size: 1.5em; color: #ffc409;"></ion-icon>
+          <span style="margin-left: 8px;">Tienes una tiquetera adicional que se activará automáticamente cuando termines la actual.</span>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="recent-section" *ngIf="ordenes.length > 0">
+      <h3>
+        <ion-icon name="time-outline"></ion-icon>
+        Actividad Reciente
+      </h3>
+      <div class="recent-list">
+        <div class="recent-item" *ngFor="let orden of getOrdenesRecientes()">
+          <div class="recent-date">
+            {{ orden.created_at | date:'dd/MM/yyyy' }}
+          </div>
+          <div class="recent-info">
+            <div class="recent-mesa">Mesa {{ orden.mesa.numero || 'N/A' }}</div>
+            <div class="recent-total">${{ calcularSubtotalOrden(orden) | number:'1.0-0' }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="ordenes.length === 0">
+      <div class="empty-icon">
+        <ion-icon name="restaurant-outline"></ion-icon>
+      </div>
+      <h3>Sin Historial</h3>
+      <p>Aún no tienes tickets consumidos registrados.</p>
+    </div>
+  </div>
+</ion-content> 

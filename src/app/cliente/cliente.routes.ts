@@ -8,5 +8,13 @@ export const routes: Routes = [
   {
     path: 'tiquetera/:id',
     loadComponent: () => import('./cliente-tiquetera-detalle.component').then(m => m.ClienteTiqueteraDetalleComponent)
+  },
+  {
+    path: 'historial',
+    loadComponent: () => import('./historial-tickets/historial-tickets.component').then(m => m.HistorialTicketsComponent)
+  },
+  {
+    path: 'detalle-dia/:fecha',
+    loadComponent: () => import('./detalle-dia/detalle-dia.component').then(m => m.DetalleDiaComponent)
   }
 ]; 

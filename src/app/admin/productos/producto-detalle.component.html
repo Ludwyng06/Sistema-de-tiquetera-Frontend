@@ -1,0 +1,153 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="volver()">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ isEditing ? 'Editar Producto' : 'Detalle del Producto' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-container">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+    <p>Cargando producto...</p>
+  </div>
+
+  <!-- Contenido del producto -->
+  <div *ngIf="!loading && producto">
+    <!-- Información principal -->
+    <ion-card class="product-info-card">
+      <ion-card-header>
+        <ion-card-title>Información del Producto</ion-card-title>
+      </ion-card-header>
+      
+      <ion-card-content>
+        <form [formGroup]="productoForm">
+          <!-- Nombre -->
+          <ion-item class="form-item">
+            <ion-label position="stacked">Nombre del Producto</ion-label>
+            <ion-input 
+              *ngIf="isEditing"
+              formControlName="nombre"
+              placeholder="Ingrese el nombre del producto"
+              [clearInput]="true">
+            </ion-input>
+            <div *ngIf="!isEditing" class="readonly-field">
+              <h2>{{ producto.nombre }}</h2>
+            </div>
+          </ion-item>
+
+          <!-- Descripción -->
+          <ion-item class="form-item">
+            <ion-label position="stacked">Descripción</ion-label>
+            <ion-textarea 
+              *ngIf="isEditing"
+              formControlName="descripcion"
+              placeholder="Descripción del producto"
+              rows="3">
+            </ion-textarea>
+            <div *ngIf="!isEditing" class="readonly-field">
+              <p>{{ producto.descripcion || 'Sin descripción' }}</p>
+            </div>
+          </ion-item>
+
+          <!-- Precio -->
+          <ion-item class="form-item">
+            <ion-label position="stacked">Precio</ion-label>
+            <ion-input 
+              *ngIf="isEditing"
+              [value]="formattedPrice"
+              (ionInput)="onPriceInput($event)"
+              type="text"
+              inputmode="numeric"
+              placeholder="$ 0">
+            </ion-input>
+            <div *ngIf="!isEditing" class="readonly-field price-display">
+              <h3>{{ producto.precio | currency:'COP':'symbol':'1.0-0':'es-CO' }}</h3>
+            </div>
+          </ion-item>
+
+          <!-- Categoría -->
+          <ion-item class="form-item">
+            <ion-label position="stacked">Categoría</ion-label>
+            <ion-select 
+              *ngIf="isEditing"
+              formControlName="categoria"
+              placeholder="Seleccione una categoría">
+              <ion-select-option *ngFor="let categoria of categorias" [value]="categoria.id">
+                {{ categoria.nombre }}
+              </ion-select-option>
+            </ion-select>
+            <div *ngIf="!isEditing" class="readonly-field">
+              <ion-chip color="primary">
+                {{ getCategoriaName() }}
+              </ion-chip>
+            </div>
+          </ion-item>
+
+          <!-- Disponibilidad -->
+          <ion-item class="form-item">
+            <ion-label>Disponible</ion-label>
+            <ion-toggle 
+              *ngIf="isEditing"
+              formControlName="disponible"
+              slot="end">
+            </ion-toggle>
+            <div *ngIf="!isEditing" slot="end">
+              <ion-chip [color]="producto.disponible ? 'success' : 'danger'">
+                <ion-icon 
+                  [name]="producto.disponible ? 'checkmark-circle-outline' : 'close-circle-outline'"
+                  slot="start">
+                </ion-icon>
+                {{ producto.disponible ? 'Disponible' : 'No disponible' }}
+              </ion-chip>
+            </div>
+          </ion-item>
+        </form>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Acciones -->
+    <div class="action-buttons" *ngIf="!isEditing">
+      <ion-button expand="block" color="primary" (click)="toggleEdit()">
+        <ion-icon slot="start" name="create-outline"></ion-icon>
+        Editar Producto
+      </ion-button>
+      
+      <ion-button expand="block" color="danger" fill="outline" (click)="confirmarEliminar()">
+        <ion-icon slot="start" name="trash-outline"></ion-icon>
+        Eliminar Producto
+      </ion-button>
+    </div>
+
+    <!-- Botones de edición -->
+    <div class="action-buttons" *ngIf="isEditing">
+      <ion-button 
+        expand="block" 
+        color="success" 
+        (click)="guardarCambios()"
+        [disabled]="!productoForm.valid">
+        <ion-icon slot="start" name="save-outline"></ion-icon>
+        Guardar Cambios
+      </ion-button>
+      
+      <ion-button expand="block" color="medium" fill="outline" (click)="toggleEdit()">
+        <ion-icon slot="start" name="close-circle-outline"></ion-icon>
+        Cancelar
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Error state -->
+  <div *ngIf="!loading && !producto" class="error-container">
+    <ion-icon name="alert-circle-outline" class="error-icon"></ion-icon>
+    <h2>Producto no encontrado</h2>
+    <p>El producto que busca no existe o ha sido eliminado.</p>
+    <ion-button color="primary" (click)="volver()">
+      Volver a la lista
+    </ion-button>
+  </div>
+</ion-content> 

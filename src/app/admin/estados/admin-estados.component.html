@@ -1,0 +1,75 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin/mesas"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Gestión de Estados</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cargarEstados()">
+        <ion-icon slot="icon-only" name="refresh"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- Barra de búsqueda independiente -->
+  <div class="search-container">
+    <ion-searchbar 
+      [(ngModel)]="searchTerm"
+      (ionInput)="filterEstados()"
+      placeholder="Buscar estados..."
+      show-clear-button="focus"
+      debounce="300"
+      class="custom-searchbar">
+    </ion-searchbar>
+  </div>
+
+  <div class="container">
+    <!-- Lista de Estados -->
+    <div *ngIf="estadosFiltrados.length > 0">
+      <ion-item 
+        *ngFor="let estado of estadosFiltrados" 
+        button 
+        (click)="irADetalle(estado.id)"
+        class="estado-item">
+        <div class="estado-content">
+          <h3>{{ estado.nombre | titlecase }}</h3>
+          <p *ngIf="estado.descripcion">{{ estado.descripcion }}</p>
+        </div>
+        <ion-icon name="chevron-forward" slot="end"></ion-icon>
+      </ion-item>
+    </div>
+
+    <!-- Estado vacío -->
+    <div *ngIf="estadosFiltrados.length === 0 && !loading" class="empty-state">
+      <ion-icon name="list-outline" size="large"></ion-icon>
+      <h3>{{ searchTerm ? 'No se encontraron estados' : 'No hay estados registrados' }}</h3>
+      <p>{{ searchTerm ? 'Intenta con otros términos de búsqueda' : 'Agrega el primer estado para comenzar' }}</p>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="loading-container">
+      <ion-spinner></ion-spinner>
+      <p>Cargando estados...</p>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="error && !loading" class="error-container">
+      <ion-icon name="alert-circle" color="danger" size="large"></ion-icon>
+      <h3>Error al cargar estados</h3>
+      <p>{{ error }}</p>
+      <ion-button fill="outline" (click)="cargarEstados()">
+        <ion-icon name="refresh" slot="start"></ion-icon>
+        Reintentar
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- FAB -->
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button color="primary" (click)="crearEstado()">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content> 

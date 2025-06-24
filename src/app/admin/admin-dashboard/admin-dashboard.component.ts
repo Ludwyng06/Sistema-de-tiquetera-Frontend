@@ -4,7 +4,8 @@ import { IonicModule, MenuController } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { AuthService, User } from '../../services/auth.service';
 import { MesaService, Mesa } from '../../services/mesa.service';
-import { ProductoService, Producto } from '../../services/producto.service';
+import { ProductoService } from '../../services/producto.service';
+import { Producto } from '../../interfaces/producto.interface';
 import { OrdenService, Orden, OrdenItem } from '../../services/orden.service';
 import { TiqueteraService, Tiquetera } from '../../services/tiquetera.service';
 import { OrdenesService } from '../../services/ordenes.service';
@@ -221,7 +222,8 @@ export class AdminDashboardComponent implements OnInit {
             let subtotal = 0;
             // Lógica para clientes con tiquetera
             if (cliente.cliente_id) {
-              if (cliente.comidaBandeja && cliente.comidaSopa) {
+              // Si pidió cualquier comida principal (bandeja, sopa o ambas), siempre sumar el valor del completo de la tiquetera
+              if (cliente.comidaBandeja || cliente.comidaSopa) {
                 let contexto: any = { esTiquetera: false };
                 if (cliente.tiquetera) {
                   contexto = {
@@ -232,11 +234,8 @@ export class AdminDashboardComponent implements OnInit {
                 }
                 const precios = this.preciosComidaService.getPrecios(this.configPrecios!, contexto);
                 subtotal += Number(precios.completo);
-              } else if (cliente.comidaBandeja) {
-                subtotal += Number(this.preciosComidaService.getPrecios(this.configPrecios!, { esTiquetera: !!cliente.cliente_id, precioTiquetera: Number(cliente.tiquetera?.price), ticketsAsignados: Number(cliente.tiquetera?.saldoInicial) || Number(cliente.tiquetera?.total_asignado) })?.bandeja);
-              } else if (cliente.comidaSopa) {
-                subtotal += Number(this.preciosComidaService.getPrecios(this.configPrecios!, { esTiquetera: !!cliente.cliente_id, precioTiquetera: Number(cliente.tiquetera?.price), ticketsAsignados: Number(cliente.tiquetera?.saldoInicial) || Number(cliente.tiquetera?.total_asignado) })?.sopa);
               }
+              // Sumar productos adicionales normalmente
               if (cliente.productosAdicionales) {
                 cliente.productosAdicionales.forEach((item: any) => {
                   subtotal += (Number(item.producto.precio) * item.cantidad);

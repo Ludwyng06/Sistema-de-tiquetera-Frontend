@@ -14,12 +14,28 @@ export const routes: Routes = [
     loadComponent: () => import('./mesas/admin-mesas.component').then(m => m.AdminMesasComponent)
   },
   {
+    path: 'estados',
+    loadComponent: () => import('./estados/admin-estados.component').then(m => m.AdminEstadosComponent)
+  },
+  {
+    path: 'estados/crear',
+    loadComponent: () => import('./estados/estado-crear.component').then(m => m.EstadoCrearComponent)
+  },
+  {
+    path: 'estados/detalle/:id',
+    loadComponent: () => import('./estados/estado-detalle.component').then(m => m.EstadoDetalleComponent)
+  },
+  {
     path: 'productos',
     loadComponent: () => import('./productos/admin-productos.component').then(m => m.AdminProductosComponent)
   },
   {
     path: 'productos/crear',
     loadComponent: () => import('./productos/producto-crear.component').then(m => m.ProductoCrearComponent)
+  },
+  {
+    path: 'productos/detalle/:id',
+    loadComponent: () => import('./productos/producto-detalle.component').then(m => m.ProductoDetalleComponent)
   },
   {
     path: 'clientes',
@@ -36,6 +52,18 @@ export const routes: Routes = [
   {
     path: 'clientes/editar/:id',
     loadComponent: () => import('./clientes/cliente-form.component').then(m => m.ClienteFormComponent)
+  },
+  {
+    path: 'usuarios',
+    loadComponent: () => import('./usuarios/admin-usuarios.component').then(m => m.AdminUsuariosComponent)
+  },
+  {
+    path: 'usuarios/crear',
+    loadComponent: () => import('./usuarios/usuario-crear.component').then(m => m.UsuarioCrearComponent)
+  },
+  {
+    path: 'usuarios/detalle/:id',
+    loadComponent: () => import('./usuarios/usuario-detalle.component').then(m => m.UsuarioDetalleComponent)
   },
   {
     path: 'tiqueteras',
@@ -60,6 +88,10 @@ export const routes: Routes = [
   {
     path: 'categorias/crear',
     loadComponent: () => import('./categorias/categoria-crear.component').then(m => m.CategoriaCrearComponent)
+  },
+  {
+    path: 'categorias/detalle/:id',
+    loadComponent: () => import('./categorias/categoria-detalle.component').then(m => m.CategoriaDetalleComponent)
   },
   {
     path: 'reportes',

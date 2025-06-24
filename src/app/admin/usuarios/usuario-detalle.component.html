@@ -1,0 +1,102 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin/usuarios"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ usuario?.nombre || 'Detalle de Usuario' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="container" *ngIf="usuario">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Editar Usuario</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <form (ngSubmit)="actualizarUsuario()" #usuarioForm="ngForm">
+          <ion-item>
+            <ion-label position="stacked">Nombre Completo *</ion-label>
+            <ion-input
+              [(ngModel)]="usuario.nombre"
+              name="nombre"
+              required
+              placeholder="Nombre completo"
+              [class.invalid]="!usuario.nombre.trim() && submitted">
+            </ion-input>
+          </ion-item>
+          
+          <ion-item>
+            <ion-label position="stacked">Nombre de Usuario *</ion-label>
+            <ion-input
+              [(ngModel)]="usuario.usuario"
+              name="usuario"
+              required
+              placeholder="Nombre de usuario"
+              [class.invalid]="!usuario.usuario.trim() && submitted">
+            </ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">Nueva Contraseña</ion-label>
+            <ion-input
+              [(ngModel)]="nuevaPassword"
+              name="nuevaPassword"
+              type="password"
+              placeholder="Dejar vacío para mantener la actual">
+            </ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">Rol *</ion-label>
+            <ion-select 
+              [(ngModel)]="usuario.rol"
+              name="rol"
+              placeholder="Selecciona un rol">
+              <ion-select-option value="mesero">Mesero</ion-select-option>
+              <ion-select-option value="cajero">Cajero</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <div class="error-messages" *ngIf="submitted">
+            <div class="error-message" *ngIf="!usuario.nombre.trim()">
+              El nombre completo es requerido
+            </div>
+            <div class="error-message" *ngIf="!usuario.usuario.trim()">
+              El nombre de usuario es requerido
+            </div>
+          </div>
+
+          <ion-button 
+            type="submit" 
+            expand="block" 
+            color="primary" 
+            [disabled]="!usuario.nombre.trim() || !usuario.usuario.trim() || loading"
+            class="update-button">
+            <ion-icon name="save" slot="start"></ion-icon>
+            {{ loading ? 'ACTUALIZANDO...' : 'ACTUALIZAR USUARIO' }}
+          </ion-button>
+        </form>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Zona de Peligro -->
+    <div class="danger-zone">
+      <ion-button 
+        color="danger" 
+        fill="solid" 
+        expand="block"
+        (click)="confirmarEliminacion()"
+        [disabled]="loading">
+        <ion-icon name="trash" slot="start"></ion-icon>
+        ELIMINAR USUARIO
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="!usuario && loading" class="loading-container">
+    <ion-spinner></ion-spinner>
+    <p>Cargando usuario...</p>
+  </div>
+</ion-content> 

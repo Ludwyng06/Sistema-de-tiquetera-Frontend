@@ -1,0 +1,106 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin/usuarios"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Crear Usuario</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="container">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Nuevo Usuario</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <form (ngSubmit)="crearUsuario()" #usuarioForm="ngForm">
+          <ion-item>
+            <ion-label position="stacked">Nombre Completo *</ion-label>
+            <ion-input
+              [(ngModel)]="nuevoUsuario.nombre"
+              name="nombre"
+              required
+              placeholder="Ej: Juan Pérez"
+              [class.invalid]="!nuevoUsuario.nombre.trim() && submitted">
+            </ion-input>
+          </ion-item>
+          
+          <ion-item>
+            <ion-label position="stacked">Nombre de Usuario *</ion-label>
+            <ion-input
+              [(ngModel)]="nuevoUsuario.usuario"
+              name="usuario"
+              required
+              placeholder="Ej: jperez"
+              [class.invalid]="!nuevoUsuario.usuario.trim() && submitted">
+            </ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">Contraseña *</ion-label>
+            <ion-input
+              [(ngModel)]="nuevoUsuario.contrasena"
+              name="contrasena"
+              type="password"
+              required
+              placeholder="Contraseña segura"
+              [class.invalid]="!nuevoUsuario.contrasena.trim() && submitted">
+            </ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">Rol *</ion-label>
+            <ion-select 
+              [(ngModel)]="nuevoUsuario.rol"
+              name="rol"
+              placeholder="Selecciona un rol"
+              [class.invalid]="!nuevoUsuario.rol && submitted">
+              <ion-select-option value="mesero">Mesero</ion-select-option>
+              <ion-select-option value="cajero">Cajero</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <div class="error-messages" *ngIf="submitted">
+            <div class="error-message" *ngIf="!nuevoUsuario.nombre.trim()">
+              El nombre completo es requerido
+            </div>
+            <div class="error-message" *ngIf="!nuevoUsuario.usuario.trim()">
+              El nombre de usuario es requerido
+            </div>
+            <div class="error-message" *ngIf="!nuevoUsuario.contrasena.trim()">
+              La contraseña es requerida
+            </div>
+            <div class="error-message" *ngIf="!nuevoUsuario.rol">
+              El rol es requerido
+            </div>
+          </div>
+
+          <ion-button 
+            type="submit" 
+            expand="block" 
+            color="primary" 
+            [disabled]="!isFormValid() || loading"
+            class="create-button">
+            <ion-icon name="person-add" slot="start"></ion-icon>
+            {{ loading ? 'CREANDO...' : 'CREAR USUARIO' }}
+          </ion-button>
+        </form>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Información</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p>Los roles disponibles son:</p>
+        <ul>
+          <li><strong>Mesero</strong> - Puede gestionar mesas y tomar pedidos</li>
+          <li><strong>Cajero</strong> - Puede procesar pagos y gestionar tiqueteras</li>
+        </ul>
+        <p><em>Nota: Todos los campos son obligatorios.</em></p>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content> 

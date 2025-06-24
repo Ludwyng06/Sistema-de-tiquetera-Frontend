@@ -13,16 +13,58 @@
 </ion-header>
 
 <ion-content class="ion-padding">
+  <!-- Barra de búsqueda -->
+  <div class="search-container" *ngIf="!loading">
+    <ion-searchbar
+      [(ngModel)]="searchTerm"
+      (ionInput)="filterProductos()"
+      placeholder="Buscar productos por nombre..."
+      debounce="300"
+      show-clear-button="focus"
+      color="light">
+    </ion-searchbar>
+  </div>
+
   <!-- Loading indicator -->
   <div *ngIf="loading" class="ion-text-center ion-padding">
     <ion-spinner></ion-spinner>
     <p>Cargando productos...</p>
   </div>
 
+  <!-- Error state -->
+  <div *ngIf="!loading && error" class="error-container">
+    <ion-card color="danger">
+      <ion-card-content class="ion-text-center">
+        <ion-icon name="alert-circle-outline" size="large"></ion-icon>
+        <h3>Error al cargar productos</h3>
+        <p>{{ error }}</p>
+        <ion-button fill="clear" color="light" (click)="recargar()">
+          <ion-icon slot="start" name="refresh"></ion-icon>
+          Reintentar
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Mensaje de búsqueda sin resultados -->
+  <div *ngIf="!loading && searchTerm && filteredProductos.length === 0 && productos.length > 0" class="no-results-container">
+    <ion-card>
+      <ion-card-content class="ion-text-center">
+        <ion-icon name="search-outline" size="large" color="medium"></ion-icon>
+        <h3>No se encontraron productos</h3>
+        <p>No hay productos que coincidan con "<strong>{{ searchTerm }}</strong>"</p>
+        <ion-button fill="clear" (click)="clearSearch()">
+          <ion-icon slot="start" name="close-circle-outline"></ion-icon>
+          Limpiar búsqueda
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
   <!-- Lista de productos -->
-  <ion-list *ngIf="!loading && filteredProductos.length > 0">
+  <ion-list *ngIf="!loading && !error && filteredProductos.length > 0">
     <ion-item-sliding *ngFor="let producto of filteredProductos">
-      <ion-item>
+      <ion-item button (click)="goToProductoDetalle(producto.id)">
         <ion-label>
           <h2>{{ producto.nombre }}</h2>
           <p>{{ producto.descripcion }}</p>
@@ -30,6 +72,7 @@
         <ion-note slot="end" color="primary">
           $ {{ producto.precio | number:'1.0-0':'es-CO' }}
         </ion-note>
+        <ion-icon slot="end" name="chevron-forward-outline" color="medium"></ion-icon>
       </ion-item>
       <ion-item-options side="end">
         <ion-item-option (click)="openEditModal(producto)" color="primary">
@@ -38,8 +81,8 @@
       </ion-item-options>
     </ion-item-sliding>
 
-    <!-- Mensaje si no hay productos -->
-    <ion-item *ngIf="productos.length === 0">
+    <!-- Mensaje si no hay productos en general -->
+    <ion-item *ngIf="!loading && !error && productos.length === 0 && !searchTerm">
       <ion-label class="ion-text-center">
         <h2>No hay productos disponibles</h2>
         <p>Agregue nuevos productos para comenzar</p>

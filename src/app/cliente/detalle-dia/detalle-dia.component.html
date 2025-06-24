@@ -1,0 +1,148 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="volver()">
+        <ion-icon name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Detalle del Día</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content
+      pullingIcon="chevron-down-circle-outline"
+      pullingText="Desliza para actualizar"
+      refreshingSpinner="circular"
+      refreshingText="Actualizando...">
+    </ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-container">
+    <ion-spinner name="circular"></ion-spinner>
+    <p>Cargando detalles...</p>
+  </div>
+
+  <!-- Content -->
+  <div *ngIf="!loading" class="content-container">
+    
+    <!-- Date Header -->
+    <div class="date-header" *ngIf="detallesDia">
+      <div class="date-icon">
+        <ion-icon name="calendar-outline"></ion-icon>
+      </div>
+      <div class="date-info">
+        <h1>{{ detallesDia.fechaFormateada }}</h1>
+        <p>Resumen de consumos del día</p>
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-grid" *ngIf="detallesDia">
+      <div class="summary-card tickets">
+        <div class="summary-icon">
+          <ion-icon name="restaurant-outline"></ion-icon>
+        </div>
+        <div class="summary-info">
+          <div class="summary-number">{{ detallesDia.totalTickets }}</div>
+          <div class="summary-label">Tickets Usados</div>
+        </div>
+      </div>
+      
+      <div class="summary-card orders">
+        <div class="summary-icon">
+          <ion-icon name="list-outline"></ion-icon>
+        </div>
+        <div class="summary-info">
+          <div class="summary-number">{{ detallesDia.ordenes.length }}</div>
+          <div class="summary-label">Órdenes</div>
+        </div>
+      </div>
+      
+      <div class="summary-card total">
+        <div class="summary-icon">
+          <ion-icon name="cash-outline"></ion-icon>
+        </div>
+        <div class="summary-info">
+          <div class="summary-number">${{ toNumber(detallesDia.totalGastado) | number:'1.0-0' }}</div>
+          <div class="summary-label">Total</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Orders Detail -->
+    <div class="orders-section" *ngIf="detallesDia && detallesDia.ordenes.length > 0">
+      <h2>
+        <ion-icon name="list-outline"></ion-icon>
+        Detalle de Órdenes
+      </h2>
+
+      <div class="order-card" *ngFor="let ordenDetalle of detallesDia.ordenes; trackBy: trackByOrdenId">
+        <!-- Order Header -->
+        <div class="order-header">
+          <div class="order-time">
+            <ion-icon name="time-outline"></ion-icon>
+            {{ formatearHora(ordenDetalle.orden.created_at) }}
+          </div>
+          <div class="order-mesa">
+            <ion-icon name="location-outline"></ion-icon>
+            Mesa {{ ordenDetalle.orden.mesa.numero || 'N/A' }}
+          </div>
+        </div>
+
+        <!-- Tickets Used -->
+        <div class="tickets-section">
+          <div class="tickets-badge">
+            <ion-icon name="restaurant-outline"></ion-icon>
+            {{ ordenDetalle.ticketsUsados }} ticket{{ ordenDetalle.ticketsUsados !== 1 ? 's' : '' }} usado{{ ordenDetalle.ticketsUsados !== 1 ? 's' : '' }}
+          </div>
+        </div>
+
+        <!-- Food Details -->
+        <div class="food-section">
+          <h4>
+            <ion-icon name="restaurant-outline"></ion-icon>
+            Comidas Consumidas
+          </h4>
+          <div class="food-info">
+            {{ getComidaInfo(ordenDetalle.clienteInfo) }}
+          </div>
+        </div>
+
+        <!-- Products Details -->
+        <div class="products-section" *ngIf="ordenDetalle.clienteInfo.productos && ordenDetalle.clienteInfo.productos.length > 0">
+          <h4>
+            <ion-icon name="cafe-outline"></ion-icon>
+            Productos Adicionales
+          </h4>
+          <div class="products-list">
+            <div class="product-item" *ngFor="let producto of ordenDetalle.clienteInfo.productos">
+              <span class="product-name">{{ producto.producto?.nombre || 'Producto' }}</span>
+              <span class="product-quantity">x{{ producto.cantidad }}</span>
+              <span class="product-price">${{ calcularPrecioProducto(producto.producto, producto.cantidad) | number:'1.0-0' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Order Total -->
+        <div class="order-total">
+          <div class="total-label">Total del cliente:</div>
+          <div class="total-amount">${{ calcularSubtotalCliente(ordenDetalle.clienteInfo) | number:'1.0-0' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="!detallesDia">
+      <ion-icon name="calendar-outline"></ion-icon>
+      <h3>Sin Consumos</h3>
+      <p>No se encontraron tickets consumidos en esta fecha.</p>
+      <ion-button fill="outline" (click)="volver()">
+        Volver al Historial
+      </ion-button>
+    </div>
+
+  </div>
+</ion-content> 

@@ -1,0 +1,75 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin/estados"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ estado?.nombre ? (estado?.nombre | titlecase) : 'Detalle de Estado' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="container" *ngIf="estado">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Editar Estado</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <form (ngSubmit)="actualizarEstado()" #estadoForm="ngForm">
+          <ion-item>
+            <ion-label position="stacked">Nombre del Estado *</ion-label>
+            <ion-input
+              [(ngModel)]="estado.nombre"
+              name="nombre"
+              required
+              placeholder="Nombre del estado"
+              [class.invalid]="!estado.nombre.trim() && submitted">
+            </ion-input>
+          </ion-item>
+          
+          <ion-item>
+            <ion-label position="stacked">Descripción</ion-label>
+            <ion-textarea
+              [(ngModel)]="estado.descripcion"
+              name="descripcion"
+              placeholder="Descripción del estado (opcional)"
+              rows="3">
+            </ion-textarea>
+          </ion-item>
+
+          <div class="error-message" *ngIf="!estado.nombre.trim() && submitted">
+            El nombre del estado es requerido
+          </div>
+
+          <ion-button 
+            type="submit" 
+            expand="block" 
+            color="primary" 
+            [disabled]="!estado.nombre.trim() || loading"
+            class="update-button">
+            <ion-icon name="save" slot="start"></ion-icon>
+            {{ loading ? 'ACTUALIZANDO...' : 'ACTUALIZAR ESTADO' }}
+          </ion-button>
+        </form>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Zona de Peligro -->
+    <div class="danger-zone">
+      <ion-button 
+        color="danger" 
+        fill="solid" 
+        expand="block"
+        (click)="confirmarEliminacion()"
+        [disabled]="loading">
+        <ion-icon name="trash" slot="start"></ion-icon>
+        ELIMINAR ESTADO
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="!estado && loading" class="loading-container">
+    <ion-spinner></ion-spinner>
+    <p>Cargando estado...</p>
+  </div>
+</ion-content> 

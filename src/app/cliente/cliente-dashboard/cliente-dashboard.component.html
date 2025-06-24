@@ -10,50 +10,125 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  <div class="user-greeting">
-    <h2>¡Te damos la bienvenida, {{ capitalizeName(currentUser?.nombre) || 'Cliente' }}!</h2>
-    <p>Bienvenido a tu tiquetera</p>
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content
+      pullingIcon="chevron-down-circle-outline"
+      pullingText="Desliza para actualizar"
+      refreshingSpinner="circular"
+      refreshingText="Actualizando...">
+    </ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-container">
+    <ion-spinner name="circular"></ion-spinner>
+    <p>Cargando información...</p>
   </div>
 
-  <!-- Loading indicator -->
-  <div *ngIf="loading" class="ion-text-center ion-padding">
-    <ion-spinner></ion-spinner>
-    <p>Cargando tiqueteras...</p>
+  <!-- Content -->
+  <div *ngIf="!loading" class="content-container">
+    
+    <!-- User Greeting -->
+    <div class="user-greeting">
+      <div class="greeting-icon">
+        <ion-icon name="person-circle-outline"></ion-icon>
+      </div>
+      <div class="greeting-info">
+        <h1>¡Hola, {{ currentUser?.nombre }}!</h1>
+        <p>Gestiona tus tiqueteras y revisa tu historial</p>
+        <div class="context-info">
+          <span *ngIf="ultimaCompra">Última compra: {{ ultimaCompra | date:'dd/MM/yyyy' }}</span>
+          <span *ngIf="proximaExpiracion"> | Próxima expiración: {{ proximaExpiracion | date:'dd/MM/yyyy' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="actions-section">
+      <h2>
+        <ion-icon name="options-outline"></ion-icon>
+        Acciones Rápidas
+      </h2>
+      
+      <div class="actions-grid">
+        <div class="action-card historial" (click)="verHistorialTickets()">
+          <div class="action-icon">
+            <ion-icon name="calendar-outline"></ion-icon>
+          </div>
+          <div class="action-info">
+            <div class="action-title">Mi Historial</div>
+            <div class="action-subtitle">Ver tickets consumidos</div>
+          </div>
+          <div class="action-arrow">
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </div>
+        </div>
+        <!-- Acciones recomendadas -->
+        <div class="action-card recomendada" (click)="verRecomendacion()">
+          <div class="action-icon">
+            <ion-icon name="bulb-outline"></ion-icon>
+          </div>
+          <div class="action-info">
+            <div class="action-title">Acción Recomendada</div>
+            <div class="action-subtitle">Recarga tu tiquetera antes de que expire</div>
+          </div>
+          <div class="action-arrow">
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tiqueteras Section -->
+    <div class="tiqueteras-section">
+      <h2>
+        <ion-icon name="wallet-outline"></ion-icon>
+        Mis Tiqueteras
+      </h2>
+
+      <!-- Si no hay tiqueteras -->
+      <div class="empty-state" *ngIf="tiqueteras.length === 0">
+        <ion-icon name="wallet-outline"></ion-icon>
+        <h3>Sin Tiqueteras</h3>
+        <p>No tienes tiqueteras activas. Consulta con el administrador para adquirir una.</p>
+      </div>
+
+      <!-- Lista de tiqueteras -->
+      <div class="tiqueteras-grid" *ngIf="tiqueteras.length > 0">
+        <div class="tiquetera-card" *ngFor="let tiquetera of tiqueteras; let i = index" (click)="verDetalleTiquetera(tiquetera.id)">
+          <div class="tiquetera-header">
+            <div class="tiquetera-id">
+              <ion-icon name="card-outline"></ion-icon>
+              {{ getNombreTiquetera(tiquetera, i) }}
+            </div>
+            <div class="tiquetera-status" [class.active]="tiquetera.estado === 'activa'">
+              {{ tiquetera.estado }}
+            </div>
+          </div>
+          
+          <div class="tiquetera-balance">
+            <div class="balance-label">Saldo Disponible</div>
+            <div class="balance-amount">TICKETS {{ tiquetera.saldoDisponible }}</div>
+          </div>
+          
+          <div class="tiquetera-details">
+            <div class="detail-item">
+              <ion-icon name="calendar-outline"></ion-icon>
+              <span>Creada: {{ tiquetera.fechaCreacion | date:'dd/MM/yyyy' }}</span>
+            </div>
+            <div class="detail-item" *ngIf="tiquetera.fechaVencimiento">
+              <ion-icon name="time-outline"></ion-icon>
+              <span>Vence: {{ tiquetera.fechaVencimiento | date:'dd/MM/yyyy' }}</span>
+            </div>
+          </div>
+          
+          <div class="tiquetera-action">
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
-
-  <!-- Si no hay tiqueteras -->
-  <ion-card *ngIf="!loading && tiqueteras.length === 0">
-    <ion-card-header>
-      <ion-card-title>No tienes tiqueteras activas</ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-      <p>Consulta con el administrador para adquirir una tiquetera.</p>
-    </ion-card-content>
-  </ion-card>
-
-  <!-- Lista de tiqueteras del cliente -->
-  <ion-card *ngFor="let tiquetera of tiqueteras" (click)="verDetalleTiquetera(tiquetera.id)">
-    <ion-card-header>
-      <ion-card-subtitle>Tiquetera #{{ tiquetera.id }}</ion-card-subtitle>
-      <ion-card-title>Saldo: {{ tiquetera.saldoDisponible | currency:'COP':'symbol':'1.0-0' }}</ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-      <ion-grid>
-        <ion-row>
-          <ion-col>
-            <p><strong>Estado:</strong> {{ tiquetera.estado }}</p>
-          </ion-col>
-          <ion-col>
-            <p><strong>Creada:</strong> {{ tiquetera.fechaCreacion | date:'dd/MM/yyyy' }}</p>
-          </ion-col>
-        </ion-row>
-        <ion-row *ngIf="tiquetera.fechaVencimiento">
-          <ion-col>
-            <p><strong>Vence:</strong> {{ tiquetera.fechaVencimiento | date:'dd/MM/yyyy' }}</p>
-          </ion-col>
-        </ion-row>
-      </ion-grid>
-    </ion-card-content>
-  </ion-card>
 </ion-content> 

@@ -1,0 +1,78 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button></ion-back-button>
+    </ion-buttons>
+    <ion-title>Gestión de Usuarios</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cargarUsuarios()">
+        <ion-icon slot="icon-only" name="refresh"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- Barra de búsqueda independiente -->
+  <div class="search-container">
+    <ion-searchbar 
+      [(ngModel)]="searchTerm"
+      (ionInput)="filterUsuarios()"
+      placeholder="Buscar usuarios..."
+      show-clear-button="focus"
+      debounce="300"
+      class="custom-searchbar">
+    </ion-searchbar>
+  </div>
+
+  <div class="container">
+    <!-- Lista de Usuarios -->
+    <div *ngIf="usuariosFiltrados.length > 0">
+      <ion-item 
+        *ngFor="let usuario of usuariosFiltrados" 
+        button 
+        (click)="irADetalle(usuario.id)"
+        class="usuario-item">
+        <div class="usuario-content">
+          <h3>{{ usuario.nombre }}</h3>
+          <p>{{ usuario.usuario }}</p>
+          <ion-badge [color]="getRolColor(usuario.rol)" class="rol-badge">
+            {{ usuario.rol | titlecase }}
+          </ion-badge>
+        </div>
+        <ion-icon name="chevron-forward" slot="end"></ion-icon>
+      </ion-item>
+    </div>
+
+    <!-- Estado vacío -->
+    <div *ngIf="usuariosFiltrados.length === 0 && !loading" class="empty-state">
+      <ion-icon name="people-outline" size="large"></ion-icon>
+      <h3>{{ searchTerm ? 'No se encontraron usuarios' : 'No hay usuarios registrados' }}</h3>
+      <p>{{ searchTerm ? 'Intenta con otros términos de búsqueda' : 'Agrega el primer usuario para comenzar' }}</p>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="loading-container">
+      <ion-spinner></ion-spinner>
+      <p>Cargando usuarios...</p>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="error && !loading" class="error-container">
+      <ion-icon name="alert-circle" color="danger" size="large"></ion-icon>
+      <h3>Error al cargar usuarios</h3>
+      <p>{{ error }}</p>
+      <ion-button fill="outline" (click)="cargarUsuarios()">
+        <ion-icon name="refresh" slot="start"></ion-icon>
+        Reintentar
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- FAB -->
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button color="primary" (click)="crearUsuario()">
+      <ion-icon name="person-add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content> 

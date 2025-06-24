@@ -1,1 +1,63 @@
-/* Estilos para la página de administración de categorías */ 
+/* Estilos para la página de administración de categorías */
+
+.search-container {
+  margin-bottom: 16px;
+  padding: 0 8px;
+}
+
+.custom-searchbar {
+  --background: #2d2d2d;
+  --border-radius: 12px;
+  --box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --placeholder-color: #9e9e9e;
+  --color: #ffffff;
+  --icon-color: #9e9e9e;
+  margin: 0;
+}
+
+.custom-searchbar ion-searchbar {
+  --background: #2d2d2d;
+  --color: #ffffff;
+}
+
+.no-results {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+  color: #6c757d;
+}
+
+.no-results ion-icon {
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.no-results h3 {
+  margin: 0 0 8px 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.no-results p {
+  margin: 0 0 20px 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+ion-item {
+  --border-radius: 8px;
+  margin-bottom: 8px;
+  --background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+ion-item:hover {
+  --background: #f8f9fa;
+}
+
+ion-item-sliding {
+  margin-bottom: 8px;
+} 

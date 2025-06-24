@@ -4,7 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { IonicModule, ToastController, ModalController } from '@ionic/angular';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MesaService, Mesa } from '../../services/mesa.service';
-import { ProductoService, Producto } from '../../services/producto.service';
+import { ProductoService } from '../../services/producto.service';
+import { Producto } from '../../interfaces/producto.interface';
 import { OrdenService } from '../../services/orden.service';
 import { UserService, UserDTO } from '../../services/users.service';
 import { AuthService, User } from '../../services/auth.service';
@@ -154,7 +155,11 @@ export class OrdenPage implements OnInit {
   cargarProductos() {
     this.productoService.getProductos().subscribe({
       next: (productos) => { this.productos = productos; },
-      error: () => { this.productos = this.productoService.getProductosMock(); }
+      error: (error) => { 
+        console.error('Error al cargar productos:', error);
+        this.productos = [];
+        this.loadingError = 'Error al cargar los productos. Intenta recargar la página.';
+      }
     });
   }
 

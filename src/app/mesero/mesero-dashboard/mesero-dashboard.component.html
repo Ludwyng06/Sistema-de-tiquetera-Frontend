@@ -11,65 +11,84 @@
 </ion-header>
 
 <ion-content class="ion-padding">
+  <!-- Pull to refresh -->
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content
+      pullingIcon="chevron-down-circle-outline"
+      pullingText="Desliza para actualizar..."
+      refreshingSpinner="circles"
+      refreshingText="Actualizando datos...">
+    </ion-refresher-content>
+  </ion-refresher>
+
   <div class="welcome-message">
     <h2>¡Te damos la bienvenida, {{ capitalizeName(currentUser?.nombre) || 'Mesero' }}!</h2>
     <p>¿Qué te gustaría hacer hoy?</p>
   </div>
 
-  <!-- Menú de accesos directos en 2x2 -->
-  <div class="menu-grid">
-    <div class="menu-row">
-      <ion-card button="true" class="menu-card" (click)="navigateTo('mesas')">
+  <!-- Menú principal con 3 opciones -->
+  <div class="main-menu">
+    <ion-card button="true" class="action-card mesas-card" (click)="navigateTo('mesas')">
         <ion-card-content class="ion-text-center">
-          <ion-icon name="restaurant-outline" class="menu-icon"></ion-icon>
-          <div>Mesas</div>
+        <div class="card-icon-container">
+          <ion-icon name="restaurant-outline" class="card-icon"></ion-icon>
+        </div>
+        <div class="card-title">Gestionar Mesas</div>
+        <div class="card-subtitle">Ver y administrar mesas asignadas</div>
+        <div class="card-counter">{{ totalMesas }} mesas totales</div>
         </ion-card-content>
       </ion-card>
-      <ion-card button="true" class="menu-card" (click)="navigateTo('pedidos-activos')">
+
+    <ion-card button="true" class="action-card pedidos-card" (click)="navigateTo('pedidos-activos')">
         <ion-card-content class="ion-text-center">
-          <ion-icon name="list-outline" class="menu-icon"></ion-icon>
-          <div>Pedidos Activos</div>
-        </ion-card-content>
-      </ion-card>
+        <div class="card-icon-container">
+          <ion-icon name="list-outline" class="card-icon"></ion-icon>
     </div>
-    <div class="menu-row">
-      <ion-card button="true" class="menu-card" (click)="navigateTo('orden')">
-        <ion-card-content class="ion-text-center">
-          <ion-icon name="add-circle-outline" class="menu-icon"></ion-icon>
-          <div>Nuevo Pedido</div>
+        <div class="card-title">Pedidos Activos</div>
+        <div class="card-subtitle">Seguimiento de órdenes en proceso</div>
+        <div class="card-counter">{{ pedidosActivos }} activos</div>
         </ion-card-content>
       </ion-card>
-      <ion-card button="true" class="menu-card" (click)="navigateTo('perfil')">
+
+    <ion-card button="true" class="action-card tiquetera-card" (click)="navigateTo('buscar-tiquetera')">
         <ion-card-content class="ion-text-center">
-          <ion-icon name="person-outline" class="menu-icon"></ion-icon>
-          <div>Mi Perfil</div>
+        <div class="card-icon-container">
+          <ion-icon name="search-outline" class="card-icon"></ion-icon>
+        </div>
+        <div class="card-title">Buscar Tiquetera</div>
+        <div class="card-subtitle">Consultar saldo de tiqueteras</div>
+        <div class="card-counter">Búsqueda rápida</div>
         </ion-card-content>
       </ion-card>
-    </div>
   </div>
 
-  <!-- Resumen de estado actual -->
+  <!-- Resumen de estado actual mejorado -->
   <div class="status-summary">
     <h3>Estado Actual</h3>
-    <ion-list lines="none">
-      <ion-item>
-        <ion-label>
-          <h2>Mesas asignadas</h2>
-          <p>{{ mesasAsignadas }} mesas</p>
-        </ion-label>
-      </ion-item>
-      <ion-item>
-        <ion-label>
-          <h2>Pedidos activos</h2>
-          <p>{{ pedidosActivos }} pedidos</p>
-        </ion-label>
-      </ion-item>
-      <ion-item>
-        <ion-label>
-          <h2>Última actividad</h2>
-          <p>Pedido #32 - 10 minutos atrás</p>
-        </ion-label>
-      </ion-item>
-    </ion-list>
+    <div class="status-grid">
+             <div class="status-item">
+         <ion-icon name="list-outline" class="status-icon"></ion-icon>
+         <div class="status-content">
+           <div class="status-number">{{ pedidosActivos }}</div>
+           <div class="status-label">Órdenes abiertas</div>
+         </div>
+       </div>
+      
+             <div class="status-item">
+         <ion-icon name="person-outline" class="status-icon"></ion-icon>
+         <div class="status-content">
+           <div class="status-number">{{ mesasAsignadas }}</div>
+           <div class="status-label">Mis mesas asignadas</div>
+         </div>
+       </div>
+      
+             <div class="status-item">
+         <ion-icon name="restaurant-outline" class="status-icon"></ion-icon>
+         <div class="status-content">
+           <div class="status-number">{{ mesasDisponibles }}</div>
+           <div class="status-label">Mesas disponibles</div>
+         </div>
+       </div>
+    </div>
   </div>
 </ion-content> 

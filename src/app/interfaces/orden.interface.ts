@@ -1,4 +1,5 @@
 import { Comida } from './comida.interface';
+import { Tiquetera } from '../services/tiquetera.service';
 
 // Interfaces para la estructura anidada de Orden
 export interface Mesa {
@@ -32,6 +33,9 @@ export interface ClienteOrden {
     comidaBandeja?: Comida;
     comidaSopa?: Comida;
     productosAdicionales: ProductoAdicional[];
+    // Propiedades adicionales para el mesero
+    tiquetera?: Tiquetera; // Tiquetera activa del cliente
+    nombreReal?: string; // Nombre real del cliente
 }
 
 // Interfaz que usa el modal de selección de comida para enviar datos

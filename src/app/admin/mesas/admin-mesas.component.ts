@@ -7,6 +7,8 @@ import { EstadoService } from '../../services/estado.service';
 import { Estado } from '../../interfaces/estado.interface';
 import { Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { addIcons } from 'ionicons';
+import { settingsOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-admin-mesas',
@@ -37,6 +39,7 @@ export class AdminMesasComponent implements OnInit {
     private router: Router,
     private fb: FormBuilder
   ) {
+    addIcons({ settingsOutline });
     this.mesaForm = this.fb.group({
       numero: ['', Validators.required],
       capacidad: ['', Validators.required],
@@ -196,5 +199,9 @@ export class AdminMesasComponent implements OnInit {
 
   volver() {
     this.router.navigate(['/admin']);
+  }
+
+  goToGestionEstados() {
+    this.router.navigate(['/admin/estados']);
   }
 } 

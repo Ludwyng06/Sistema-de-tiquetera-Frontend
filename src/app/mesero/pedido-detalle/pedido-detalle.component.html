@@ -1,0 +1,166 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="volver()" aria-label="Volver a pedidos activos">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Detalle de Pedido</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- Pull to refresh -->
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content
+      pullingIcon="chevron-down-circle-outline"
+      pullingText="Desliza para actualizar..."
+      refreshingSpinner="circles"
+      refreshingText="Actualizando pedido...">
+    </ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Loading state -->
+  <div *ngIf="loading" class="ion-text-center ion-padding-top">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando detalle del pedido...</p>
+  </div>
+
+  <!-- Error state -->
+  <div *ngIf="loadingError" class="ion-text-center ion-padding error-state">
+    <ion-icon name="alert-circle-outline" class="error-icon"></ion-icon>
+    <h3>Error</h3>
+    <p>{{ loadingError }}</p>
+    <ion-button fill="outline" (click)="volver()">Volver</ion-button>
+  </div>
+
+  <!-- Content -->
+  <div *ngIf="!loading && !loadingError && orden" class="ion-padding">
+    
+    <!-- Header de la orden -->
+    <ion-card class="orden-header">
+      <ion-card-content>
+        <div class="header-info">
+          <div class="mesa-info">
+            <ion-icon name="restaurant-outline" class="mesa-icon"></ion-icon>
+            <div>
+              <h2>Mesa {{ orden.mesa.numero }}</h2>
+              <p>{{ orden.mesa.zona }}</p>
+            </div>
+          </div>
+          <ion-chip [color]="getEstadoColor(orden.estado.nombre)" class="estado-chip">
+            <ion-icon name="checkmark-circle-outline" *ngIf="orden.estado.nombre === 'abierta'"></ion-icon>
+            {{ orden.estado.nombre | titlecase }}
+          </ion-chip>
+        </div>
+        
+        <div class="fecha-info">
+          <div class="fecha-item">
+            <ion-icon name="time-outline"></ion-icon>
+            <span>{{ orden.created_at | date:'shortTime' }}</span>
+          </div>
+          <div class="fecha-item">
+            <ion-icon name="calendar-outline"></ion-icon>
+            <span>{{ orden.created_at | date:'shortDate' }}</span>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Información del total -->
+    <ion-card class="total-card">
+      <ion-card-content>
+        <div class="total-info">
+          <ion-icon name="cash-outline" class="total-icon"></ion-icon>
+          <div class="total-content">
+            <h3>Total de la Orden</h3>
+            <div class="total-amount">${{ toNumber(orden.total) | number:'1.0-0' }}</div>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Lista de clientes -->
+    <ion-card class="clientes-card">
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="people-outline"></ion-icon>
+          Clientes ({{ orden.clientes.length }})
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div *ngFor="let cliente of orden.clientes; let i = index" class="cliente-item">
+          <div class="cliente-header">
+            <h4>Cliente {{ i + 1 }}: {{ getNombreCliente(cliente, i) }}</h4>
+            <div class="subtotal-cliente">
+              <strong>Subtotal: ${{ getSubtotalCliente(cliente) | number:'1.0-0' }}</strong>
+            </div>
+          </div>
+          
+          <!-- Comidas del cliente -->
+          <div class="comidas-section" *ngIf="cliente.comidaBandeja || cliente.comidaSopa">
+            <h5>
+              <ion-icon name="restaurant-outline"></ion-icon>
+              Comidas
+            </h5>
+            <div class="comida-item" *ngIf="cliente.comidaBandeja">
+              <ion-icon name="restaurant-outline" class="comida-icon"></ion-icon>
+              <div class="comida-info">
+                <strong>Bandeja:</strong> {{ cliente.comidaBandeja.nombre }}
+                <div class="comida-descripcion" *ngIf="cliente.comidaBandeja.descripcion">
+                  {{ cliente.comidaBandeja.descripcion }}
+                </div>
+              </div>
+            </div>
+            <div class="comida-item" *ngIf="cliente.comidaSopa">
+              <ion-icon name="cafe-outline" class="comida-icon"></ion-icon>
+              <div class="comida-info">
+                <strong>Sopa:</strong> {{ cliente.comidaSopa.nombre }}
+                <div class="comida-descripcion" *ngIf="cliente.comidaSopa.descripcion">
+                  {{ cliente.comidaSopa.descripcion }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Productos adicionales -->
+          <div class="productos-section" *ngIf="cliente.productosAdicionales && cliente.productosAdicionales.length > 0">
+            <h5>
+              <ion-icon name="pricetag-outline"></ion-icon>
+              Productos Adicionales
+            </h5>
+            <div class="producto-item" *ngFor="let producto of cliente.productosAdicionales">
+              <div class="producto-info">
+                <span class="producto-nombre">{{ producto.producto.nombre }}</span>
+                <span class="producto-cantidad">x{{ producto.cantidad }}</span>
+                <span class="producto-precio">${{ toNumber(producto.producto.precio) | number:'1.0-0' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <ion-item-divider *ngIf="i < orden.clientes.length - 1" class="cliente-divider"></ion-item-divider>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Acciones del mesero -->
+    <ion-card class="acciones-card">
+      <ion-card-header>
+        <ion-card-title>Acciones</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="acciones-buttons">
+          <ion-button 
+            expand="block" 
+            fill="outline" 
+            color="primary"
+            (click)="irAMesa()">
+            <ion-icon name="restaurant-outline" slot="start"></ion-icon>
+            Ir a la Mesa
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+  </div>
+</ion-content> 

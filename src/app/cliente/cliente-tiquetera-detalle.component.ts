@@ -67,4 +67,9 @@ export class ClienteTiqueteraDetalleComponent implements OnInit {
   volver() {
     this.router.navigate(['/cliente']);
   }
+
+  // Método auxiliar para asegurar que los valores sean números
+  toNumber(value: any): number {
+    return Number(value) || 0;
+  }
 } 

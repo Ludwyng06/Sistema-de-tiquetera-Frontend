@@ -1,0 +1,65 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="volver()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Buscar Tiquetera</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <!-- Contenido principal -->
+  <ion-card class="search-card">
+    <ion-card-header>
+      <ion-card-title>Consultar Tiquetera</ion-card-title>
+      <ion-card-subtitle>Busca por nombre o PIN del cliente</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item class="search-item">
+        <ion-input 
+          label="Nombre o PIN"
+          label-placement="floating"
+          [(ngModel)]="busqueda" 
+          (ionInput)="buscarTiquetera()"
+          placeholder="Escribe aquí para buscar...">
+        </ion-input>
+        <ion-icon name="search-outline" slot="end" color="medium"></ion-icon>
+      </ion-item>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Estado de carga -->
+  <div *ngIf="buscando" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+    <p>Buscando tiqueteras...</p>
+  </div>
+
+  <!-- Lista de resultados -->
+  <ion-list *ngIf="resultados.length > 0 && !buscando" class="results-list">
+    <ion-item-divider>
+      <ion-label>Resultados ({{ resultados.length }})</ion-label>
+    </ion-item-divider>
+    <ion-item *ngFor="let tiquetera of resultados" button (click)="verDetalle(tiquetera)" class="result-item">
+      <ion-icon name="ticket-outline" slot="start" [color]="tiquetera.estado === 'activa' ? 'success' : 'danger'"></ion-icon>
+      <ion-label>
+        <h2>{{ tiquetera.cliente?.nombre || 'Cliente no asignado' }}</h2>
+        <p><strong>Saldo:</strong> {{ tiquetera.saldoDisponible }} / {{ tiquetera.total_asignado }}</p>
+        <p><strong>Creada:</strong> {{ tiquetera.fechaCreacion | date:'dd/MM/yyyy' }}</p>
+      </ion-label>
+      <ion-chip [color]="tiquetera.estado === 'activa' ? 'success' : 'danger'" slot="end">
+        {{ tiquetera.estado | titlecase }}
+      </ion-chip>
+    </ion-item>
+  </ion-list>
+
+  <!-- Mensaje cuando no hay búsqueda -->
+  <ion-card *ngIf="!busqueda && !buscando && resultados.length === 0" class="info-card">
+    <ion-card-content class="ion-text-center">
+      <ion-icon name="search-outline" size="large" color="medium"></ion-icon>
+      <h3>Buscar Tiqueteras</h3>
+      <p>Escribe el nombre o PIN del cliente para consultar el estado de su tiquetera.</p>
+    </ion-card-content>
+  </ion-card>
+</ion-content> 

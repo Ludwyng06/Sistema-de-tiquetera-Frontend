@@ -21,5 +21,17 @@ export const routes: Routes = [
   {
     path: 'orden/:id',
     loadComponent: () => import('./orden/orden.page').then(m => m.OrdenPage)
+  },
+  {
+    path: 'buscar-tiquetera',
+    loadComponent: () => import('./buscar-tiquetera/buscar-tiquetera.component').then(m => m.BuscarTiqueteraComponent)
+  },
+  {
+    path: 'pedidos-activos',
+    loadComponent: () => import('./pedidos-activos/pedidos-activos.component').then(m => m.PedidosActivosComponent)
+  },
+  {
+    path: 'pedido-detalle/:id',
+    loadComponent: () => import('./pedido-detalle/pedido-detalle.component').then(m => m.PedidoDetalleComponent)
   }
 ]; 

@@ -6,11 +6,6 @@
       </ion-button>
     </ion-buttons>
     <ion-title>Gestión de Mesas</ion-title>
-    <ion-buttons slot="end">
-      <ion-button (click)="presentMesaForm()">
-        <ion-icon slot="icon-only" name="add"></ion-icon>
-      </ion-button>
-    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
@@ -127,6 +122,19 @@
       </ion-col>
     </ion-row>
   </ion-grid>
+
+  <!-- Botón de Gestión de Estados -->
+  <div class="ion-padding">
+    <ion-button 
+      expand="block" 
+      fill="outline" 
+      color="secondary" 
+      (click)="goToGestionEstados()"
+      class="gestion-estados-button">
+      <ion-icon name="settings-outline" slot="start"></ion-icon>
+      Gestión de Estados
+    </ion-button>
+  </div>
 
   <!-- Botón flotante para agregar mesa -->
   <ion-fab vertical="bottom" horizontal="end" slot="fixed">

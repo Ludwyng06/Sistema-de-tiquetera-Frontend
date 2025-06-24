@@ -10,11 +10,20 @@
 </ion-header>
 
 <ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content
+      pullingIcon="chevron-down-circle-outline"
+      pullingText="Desliza para refrescar"
+      refreshingSpinner="circles"
+      refreshingText="Actualizando...">
+    </ion-refresher-content>
+  </ion-refresher>
+
   <!-- Selector de fecha -->
   <ion-card>
     <ion-card-content>
       <ion-item>
-        <ion-label>Fecha</ion-label>
+        <ion-label>Fecha del Reporte</ion-label>
         <ion-datetime-button datetime="date"></ion-datetime-button>
         <ion-modal [keepContentsMounted]="true">
           <ng-template>
@@ -168,7 +177,7 @@
             <ion-label>
               <h2>
                 <ion-icon *ngIf="movimiento.tipo === 'carga'" name="add-circle-outline" color="success"></ion-icon>
-                <ion-icon *ngIf="movimiento.tipo === 'consumo'" name="remove-circle-outline" color="danger"></ion-icon>
+                                  <ion-icon *ngIf="movimiento.tipo === 'consumo'" name="remove-circle" color="danger"></ion-icon>
                 {{ movimiento.tipo === 'carga' ? 'Carga' : (movimiento.tipo === 'consumo' ? 'Consumo' : 'Ajuste') }}
               </h2>
               <p><strong>Tiquetera:</strong> {{ movimiento.tiquetera_id }} <span *ngIf="movimiento.clienteNombre">({{ movimiento.clienteNombre }})</span></p>
@@ -194,7 +203,7 @@
 
   <!-- Botón para exportar reporte (funcionalidad futura) -->
   <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-    <ion-fab-button>
+    <ion-fab-button (click)="exportarReporte()">
       <ion-icon name="download-outline"></ion-icon>
     </ion-fab-button>
   </ion-fab>

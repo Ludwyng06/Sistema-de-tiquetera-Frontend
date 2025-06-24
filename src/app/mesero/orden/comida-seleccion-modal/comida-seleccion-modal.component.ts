@@ -4,13 +4,13 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { addIcons } from 'ionicons';
-import { addCircleOutline, removeCircleOutline } from 'ionicons/icons';
+import { addCircleOutline, removeCircle } from 'ionicons/icons';
 
 import { Orden, PedidoProducto } from '../../../interfaces/orden.interface';
 import { OrdenesService } from '../../../services/ordenes.service';
 import { Comida } from '../../../interfaces/comida.interface';
-import { Producto } from '../../../interfaces/producto.interface';
 import { ProductoService } from '../../../services/producto.service';
+import { Producto } from '../../../interfaces/producto.interface';
 
 @Component({
   selector: 'app-comida-seleccion-modal',
@@ -44,7 +44,7 @@ export class ComidaSeleccionModalComponent implements OnInit {
     private ordenService: OrdenesService,
     private productoService: ProductoService
   ) {
-    addIcons({ addCircleOutline, removeCircleOutline });
+    addIcons({ addCircleOutline, removeCircle });
   }
 
   ngOnInit() {
@@ -72,7 +72,7 @@ export class ComidaSeleccionModalComponent implements OnInit {
   }
 
   poblarAdicionales() {
-    this.productoService.getProductos().subscribe((productos: Producto[]) => {
+    this.productoService.getProductos().subscribe((productos) => {
       this.productosAdicionales = productos;
       this.productosAdicionalesFiltrados = productos;
       this.loadInitialData();
