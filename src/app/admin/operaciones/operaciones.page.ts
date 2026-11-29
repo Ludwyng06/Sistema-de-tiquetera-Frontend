@@ -1,3 +1,4 @@
+import { apiErrorMessage } from '../../services/api-feedback';
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -215,6 +216,7 @@ export class OperacionesPage {
 
   private errorMessage(error: unknown, chaos = false): string {
     if (error instanceof HttpErrorResponse) {
+      if ([409, 423, 429, 503].includes(error.status)) return apiErrorMessage(error);
       if (error.status === 401) { return '401 · Sesión no válida o vencida. Inicie sesión nuevamente.'; }
       if (error.status === 403) { return chaos ? '403 · Acción denegada. Verifique el rol admin y el token de caos.' : '403 · Este panel requiere el rol admin.'; }
       if (error.status === 0 || error.status >= 500) { return 'Gateway no disponible o sin conexión. Los datos anteriores pueden estar obsoletos.'; }

@@ -1,3 +1,4 @@
+import { apiErrorMessage } from './api-feedback';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { BehaviorSubject, Observable, from } from 'rxjs';
@@ -66,7 +67,7 @@ export class AuthService {
     const token = await this.storage.get('token');
     const userData = await this.storage.get('user');
     
-    if (environment.production && token === 'fake-token-for-development') {
+    if (token === 'fake-token-for-development') {
       await this.storage.remove('token');
       await this.storage.remove('user');
       return;
@@ -107,15 +108,7 @@ export class AuthService {
           console.error('Status:', error.status);
           console.error('Message:', error.message);
 
-          let errorMessage = 'Error al iniciar sesión';
-          
-          if (error.status === 0) {
-            errorMessage = 'No se puede conectar al servidor. Verifique su conexión a internet.';
-          } else if (error.status === 401) {
-            errorMessage = 'Credenciales inválidas. Verifique su usuario y contraseña.';
-          } else if (error.error?.message) {
-            errorMessage = error.error.message;
-          }
+          const errorMessage = error.status === 401 ? 'Credenciales no validas. Verifique usuario y clave.' : apiErrorMessage(error);
           
           const toast = await this.toastCtrl.create({
             message: errorMessage,
@@ -125,7 +118,7 @@ export class AuthService {
           });
           toast.present();
           
-          throw new Error(errorMessage);
+          throw error;
         })
       );
   }

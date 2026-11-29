@@ -48,6 +48,8 @@ export interface PedidoProducto {
 
 // Interfaz principal de Orden
 export interface Orden {
+  estadoSaga?: string;
+  pagoId?: string | null;
   id: string;
   mesa: Mesa;
   mesero: Mesero;
@@ -96,4 +98,4 @@ export interface CreateOrdenDto {
 
 export interface UpdateOrdenEstadoDto {
   estado: string;
-} 
+}

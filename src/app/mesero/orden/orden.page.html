@@ -1,7 +1,7 @@
 <ion-header>
   <ion-toolbar color="primary">
     <ion-buttons slot="start">
-      <ion-button (click)="volver()">
+      <ion-button aria-label="Volver" (click)="volver()">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
@@ -92,9 +92,10 @@
 
 <ion-footer>
   <ion-toolbar>
-    <ion-button expand="block" color="success" (click)="createOrden()" [disabled]="!puedeCrearOrden()">
+    <p *ngIf="submitting" role="status">Enviando orden y procesando el pago...</p>
+    <ion-button expand="block" color="success" (click)="createOrden()" [disabled]="submitting || !puedeCrearOrden()" [attr.aria-busy]="submitting">
       <ion-icon name="save-outline" slot="start"></ion-icon>
       CREAR ORDEN
     </ion-button>
   </ion-toolbar>
-</ion-footer> 
+</ion-footer>

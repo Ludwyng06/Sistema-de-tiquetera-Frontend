@@ -1,11 +1,14 @@
 <ion-header>
   <ion-toolbar color="primary">
     <ion-buttons slot="start">
-      <ion-button (click)="volver()">
+      <ion-button aria-label="Volver" (click)="volver()">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Tiquetera de Cliente</ion-title>
+    <ion-buttons slot="end">
+      <ion-button aria-label="Actualizar saldo e historial" [disabled]="loading || formLoading" (click)="loadTiquetera(); loadMovimientos()">Actualizar</ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
@@ -17,7 +20,7 @@
   </div>
 
   <!-- Error message -->
-  <ion-item *ngIf="errorMessage" color="danger">
+  <ion-item *ngIf="errorMessage" color="danger" role="alert">
     <ion-label>{{ errorMessage }}</ion-label>
   </ion-item>
 
@@ -60,7 +63,7 @@
           <ion-grid>
             <ion-row>
               <ion-col size="6">
-                <p><strong>Saldo:</strong> {{ tiquetera.saldoDisponible | currency:'COP':'symbol':'1.0-0' }}</p>
+                <p><strong>Saldo (tickets):</strong> {{ tiquetera.saldoDisponible | number:'1.0-0' }}</p>
               </ion-col>
               <ion-col size="6">
                 <p><strong>Estado:</strong> 
@@ -98,24 +101,24 @@
       <ion-card>
         <ion-card-header>
           <ion-card-title>Registrar Consumo</ion-card-title>
-          <ion-card-subtitle>Saldo disponible: {{ tiquetera.saldoDisponible | currency:'COP':'symbol':'1.0-0' }}</ion-card-subtitle>
+          <ion-card-subtitle>Tickets disponibles: {{ tiquetera.saldoDisponible | number:'1.0-0' }}</ion-card-subtitle>
         </ion-card-header>
         
         <ion-card-content>
           <!-- Alerta de consumo exitoso -->
-          <ion-item *ngIf="consumoExitoso" color="success">
+          <ion-item *ngIf="consumoExitoso" color="success" role="status">
             <ion-icon name="checkmark-circle" slot="start"></ion-icon>
             <ion-label>
               <h2>¡Consumo registrado con éxito!</h2>
-              <p>Nuevo saldo: {{ tiquetera.saldoDisponible | currency:'COP':'symbol':'1.0-0' }}</p>
+              <p>Nuevo saldo: {{ tiquetera.saldoDisponible | number:'1.0-0' }}</p>
             </ion-label>
           </ion-item>
 
           <!-- Formulario de consumo -->
-          <form [formGroup]="consumoForm" (ngSubmit)="procesarConsumo()">
+          <form [attr.aria-busy]="formLoading" [formGroup]="consumoForm" (ngSubmit)="procesarConsumo()">
             <ion-item>
-              <ion-label position="floating">Monto a descontar</ion-label>
-              <ion-input type="number" formControlName="monto"></ion-input>
+              <ion-label position="floating">Tickets a descontar</ion-label>
+              <ion-input [readonly]="formLoading" type="number" formControlName="monto" min="1" step="1" aria-label="Tickets a descontar"></ion-input>
               <ion-note slot="error" *ngIf="consumoForm.get('monto')?.invalid && consumoForm.get('monto')?.touched">
                 El monto debe ser mayor a cero
               </ion-note>
@@ -123,12 +126,12 @@
             
             <ion-item>
               <ion-label position="floating">Descripción</ion-label>
-              <ion-input formControlName="descripcion"></ion-input>
+              <ion-input [readonly]="formLoading" aria-label="Descripcion" formControlName="descripcion"></ion-input>
             </ion-item>
             
             <ion-item>
               <ion-label position="floating">Referencia (Orden #)</ion-label>
-              <ion-input formControlName="referencia"></ion-input>
+              <ion-input [readonly]="formLoading" aria-label="Referencia de orden" formControlName="referencia"></ion-input>
             </ion-item>
             
             <ion-button 
@@ -151,17 +154,19 @@
           <ion-card-title>Historial de Movimientos</ion-card-title>
         </ion-card-header>
         <ion-card-content>
-          <ion-list>
+          <p *ngIf="loadingMovimientos" role="status">Cargando movimientos...</p>
+          <p *ngIf="movimientosError" role="alert">{{ movimientosError }}</p>
+          <ion-list *ngIf="!loadingMovimientos && !movimientosError">
             <ion-item *ngFor="let movimiento of movimientos">
               <ion-label>
                 <h3 [ngClass]="{'text-success': movimiento.tipo === 'carga', 'text-danger': movimiento.tipo === 'consumo'}">
-                  {{ movimiento.tipo === 'carga' ? '+' : '-' }} {{ (movimiento.tipo === 'consumo' ? -movimiento.monto : movimiento.monto) | currency:'COP':'symbol':'1.0-0' }}
+                  {{ movimiento.monto > 0 ? '+' : '' }} {{ movimiento.monto | number:'1.0-0' }}
                 </h3>
                 <p>{{ movimiento.descripcion }}</p>
                 <p>{{ movimiento.fecha | date:'dd/MM/yyyy HH:mm' }}</p>
               </ion-label>
               <ion-note slot="end" color="medium">
-                Saldo: {{ movimiento.saldoNuevo | currency:'COP':'symbol':'1.0-0' }}
+                Saldo (tickets): {{ movimiento.saldoNuevo | number:'1.0-0' }}
               </ion-note>
             </ion-item>
             <ion-item *ngIf="movimientos.length === 0">
@@ -174,4 +179,4 @@
       </ion-card>
     </div>
   </div>
-</ion-content> 
+</ion-content>

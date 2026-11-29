@@ -1,16 +1,16 @@
 <ion-header>
   <ion-toolbar color="primary">
     <ion-buttons slot="start">
-      <ion-button (click)="volver()">
+      <ion-button aria-label="Volver" (click)="volver()">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Detalle de Tiquetera</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="recargar()" [disabled]="loading">
+      <ion-button aria-label="Actualizar datos" (click)="recargar()" [disabled]="loading || formLoading">
         <ion-icon slot="icon-only" name="refresh"></ion-icon>
       </ion-button>
-      <ion-button (click)="editarTiquetera()" [disabled]="loading || !tiquetera">
+      <ion-button aria-label="Editar tiquetera" (click)="editarTiquetera()" [disabled]="loading || formLoading || !tiquetera">
         <ion-icon slot="icon-only" name="create"></ion-icon>
       </ion-button>
     </ion-buttons>
@@ -25,7 +25,7 @@
   </div>
 
   <!-- Error message -->
-  <ion-card *ngIf="error && !loading" color="danger">
+  <ion-card *ngIf="error && !loading" color="danger" role="alert">
     <ion-card-content>
       <ion-icon name="alert-circle" class="ion-margin-end"></ion-icon>
       {{ error }}
@@ -146,14 +146,30 @@
           <ion-label>
             <h3>Progreso de Uso</h3>
             <ion-progress-bar 
-              [value]="(tiquetera.usados || 0) / (tiquetera.saldoInicial || 1)"
+              [value]="(tiquetera.usados || 0) / (tiquetera.total_asignado || 1)"
               [color]="getPorcentajeDisponible() > 50 ? 'success' : getPorcentajeDisponible() > 20 ? 'warning' : 'danger'">
             </ion-progress-bar>
             <p class="ion-margin-top">
-              {{ tiquetera.usados || 0 }} de {{ tiquetera.saldoInicial || 0 }} tickets utilizados
+              {{ tiquetera.usados || 0 }} de {{ tiquetera.total_asignado || 0 }} tickets utilizados
             </p>
           </ion-label>
         </ion-item>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header><ion-card-title>Cargar tickets</ion-card-title></ion-card-header>
+      <ion-card-content>
+        <p *ngIf="errorMessage" role="alert" class="ion-text-wrap">{{ errorMessage }}</p>
+        <p *ngIf="successMessage" role="status">{{ successMessage }}</p>
+        <form [formGroup]="cargarSaldoForm" (ngSubmit)="cargarSaldo()" [attr.aria-busy]="formLoading">
+          <ion-input label="Cantidad de tickets" labelPlacement="stacked" type="number" min="1" step="1" formControlName="monto" [readonly]="formLoading"></ion-input>
+          <ion-input label="Motivo de la carga" labelPlacement="stacked" formControlName="descripcion" [readonly]="formLoading"></ion-input>
+          <ion-button type="submit" expand="block" [disabled]="cargarSaldoForm.invalid || formLoading || loading || !tiquetera.activo">
+            <ion-spinner *ngIf="formLoading" aria-label="Cargando tickets"></ion-spinner>
+            {{ formLoading ? 'Procesando...' : 'Cargar tickets' }}
+          </ion-button>
+        </form>
       </ion-card-content>
     </ion-card>
 
@@ -171,7 +187,8 @@
           <p>Cargando movimientos...</p>
         </div>
 
-        <ion-list *ngIf="!loadingMovimientos">
+        <p *ngIf="movimientosError" role="alert">{{ movimientosError }}</p>
+        <ion-list *ngIf="!loadingMovimientos && !movimientosError">
           <ion-item *ngFor="let movimiento of movimientos">
             <ion-icon 
               [name]="getIconoTipoMovimiento(movimiento.tipo)" 
@@ -200,4 +217,4 @@
     </ion-card>
 
   </div>
-</ion-content> 
+</ion-content>

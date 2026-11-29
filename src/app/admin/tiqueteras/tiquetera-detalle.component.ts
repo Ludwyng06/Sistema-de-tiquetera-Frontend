@@ -1,3 +1,4 @@
+import { apiErrorMessage, PendingMutation } from '../../services/api-feedback';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
@@ -19,6 +20,9 @@ export class TiqueteraDetalleComponent implements OnInit {
   tiquetera: Tiquetera | null = null;
   movimientos: MovimientoTiquetera[] = [];
   tiqueteraId: string = '';
+  private mutation = new PendingMutation();
+  successMessage = '';
+  movimientosError = '';
   loading = true;
   formLoading = false;
   tiqueteraForm: FormGroup;
@@ -75,7 +79,7 @@ export class TiqueteraDetalleComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error al cargar tiquetera:', error);
-        this.error = 'Error al cargar la tiquetera. Por favor, intente nuevamente.';
+        this.error = apiErrorMessage(error);
         this.loading = false;
       }
     });
@@ -83,6 +87,7 @@ export class TiqueteraDetalleComponent implements OnInit {
 
   loadMovimientos() {
     this.loadingMovimientos = true;
+    this.movimientosError = '';
 
     this.tiqueteraService.getMovimientos(this.tiqueteraId).subscribe({
       next: (movimientos) => {
@@ -93,8 +98,7 @@ export class TiqueteraDetalleComponent implements OnInit {
       error: (error) => {
         console.error('Error al cargar movimientos:', error);
         this.loadingMovimientos = false;
-        // No mostrar error para movimientos, usar datos mock como fallback
-        this.movimientos = this.tiqueteraService.getMovimientosMock(this.tiqueteraId);
+        this.movimientosError = apiErrorMessage(error);
       }
     });
   }
@@ -104,76 +108,44 @@ export class TiqueteraDetalleComponent implements OnInit {
   }
 
   saveChanges() {
-    if (this.tiqueteraForm.invalid) return;
-    
+    if (this.tiqueteraForm.invalid || this.formLoading) return;
     this.formLoading = true;
-    const formData = this.tiqueteraForm.value;
-    
-    // En un entorno real, usaríamos:
-    // this.tiqueteraService.updateTiquetera(this.tiqueteraId, formData).subscribe(...)
-    
-    // Simulamos actualización
-    setTimeout(() => {
-      if (this.tiquetera) {
-        this.tiquetera.activo = formData.activa;
-        this.tiquetera.fechaVencimiento = formData.fechaVencimiento;
-        this.tiquetera.estado = formData.activa ? 'activa' : 'inactiva';
-      }
-      this.formLoading = false;
-      // Mostrar mensaje de éxito
-    }, 800);
+    this.errorMessage = '';
+    this.tiqueteraService.updateTiquetera(this.tiqueteraId, this.tiqueteraForm.value).subscribe({
+      next: value => { this.tiquetera = value; this.formLoading = false; this.successMessage = 'Tiquetera actualizada.'; },
+      error: error => { this.errorMessage = apiErrorMessage(error); this.formLoading = false; }
+    });
   }
 
   cargarSaldo() {
-    if (this.cargarSaldoForm.invalid || !this.tiquetera || this.formLoading) return;
-
+    if (this.cargarSaldoForm.invalid || !this.tiquetera || this.formLoading || this.loading) return;
     const monto = Number(this.cargarSaldoForm.value.monto);
-    if (!Number.isFinite(monto) || monto <= 0) {
-      this.errorMessage = 'El monto debe ser un número positivo';
+    if (!Number.isSafeInteger(monto) || monto <= 0) {
+      this.errorMessage = 'Ingrese una cantidad entera de tickets mayor a cero.';
       return;
     }
-    
+    const data = { monto, descripcion: this.cargarSaldoForm.value.descripcion || 'Carga de tickets' };
     this.formLoading = true;
-    const formData = { ...this.cargarSaldoForm.value, monto };
-    
-    // En un entorno real, usaríamos:
-    // this.tiqueteraService.cargarSaldo(this.tiqueteraId, {
-    //   monto: formData.monto,
-    //   descripcion: formData.descripcion || 'Carga de saldo'
-    // }).subscribe(...)
-    
-    // Simulamos carga de saldo
-    setTimeout(() => {
-      if (this.tiquetera) {
-        // Añadir un nuevo movimiento al historial
-        this.movimientos.unshift({
-          id: 'temp-' + new Date().getTime(),
-          tiquetera_id: this.tiqueteraId,
-          tipo: 'carga',
-          monto: formData.monto,
-          saldoAnterior: this.tiquetera.saldoDisponible,
-          saldoNuevo: Number(this.tiquetera.saldoDisponible) + monto,
-          descripcion: formData.descripcion || 'Carga de saldo',
-          usuario_id: 'admin-id',
-          fecha: new Date()
-        });
-        
-        // Actualizar saldo de la tiquetera
-        this.tiquetera.saldoDisponible = Number(this.tiquetera.saldoDisponible) + monto;
-        this.tiquetera.total_asignado = Number(this.tiquetera.total_asignado) + monto;
-      }
-      
-      this.formLoading = false;
-      this.cargarSaldoForm.reset();
-      // Mostrar mensaje de éxito
-    }, 800);
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.tiqueteraService.cargarSaldo(this.tiqueteraId, data, this.mutation.keyFor(data)).subscribe({
+      next: value => {
+        this.tiquetera = value;
+        this.mutation.reset();
+        this.formLoading = false;
+        this.successMessage = 'Tickets cargados correctamente.';
+        this.cargarSaldoForm.reset();
+        this.loadMovimientos();
+      },
+      error: error => { this.errorMessage = apiErrorMessage(error); this.formLoading = false; }
+    });
   }
 
   getPorcentajeDisponible(): number {
-    if (!this.tiquetera || !this.tiquetera.saldoInicial || this.tiquetera.saldoInicial === 0) {
+    if (!this.tiquetera || !this.tiquetera.total_asignado || this.tiquetera.total_asignado === 0) {
       return 0;
     }
-    return Math.round((this.tiquetera.saldoDisponible / this.tiquetera.saldoInicial) * 100);
+    return Math.round((this.tiquetera.saldoDisponible / this.tiquetera.total_asignado) * 100);
   }
 
   getColorEstado(): string {

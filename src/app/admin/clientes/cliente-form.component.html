@@ -1,7 +1,7 @@
 <ion-header>
   <ion-toolbar color="primary">
     <ion-buttons slot="start">
-      <ion-button (click)="volver()">
+      <ion-button aria-label="Volver" (click)="volver()">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
@@ -17,7 +17,7 @@
   </div>
 
   <!-- Error message -->
-  <ion-card *ngIf="error && !loading" color="danger">
+  <ion-card *ngIf="error && !loading" color="danger" role="alert">
     <ion-card-content>
       <ion-icon name="alert-circle" class="ion-margin-end"></ion-icon>
       {{ error }}
@@ -25,7 +25,7 @@
   </ion-card>
 
   <!-- Success message -->
-  <ion-card *ngIf="success && !loading" color="success">
+  <ion-card *ngIf="success && !loading" color="success" role="status">
     <ion-card-content>
       <ion-icon name="checkmark-circle" class="ion-margin-end"></ion-icon>
       {{ success }}
@@ -48,7 +48,7 @@
         <!-- Nombre completo -->
         <ion-item lines="full" [class.ion-invalid]="isFieldInvalid('nombre')">
           <ion-label position="stacked">Nombre Completo *</ion-label>
-          <ion-input 
+          <ion-input aria-label="Nombre completo"
             formControlName="nombre"
             type="text"
             [clearInput]="true">
@@ -61,7 +61,7 @@
         <!-- Nombre de usuario -->
         <ion-item lines="full" [class.ion-invalid]="isFieldInvalid('usuario')">
           <ion-label position="stacked">Nombre de Usuario *</ion-label>
-          <ion-input 
+          <ion-input aria-label="Usuario"
             formControlName="usuario"
             type="text"
             [clearInput]="true">
@@ -74,7 +74,7 @@
         <!-- Contraseña -->
         <ion-item lines="full" [class.ion-invalid]="isFieldInvalid('contrasena')">
           <ion-label position="stacked">Contraseña *</ion-label>
-          <ion-input 
+          <ion-input aria-label="Clave"
             formControlName="contrasena"
             type="password"
             [clearInput]="true">
@@ -87,7 +87,7 @@
         <!-- Cédula -->
         <ion-item lines="full" [class.ion-invalid]="isFieldInvalid('cedula')">
           <ion-label position="stacked">Cédula *</ion-label>
-          <ion-input 
+          <ion-input aria-label="Cedula"
             formControlName="cedula"
             type="text"
             inputmode="numeric"
@@ -102,7 +102,7 @@
         <!-- PIN -->
         <ion-item lines="full" [class.ion-invalid]="isFieldInvalid('pin')">
           <ion-label position="stacked">PIN (4 dígitos) *</ion-label>
-          <ion-input 
+          <ion-input aria-label="PIN"
             formControlName="pin"
             type="password"
             maxlength="4"
@@ -202,7 +202,7 @@
       <ion-button 
         expand="block" 
         type="submit" 
-        [disabled]="clienteForm.invalid || saving || success"
+        [disabled]="clienteForm.invalid || clienteForm.pending || saving || !!success"
         color="primary">
         <ion-spinner *ngIf="saving" class="ion-margin-end"></ion-spinner>
         <ion-icon *ngIf="!saving" [name]="isEditing ? 'save' : 'add'" slot="start"></ion-icon>
@@ -223,4 +223,4 @@
 
   </form>
 
-</ion-content> 
+</ion-content>

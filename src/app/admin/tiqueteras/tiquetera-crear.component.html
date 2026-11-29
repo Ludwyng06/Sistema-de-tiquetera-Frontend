@@ -1,7 +1,7 @@
 <ion-header>
   <ion-toolbar color="primary">
     <ion-buttons slot="start">
-      <ion-button (click)="volver()">
+      <ion-button aria-label="Volver" (click)="volver()">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
@@ -11,10 +11,26 @@
 
 <ion-content class="ion-padding">
   <!-- Error message -->
-  <ion-item *ngIf="errorMessage" color="danger">
+  <ion-item *ngIf="errorMessage" color="danger" role="alert">
     <ion-label>{{ errorMessage }}</ion-label>
   </ion-item>
 
+  <ion-button type="button" fill="outline" (click)="toggleUserForm()" [disabled]="loading" [attr.aria-expanded]="showUserForm">
+    {{ showUserForm ? 'Usar cliente existente' : 'Crear cliente nuevo' }}
+  </ion-button>
+  <ion-card *ngIf="showUserForm">
+    <ion-card-header><ion-card-title>Nuevo cliente</ion-card-title></ion-card-header>
+    <ion-card-content>
+      <form [formGroup]="userForm" (ngSubmit)="createUser()" [attr.aria-busy]="loading">
+        <ion-input label="Nombre completo" labelPlacement="stacked" formControlName="nombre" [readonly]="loading"></ion-input>
+        <ion-input label="Usuario" labelPlacement="stacked" formControlName="usuario" autocomplete="username" [readonly]="loading"></ion-input>
+        <ion-input label="Clave (al menos 6 caracteres)" labelPlacement="stacked" formControlName="contrasena" type="password" autocomplete="new-password" [readonly]="loading"></ion-input>
+        <ion-input label="Cedula" labelPlacement="stacked" formControlName="cedula" inputmode="numeric" [readonly]="loading"></ion-input>
+        <ion-input label="PIN (4 digitos)" labelPlacement="stacked" formControlName="pin" type="password" inputmode="numeric" maxlength="4" [readonly]="loading"></ion-input>
+        <ion-button expand="block" type="submit" [disabled]="userForm.invalid || loading">{{ loading ? 'Creando...' : 'Crear cliente' }}</ion-button>
+      </form>
+    </ion-card-content>
+  </ion-card>
   <ion-card>
     <ion-card-header>
       <ion-card-title>Crear Nueva Tiquetera</ion-card-title>
@@ -30,7 +46,7 @@
           <ion-icon name="search" slot="start"></ion-icon>
           <ion-input 
             [formControl]="searchControl" 
-            placeholder="Buscar cliente por nombre"
+            aria-label="Buscar cliente por nombre" placeholder="Buscar cliente por nombre"
             clearInput="true">
           </ion-input>
         </ion-item>
@@ -57,7 +73,7 @@
           <div *ngIf="tiqueteraForm.get('cliente_id')?.value" style="margin-bottom: 2px; margin-top: 8px;">
             <span style="font-size: 0.95em; color: #bdbdbd; font-weight: 500;">Cliente seleccionado</span>
           </div>
-          <ion-select formControlName="cliente_id" placeholder="Seleccione un cliente">
+          <ion-select aria-label="Cliente" formControlName="cliente_id" placeholder="Seleccione un cliente">
             <ion-select-option *ngFor="let usuario of usuarios" [value]="usuario.id">
               {{ usuario.nombre }} ({{ usuario.username }})
             </ion-select-option>
@@ -70,7 +86,7 @@
         <!-- Resto del formulario de tiquetera -->
         <div class="form-section">
           <ion-label position="stacked">Cantidad de Tickets</ion-label>
-          <ion-input type="number" formControlName="cantidadTickets"></ion-input>
+          <ion-input aria-label="Cantidad de tickets" type="number" min="1" step="1" formControlName="cantidadTickets"></ion-input>
           <ion-note slot="error" *ngIf="tiqueteraForm.get('cantidadTickets')?.hasError('required') && tiqueteraForm.get('cantidadTickets')?.touched">
             La cantidad de tickets es requerida
           </ion-note>
@@ -83,7 +99,7 @@
           <ion-label position="stacked">Precio (COP)</ion-label>
           <ion-input
             type="text"
-            [value]="formattedPrice"
+            aria-label="Precio en pesos colombianos" [value]="formattedPrice"
             (ionInput)="onPriceInput($event)"
             inputmode="numeric"
             maxlength="12">
@@ -114,7 +130,7 @@
         <ion-button 
           expand="block" 
           type="submit" 
-          [disabled]="tiqueteraForm.invalid || loading || showUserForm"
+          [disabled]="tiqueteraForm.invalid || loading || created || showUserForm"
           class="ion-margin-top">
           <ion-spinner *ngIf="loading"></ion-spinner>
           <span *ngIf="!loading">Crear Tiquetera</span>
@@ -122,4 +138,4 @@
       </form>
     </ion-card-content>
   </ion-card>
-</ion-content> 
+</ion-content>

@@ -26,8 +26,15 @@
     <p>Cargando información...</p>
   </div>
 
+  <ion-card *ngIf="errorMessage && !loading" color="danger" role="alert">
+    <ion-card-content>
+      <p>{{ errorMessage }}</p>
+      <ion-button fill="outline" color="light" (click)="loadDashboardData()" [disabled]="loading">Reintentar</ion-button>
+    </ion-card-content>
+  </ion-card>
+
   <!-- Content -->
-  <div *ngIf="!loading" class="content-container">
+  <div *ngIf="!loading && !errorMessage" class="content-container">
     
     <!-- User Greeting -->
     <div class="user-greeting">

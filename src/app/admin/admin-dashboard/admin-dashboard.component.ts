@@ -149,7 +149,7 @@ export class AdminDashboardComponent implements OnInit {
     // Tiqueteras activas
     this.metrics.tiqueterasActivas = this.tiqueteras.filter(t => t.estado === 'activa').length;
     
-    // Ventas del día (simulado)
+    // Ventas del día (calculadas con las ordenes del servidor)
     this.metrics.ventasHoy = this.ordenes
       .filter(o => o.estado?.nombre === 'pagada' || o.estado?.nombre === 'cerrada')
       .reduce((sum, orden) => sum + (Number(orden.total) || 0), 0);

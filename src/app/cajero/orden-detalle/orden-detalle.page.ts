@@ -1,3 +1,4 @@
+import { apiErrorMessage } from '../../services/api-feedback';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -39,6 +40,7 @@ export class OrdenDetallePage implements OnInit {
   estados: Estado[] = [];
   estadosOrden: any[] = [];
   estadoSeleccionadoId: string | null = null;
+  saving = false;
   loading = true;
   loadingError: string | null = null;
   clientesNombres: { [key: string]: string } = {}; // Cache para nombres de clientes
@@ -91,7 +93,7 @@ export class OrdenDetallePage implements OnInit {
 
   cargarNombresClientes(orden: Orden) {
     // Obtener nombres de clientes tiquetera usando el nuevo endpoint público
-    orden.clientes.forEach((cliente, index) => {
+    orden.clientes.forEach(cliente => {
       if (cliente.cliente_id) {
         this.userService.getClienteNombre(cliente.cliente_id).subscribe({
           next: (response) => {
@@ -99,48 +101,12 @@ export class OrdenDetallePage implements OnInit {
           },
           error: (err) => {
             console.error('Error al obtener nombre del cliente:', err);
-            // Fallback a datos mock solo si falla el endpoint
-            this.buscarEnMock(cliente.cliente_id!, index);
+            // No inventar nombres si falla la consulta.
+            this.clientesNombres[cliente.cliente_id!] = 'Nombre no disponible';
           }
         });
       }
     });
-  }
-
-  private buscarEnMock(clienteId: string, index: number) {
-    try {
-      // Buscar en datos mock como fallback
-      const usersMock = this.userService.getUsersMock();
-      const clienteMock = usersMock.find(u => u.id === clienteId);
-      
-      if (clienteMock) {
-        this.clientesNombres[clienteId] = clienteMock.nombre;
-      } else {
-        // Crear datos mock adicionales para IDs no encontrados
-        const nombresMockAdicionales = this.generarNombreMock(clienteId, index);
-        this.clientesNombres[clienteId] = nombresMockAdicionales;
-      }
-    } catch (error) {
-      console.error('Error en fallback mock:', error);
-      this.clientesNombres[clienteId] = `Cliente Tiquetera ${index + 1}`;
-    }
-  }
-
-  private generarNombreMock(clienteId: string, index: number): string {
-    // Generar nombres basados en el ID para consistencia
-    const nombres = [
-      'Ana García López', 'Carlos Mendoza Silva', 'María Rodríguez Torres',
-      'Luis Fernando Castro', 'Carmen Jiménez Ruiz', 'Roberto Vargas Morales',
-      'Isabella Herrera Campos', 'Diego Ramírez Vega', 'Sofía Delgado Ortiz',
-      'Andrés Peña Gutiérrez'
-    ];
-    
-    // Usar el último carácter del ID para seleccionar un nombre
-    const lastChar = clienteId.slice(-1);
-    const charCode = lastChar.charCodeAt(0);
-    const nombreIndex = charCode % nombres.length;
-    
-    return nombres[nombreIndex];
   }
 
   obtenerNombreCliente(cliente: ClienteOrden, index: number): string {
@@ -232,16 +198,19 @@ export class OrdenDetallePage implements OnInit {
   }
   
   actualizarEstadoOrden() {
-    if (!this.orden || !this.estadoSeleccionadoId) return;
+    if (!this.orden || !this.estadoSeleccionadoId || this.saving) return;
+    this.saving = true;
 
     this.ordenesService.updateOrdenEstado(this.orden.id, this.estadoSeleccionadoId).subscribe({
       next: (ordenActualizada: Orden) => {
+        this.saving = false;
         this.orden = ordenActualizada;
         this.mostrarToast('Estado de la orden actualizado con éxito.', 'success');
       },
       error: (error: any) => {
+        this.saving = false;
         console.error('Error al actualizar la orden', error);
-        this.mostrarToast('Error al actualizar el estado.', 'danger');
+        this.mostrarToast(apiErrorMessage(error), 'danger');
       }
     });
   }

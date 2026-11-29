@@ -1,3 +1,4 @@
+import { apiErrorMessage } from '../services/api-feedback';
 import { Injectable } from '@angular/core';
 import {
   HttpRequest,
@@ -21,12 +22,12 @@ export class ErrorInterceptor implements HttpInterceptor {
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
     return next.handle(request).pipe(
       catchError(error => {
-        return this.handleError(error);
+        return this.handleError(error, !request.url.includes('/ops/'));
       })
     );
   }
 
-  private handleError(error: HttpErrorResponse): Observable<never> {
+  private handleError(error: HttpErrorResponse, notify = true): Observable<never> {
     let errorMessage = 'Ocurrió un error en la comunicación con el servidor';
     
     if (error.error instanceof ErrorEvent) {
@@ -51,8 +52,11 @@ export class ErrorInterceptor implements HttpInterceptor {
       }
     }
     
+    if ([0, 409, 423, 429, 503].includes(error.status)) errorMessage = apiErrorMessage(error);
+    if (Array.isArray(errorMessage)) errorMessage = errorMessage.join('. ');
+
     // Mostrar mensaje de error
-    this.showErrorMessage(errorMessage);
+    if (notify) void this.showErrorMessage(errorMessage);
     
     // Retornar el error para que la aplicación pueda manejarlo
     return throwError(() => error);
@@ -73,4 +77,4 @@ export class ErrorInterceptor implements HttpInterceptor {
     });
     await toast.present();
   }
-} 
+}

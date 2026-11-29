@@ -26,7 +26,7 @@
             <div class="field-container">
               <ion-item>
                 <ion-label position="stacked">Usuario</ion-label>
-                <ion-input type="text" formControlName="usuario" placeholder="Ingrese su usuario"></ion-input>
+                <ion-input aria-label="Usuario" type="text" formControlName="usuario" placeholder="Ingrese su usuario"></ion-input>
                 <ion-icon name="person" slot="start"></ion-icon>
               </ion-item>
               <div class="custom-error" *ngIf="usuarioError">{{ usuarioError }}</div>
@@ -35,7 +35,7 @@
             <div class="field-container">
               <ion-item>
                 <ion-label position="stacked">Contraseña</ion-label>
-                <ion-input type="password" formControlName="contrasena" placeholder="Ingrese su contraseña"></ion-input>
+                <ion-input aria-label="Clave" type="password" formControlName="contrasena" placeholder="Ingrese su contraseña"></ion-input>
                 <ion-icon name="lock-closed" slot="start"></ion-icon>
               </ion-item>
               <div class="custom-error" *ngIf="contrasenaError">{{ contrasenaError }}</div>
@@ -60,4 +60,4 @@
       <p>Versión 1.0.0</p>
     </div>
   </div>
-</ion-content> 
+</ion-content>

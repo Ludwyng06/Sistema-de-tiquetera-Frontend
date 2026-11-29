@@ -1,7 +1,7 @@
 <ion-header>
   <ion-toolbar color="primary">
     <ion-buttons slot="start">
-      <ion-button (click)="volver()">
+      <ion-button aria-label="Volver" (click)="volver()">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
@@ -17,7 +17,7 @@
   </div>
 
   <!-- Error message -->
-  <ion-item *ngIf="errorMessage" color="danger">
+  <ion-item *ngIf="errorMessage" color="danger" role="alert">
     <ion-label>{{ errorMessage }}</ion-label>
   </ion-item>
 
@@ -38,7 +38,7 @@
     <ion-card>
       <ion-card-header>
         <ion-card-subtitle>Tiquetera #{{ tiquetera.id }}</ion-card-subtitle>
-        <ion-card-title>${{ toNumber(tiquetera.saldoDisponible) | number:'1.0-0' }}</ion-card-title>
+        <ion-card-title>{{ toNumber(tiquetera.saldoDisponible) | number:'1.0-0' }} tickets</ion-card-title>
       </ion-card-header>
       <ion-card-content>
         <ion-grid>
@@ -65,17 +65,19 @@
         <ion-card-title>Historial de Movimientos</ion-card-title>
       </ion-card-header>
       <ion-card-content>
-        <ion-list>
+        <p *ngIf="loadingMovimientos" role="status">Cargando movimientos...</p>
+        <p *ngIf="movimientosError" role="alert">{{ movimientosError }}</p>
+        <ion-list *ngIf="!loadingMovimientos && !movimientosError">
           <ion-item *ngFor="let movimiento of movimientos">
             <ion-label>
               <h3 [ngClass]="{'text-success': movimiento.tipo === 'carga', 'text-danger': movimiento.tipo === 'consumo'}">
-                {{ movimiento.tipo === 'carga' ? '+' : '-' }} ${{ toNumber(movimiento.monto) | number:'1.0-0' }}
+                {{ movimiento.monto > 0 ? '+' : '' }} {{ toNumber(movimiento.monto) | number:'1.0-0' }}
               </h3>
               <p>{{ movimiento.descripcion }}</p>
               <p>{{ movimiento.fecha | date:'dd/MM/yyyy HH:mm' }}</p>
             </ion-label>
             <ion-note slot="end" color="medium">
-              Saldo: ${{ toNumber(movimiento.saldoNuevo) | number:'1.0-0' }}
+              Saldo (tickets): {{ toNumber(movimiento.saldoNuevo) | number:'1.0-0' }}
             </ion-note>
           </ion-item>
           <ion-item *ngIf="movimientos.length === 0">
@@ -87,4 +89,4 @@
       </ion-card-content>
     </ion-card>
   </div>
-</ion-content> 
+</ion-content>

@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { AlertController, LoadingController, IonicModule } from '@ionic/angular';
 import { AuthService } from '../services/auth.service';
 import { CommonModule } from '@angular/common';
-import { environment } from '../../environments/environment';
+import { apiErrorMessage } from '../services/api-feedback';
 
 @Component({
   selector: 'app-login',
@@ -69,6 +69,7 @@ export class LoginPage implements OnInit {
   }
 
   async onLoginSubmit() {
+    if (this.loading) return;
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;
@@ -77,15 +78,9 @@ export class LoginPage implements OnInit {
     const usuario = this.loginForm.get('usuario')?.value.trim();
     const contrasena = this.loginForm.get('contrasena')?.value;
 
-    // Verificar usuarios de prueba
-    if (await this.checkTestUsers(usuario, contrasena)) {
-      return;
-    }
-
     // Esperar a que el storage esté listo antes de continuar
-    await this.authService.whenReady();
-
     this.loading = true;
+    await this.authService.whenReady();
     const loading = await this.loadingCtrl.create({
       message: 'Iniciando sesión...',
       spinner: 'circles'
@@ -103,58 +98,12 @@ export class LoginPage implements OnInit {
         this.loading = false;
         const alert = await this.alertCtrl.create({
           header: 'Error',
-          message: error.error?.message || 'Error al iniciar sesión',
+          message: apiErrorMessage(error),
           buttons: ['OK']
         });
         await alert.present();
       }
     });
-  }
-
-  // Verificar usuarios de prueba
-  async checkTestUsers(username: string, password: string): Promise<boolean> {
-    if (environment.production) return false;
-    if (username === 'admin' && password === 'admin123') {
-      await this.authService.loginMockUser({
-        id: 'admin-id',
-        username: 'admin',
-        nombre: 'Administrador',
-        rol: 'admin'
-      });
-      this.redirectBasedOnRole();
-      return true;
-    } 
-    else if (username === 'mesero' && password === 'mesero123') {
-      await this.authService.loginMockUser({
-        id: 'mesero-id',
-        username: 'mesero',
-        nombre: 'Mesero Prueba',
-        rol: 'mesero'
-      });
-      this.redirectBasedOnRole();
-      return true;
-    }
-    else if (username === 'cajero' && password === 'cajero123') {
-      await this.authService.loginMockUser({
-        id: 'cajero-id',
-        username: 'cajero',
-        nombre: 'Cajero Prueba',
-        rol: 'cajero'
-      });
-      this.redirectBasedOnRole();
-      return true;
-    }
-    else if (username === 'cliente' && password === 'cliente123') {
-      await this.authService.loginMockUser({
-        id: 'cliente-id',
-        username: 'cliente',
-        nombre: 'Cliente Prueba',
-        rol: 'cliente'
-      });
-      this.redirectBasedOnRole();
-      return true;
-    }
-    return false;
   }
 
   // Redirigir según el rol

@@ -103,7 +103,7 @@ export class PedidoDetalleComponent implements OnInit {
 
   cargarNombresClientes(orden: Orden) {
     // Usar la misma lógica que el cajero para obtener nombres de clientes
-    orden.clientes.forEach((cliente, index) => {
+    orden.clientes.forEach(cliente => {
       if (cliente.cliente_id) {
         // Intentar obtener el nombre real usando el endpoint público
         this.userService.getClienteNombre(cliente.cliente_id).subscribe({
@@ -112,8 +112,7 @@ export class PedidoDetalleComponent implements OnInit {
           },
           error: (err) => {
             console.warn('Error al obtener nombre del cliente:', err);
-            // Fallback a datos mock solo si falla el endpoint
-            this.buscarEnMock(cliente.cliente_id!, index);
+            this.clientesNombres[cliente.cliente_id!] = `Cliente ${cliente.cliente_id!.slice(0, 8)}`;
           }
         });
       }
@@ -142,42 +141,6 @@ export class PedidoDetalleComponent implements OnInit {
     
     await Promise.all(promesas);
     this.loading = false;
-  }
-
-  private buscarEnMock(clienteId: string, index: number) {
-    try {
-      // Buscar en datos mock como fallback
-      const usersMock = this.userService.getUsersMock();
-      const clienteMock = usersMock.find(u => u.id === clienteId);
-      
-      if (clienteMock) {
-        this.clientesNombres[clienteId] = clienteMock.nombre;
-      } else {
-        // Crear datos mock adicionales para IDs no encontrados
-        const nombresMockAdicionales = this.generarNombreMock(clienteId, index);
-        this.clientesNombres[clienteId] = nombresMockAdicionales;
-      }
-    } catch (error) {
-      console.error('Error en fallback mock:', error);
-      this.clientesNombres[clienteId] = `Cliente Tiquetera ${index + 1}`;
-    }
-  }
-
-  private generarNombreMock(clienteId: string, index: number): string {
-    // Generar nombres basados en el ID para consistencia (mismo algoritmo que el cajero)
-    const nombres = [
-      'Ana García López', 'Carlos Mendoza Silva', 'María Rodríguez Torres',
-      'Luis Fernando Castro', 'Carmen Jiménez Ruiz', 'Roberto Vargas Morales',
-      'Isabella Herrera Campos', 'Diego Ramírez Vega', 'Sofía Delgado Ortiz',
-      'Andrés Peña Gutiérrez'
-    ];
-    
-    // Usar el último carácter del ID para seleccionar un nombre
-    const lastChar = clienteId.slice(-1);
-    const charCode = lastChar.charCodeAt(0);
-    const nombreIndex = charCode % nombres.length;
-    
-    return nombres[nombreIndex];
   }
 
   getNombreCliente(cliente: ClienteOrden, index: number = 0): string {

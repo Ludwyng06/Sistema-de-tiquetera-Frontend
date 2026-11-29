@@ -1,3 +1,4 @@
+import { newRequestKey } from './api-feedback';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -40,8 +41,8 @@ export class OrdenesService {
   }
 
   // Crear una nueva orden
-  createOrden(orden: CreateOrdenDto): Observable<Orden> {
-    return this.http.post<Orden>(this.apiUrl, orden);
+  createOrden(orden: CreateOrdenDto, key: string = newRequestKey()): Observable<Orden> {
+    return this.http.post<Orden>(this.apiUrl, orden, { headers: { 'Idempotency-Key': key } });
   }
 
   // Actualizar el estado de una orden

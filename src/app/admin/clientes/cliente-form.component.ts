@@ -1,3 +1,4 @@
+import { apiErrorMessage } from '../../services/api-feedback';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule, ToastController } from '@ionic/angular';
@@ -47,7 +48,7 @@ export class ClienteFormComponent implements OnInit {
       }],
       contrasena: ['', [Validators.required, Validators.minLength(6)]],
       pin: ['', {
-        validators: [Validators.required, Validators.minLength(4), Validators.maxLength(4)],
+        validators: [Validators.required, Validators.minLength(4), Validators.maxLength(4), Validators.pattern(/^[0-9]{4}$/)],
         asyncValidators: [this.uniqueValidator('pin')],
         updateOn: 'change'
       }],
@@ -72,22 +73,14 @@ export class ClienteFormComponent implements OnInit {
     this.loading = true;
     this.error = null;
 
-    // Aquí iría la llamada a la API
-    // this.clienteService.getClienteById(this.clienteId!).subscribe(...)
-    
-    // Simulación con datos mock
-    setTimeout(() => {
-      const clientesMock = this.getClientesMock();
-      this.cliente = clientesMock.find(c => c.id === this.clienteId) || null;
-      
-      if (this.cliente) {
+    this.userService.getById(this.clienteId!).subscribe({
+      next: user => {
+        this.cliente = { ...user, usuario: user.usuario || user.username, cedula: user.cedula || '', pin: user.pin || '', activo: user.activo !== false, createdAt: user.createdAt!, updatedAt: user.updatedAt! };
         this.populateForm();
         this.loading = false;
-      } else {
-        this.error = 'Cliente no encontrado';
-        this.loading = false;
-      }
-    }, 500);
+      },
+      error: error => { this.error = apiErrorMessage(error); this.loading = false; }
+    });
   }
 
   populateForm() {
@@ -103,6 +96,7 @@ export class ClienteFormComponent implements OnInit {
   }
 
   async onSubmit() {
+    if (this.saving || this.success || this.clienteForm.pending) return;
     this.formSubmitted = true;
     if (this.clienteForm.invalid) {
       this.markFormGroupTouched(this.clienteForm);
@@ -155,7 +149,7 @@ export class ClienteFormComponent implements OnInit {
         }, 1500);
       },
       error: async (err) => {
-        this.error = err.error?.message || 'Error al crear el cliente';
+        this.error = apiErrorMessage(err);
         this.saving = false;
       }
     });
@@ -181,7 +175,7 @@ export class ClienteFormComponent implements OnInit {
         }, 1500);
       },
       error: async (err) => {
-        this.error = err.error?.message || 'Error al actualizar el cliente';
+        this.error = apiErrorMessage(err);
         this.saving = false;
       }
     });
@@ -246,51 +240,6 @@ export class ClienteFormComponent implements OnInit {
     }
   }
 
-  // Datos mock (igual que el componente principal)
-  getClientesMock(): Cliente[] {
-    return [
-      {
-        id: '1',
-        nombre: 'Juan Carlos Pérez',
-        cedula: '12345678',
-        usuario: 'juan.perez',
-        pin: '1234',
-        activo: true,
-        createdAt: new Date('2024-01-15'),
-        updatedAt: new Date('2024-01-15'),
-        rol: 'cliente',
-        totalTiqueteras: 3,
-        tiqueterasActivas: 2
-      },
-      {
-        id: '2',
-        nombre: 'María Fernanda López',
-        cedula: '87654321',
-        usuario: 'maria.lopez',
-        pin: '5678',
-        activo: true,
-        createdAt: new Date('2024-02-10'),
-        updatedAt: new Date('2024-02-20'),
-        rol: 'cliente',
-        totalTiqueteras: 1,
-        tiqueterasActivas: 1
-      },
-      {
-        id: '3',
-        nombre: 'Carlos Eduardo Martínez',
-        cedula: '11223344',
-        usuario: 'carlos.martinez',
-        pin: '9012',
-        activo: false,
-        createdAt: new Date('2024-01-08'),
-        updatedAt: new Date('2024-03-01'),
-        rol: 'cliente',
-        totalTiqueteras: 0,
-        tiqueterasActivas: 0
-      }
-    ];
-  }
-
   // Validación asíncrona de unicidad usando la API real
   uniqueValidator(fieldName: 'nombre' | 'usuario' | 'pin'): AsyncValidatorFn {
     return (control: AbstractControl): Observable<ValidationErrors | null> => {
@@ -323,4 +272,4 @@ export class ClienteFormComponent implements OnInit {
       );
     };
   }
-} 
+}

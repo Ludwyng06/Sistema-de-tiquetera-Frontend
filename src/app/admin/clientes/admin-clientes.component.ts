@@ -1,10 +1,11 @@
+import { apiErrorMessage } from '../../services/api-feedback';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule, AlertController, ToastController } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { UserService } from '../../services/users.service';
-import { debounceTime, distinctUntilChanged, finalize } from 'rxjs/operators';
+import { finalize } from 'rxjs/operators';
 import { addIcons } from 'ionicons';
 import { personCircle, eye, create, trash, add, play, pause, arrowBack, refresh } from 'ionicons/icons';
 
@@ -35,6 +36,8 @@ export class AdminClientesComponent implements OnInit {
   clientesFiltrados: Cliente[] = [];
   loading = true;
   error: string | null = null;
+  actionError: string | null = null;
+  savingClienteId: string | null = null;
   searchTerm: string = '';
 
   constructor(
@@ -51,6 +54,7 @@ export class AdminClientesComponent implements OnInit {
   }
 
   loadClientes() {
+    if (this.savingClienteId) return;
     this.loading = true;
     this.error = null;
     
@@ -73,21 +77,22 @@ export class AdminClientesComponent implements OnInit {
             totalTiqueteras: 0, // TODO: Obtener de API de tiqueteras
             tiqueterasActivas: 0 // TODO: Obtener de API de tiqueteras
           }));
-          this.clientesFiltrados = [...this.clientes];
+          const search = this.searchTerm.toLowerCase().trim();
+          this.clientesFiltrados = this.clientes.filter(cliente => !search || cliente.nombre.toLowerCase().includes(search) || cliente.cedula.toLowerCase().includes(search));
           console.log('Clientes cargados desde el backend:', this.clientes);
         },
         error: (error) => {
           console.error('Error al cargar clientes:', error);
-          this.error = 'Error al cargar clientes del servidor';
-          // Fallback a datos mock solo en caso de error
-          this.clientes = this.getClientesMock();
-          this.clientesFiltrados = [...this.clientes];
+          this.error = apiErrorMessage(error, 'Error al cargar clientes del servidor');
+          this.clientes = [];
+          this.clientesFiltrados = [];
         }
       });
   }
 
   // Función de búsqueda por nombre completo o cédula
   onSearchChange() {
+    this.error = null;
     if (!this.searchTerm.trim()) {
       this.clientesFiltrados = [...this.clientes];
       return;
@@ -113,12 +118,8 @@ export class AdminClientesComponent implements OnInit {
         },
         error: (error) => {
           console.error('Error en búsqueda:', error);
-          // Fallback a búsqueda local
-          const searchLower = this.searchTerm.toLowerCase().trim();
-          this.clientesFiltrados = this.clientes.filter(cliente => 
-            cliente.nombre.toLowerCase().includes(searchLower) ||
-            (cliente.cedula && cliente.cedula.toLowerCase().includes(searchLower))
-          );
+          this.error = apiErrorMessage(error, 'Error al buscar clientes');
+          this.clientesFiltrados = [];
         }
       });
   }
@@ -160,6 +161,7 @@ export class AdminClientesComponent implements OnInit {
   }
 
   async eliminarCliente(cliente: Cliente) {
+    if (this.savingClienteId || this.loading) return;
     const alert = await this.alertController.create({
       header: 'Confirmar eliminación',
       message: `¿Está seguro de que desea eliminar el cliente "${cliente.nombre}"?`,
@@ -184,23 +186,25 @@ export class AdminClientesComponent implements OnInit {
     await alert.present();
   }
 
-  async confirmarEliminacion(clienteId: string) {
-    // Aquí iría la llamada a la API para eliminar
-    // this.clienteService.deleteCliente(clienteId).subscribe(...)
-    
-    // Simulación
-    this.clientes = this.clientes.filter(c => c.id !== clienteId);
-    this.onSearchChange(); // Actualizar filtros
-    
-    const toast = await this.toastController.create({
-      message: 'Cliente eliminado exitosamente',
-      duration: 2000,
-      color: 'success'
+  confirmarEliminacion(clienteId: string) {
+    if (this.savingClienteId || this.loading) return;
+    this.savingClienteId = clienteId;
+    this.actionError = null;
+    this.userService.delete(clienteId).pipe(finalize(() => this.savingClienteId = null)).subscribe({
+      next: async () => {
+        this.clientes = this.clientes.filter(cliente => cliente.id !== clienteId);
+        this.clientesFiltrados = this.clientesFiltrados.filter(cliente => cliente.id !== clienteId);
+        const toast = await this.toastController.create({
+          message: 'Cliente eliminado exitosamente', duration: 2000, color: 'success'
+        });
+        await toast.present();
+      },
+      error: error => { this.actionError = apiErrorMessage(error, 'No se pudo eliminar el cliente'); }
     });
-    await toast.present();
   }
 
   async toggleEstadoCliente(cliente: Cliente) {
+    if (this.savingClienteId || this.loading) return;
     const nuevoEstado = !cliente.activo;
     const accion = nuevoEstado ? 'activar' : 'desactivar';
     
@@ -224,20 +228,27 @@ export class AdminClientesComponent implements OnInit {
     await alert.present();
   }
 
-  async cambiarEstadoCliente(cliente: Cliente, nuevoEstado: boolean) {
-    // Aquí iría la llamada a la API
-    // this.clienteService.updateCliente(cliente.id, { activo: nuevoEstado }).subscribe(...)
-    
-    // Simulación
-    cliente.activo = nuevoEstado;
-    cliente.updatedAt = new Date();
-    
-    const toast = await this.toastController.create({
-      message: `Cliente ${nuevoEstado ? 'activado' : 'desactivado'} exitosamente`,
-      duration: 2000,
-      color: 'success'
+  cambiarEstadoCliente(cliente: Cliente, nuevoEstado: boolean) {
+    if (this.savingClienteId || this.loading) return;
+    this.savingClienteId = cliente.id;
+    this.actionError = null;
+    this.userService.update(cliente.id, { activo: nuevoEstado }).pipe(finalize(() => this.savingClienteId = null)).subscribe({
+      next: async actualizado => {
+        // Solo reflejar el estado que confirma el gateway.
+        for (const entry of [...this.clientes, ...this.clientesFiltrados]) {
+          if (entry.id === cliente.id) {
+            entry.activo = actualizado.activo ?? nuevoEstado;
+            if (actualizado.updatedAt) entry.updatedAt = actualizado.updatedAt;
+          }
+        }
+        const toast = await this.toastController.create({
+          message: `Cliente ${actualizado.activo ?? nuevoEstado ? 'activado' : 'desactivado'} exitosamente`,
+          duration: 2000, color: 'success'
+        });
+        await toast.present();
+      },
+      error: error => { this.actionError = apiErrorMessage(error, 'No se pudo actualizar el estado del cliente'); }
     });
-    await toast.present();
   }
 
   volver() {
@@ -248,48 +259,4 @@ export class AdminClientesComponent implements OnInit {
     this.loadClientes();
   }
 
-  // Datos mock para desarrollo (solo como fallback)
-  getClientesMock(): Cliente[] {
-    return [
-      {
-        id: '1',
-        nombre: 'Juan Carlos Pérez',
-        cedula: '12345678',
-        usuario: 'juan.perez',
-        pin: '1234',
-        activo: true,
-        createdAt: new Date('2024-01-15'),
-        updatedAt: new Date('2024-01-15'),
-        rol: 'cliente',
-        totalTiqueteras: 3,
-        tiqueterasActivas: 2
-      },
-      {
-        id: '2',
-        nombre: 'María Fernanda López',
-        cedula: '87654321',
-        usuario: 'maria.lopez',
-        pin: '5678',
-        activo: true,
-        createdAt: new Date('2024-02-10'),
-        updatedAt: new Date('2024-02-20'),
-        rol: 'cliente',
-        totalTiqueteras: 1,
-        tiqueterasActivas: 1
-      },
-      {
-        id: '3',
-        nombre: 'Carlos Eduardo Martínez',
-        cedula: '11223344',
-        usuario: 'carlos.martinez',
-        pin: '9012',
-        activo: false,
-        createdAt: new Date('2024-01-08'),
-        updatedAt: new Date('2024-03-01'),
-        rol: 'cliente',
-        totalTiqueteras: 0,
-        tiqueterasActivas: 0
-      }
-    ];
-  }
-} 
+}

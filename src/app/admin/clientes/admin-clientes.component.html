@@ -1,13 +1,13 @@
 <ion-header>
   <ion-toolbar color="primary">
     <ion-buttons slot="start">
-      <ion-button (click)="volver()">
+      <ion-button aria-label="Volver" (click)="volver()">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Gestión de Clientes</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="recargar()" [disabled]="loading">
+      <ion-button aria-label="Actualizar datos" (click)="recargar()" [disabled]="loading || !!savingClienteId">
         <ion-icon slot="icon-only" name="refresh"></ion-icon>
       </ion-button>
     </ion-buttons>
@@ -22,16 +22,23 @@
   </div>
 
   <!-- Error message -->
-  <ion-card *ngIf="error && !loading" color="danger">
+  <ion-card *ngIf="error && !loading" color="danger" role="alert">
     <ion-card-content>
       <ion-icon name="alert-circle" class="ion-margin-end"></ion-icon>
-      {{ error }}
+      <p>{{ error }}</p>
+      <ion-button fill="outline" color="light" (click)="recargar()" [disabled]="loading || !!savingClienteId">Reintentar</ion-button>
     </ion-card-content>
   </ion-card>
 
+  <ion-item *ngIf="savingClienteId" role="status">
+    <ion-spinner slot="start" aria-label="Guardando cliente"></ion-spinner>
+    <ion-label>Guardando cambios...</ion-label>
+  </ion-item>
+  <ion-card *ngIf="actionError" color="danger" role="alert"><ion-card-content>{{ actionError }}</ion-card-content></ion-card>
+
   <!-- Barra de búsqueda -->
   <ion-searchbar 
-    *ngIf="!loading && clientes.length > 0"
+    *ngIf="!loading && !error && clientes.length > 0"
     [(ngModel)]="searchTerm"
     (ionInput)="onSearchChange()"
     (ionClear)="clearSearch()"
@@ -41,7 +48,7 @@
   </ion-searchbar>
 
   <!-- Mensaje si no hay resultados de búsqueda -->
-  <ion-card *ngIf="!loading && clientes.length > 0 && clientesFiltrados.length === 0 && searchTerm">
+  <ion-card *ngIf="!loading && !error && clientes.length > 0 && clientesFiltrados.length === 0 && searchTerm">
     <ion-card-content class="ion-text-center">
       <ion-icon name="search" size="large" color="medium"></ion-icon>
       <h3>No se encontraron resultados</h3>
@@ -54,10 +61,10 @@
   </ion-card>
 
   <!-- Lista de clientes -->
-  <ion-list *ngIf="!loading">
+  <ion-list *ngIf="!loading && !error">
     <ion-item-sliding *ngFor="let cliente of clientesFiltrados">
       <!-- Contenido principal del item -->
-      <ion-item (click)="verDetalle(cliente.id)" button detail="false">
+      <ion-item [disabled]="!!savingClienteId" (click)="verDetalle(cliente.id)" button detail="false">
         <ion-avatar slot="start">
           <ion-icon name="person-circle" size="large"></ion-icon>
         </ion-avatar>
@@ -91,7 +98,7 @@
   </ion-list>
 
   <!-- Estadísticas rápidas -->
-  <ion-card *ngIf="!loading && clientesFiltrados.length > 0">
+  <ion-card *ngIf="!loading && !error && clientesFiltrados.length > 0">
     <ion-card-header>
       <ion-card-title>
         {{ searchTerm ? 'Resumen (Filtrado)' : 'Resumen' }}

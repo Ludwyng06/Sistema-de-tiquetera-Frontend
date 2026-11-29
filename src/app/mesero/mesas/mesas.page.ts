@@ -1,3 +1,4 @@
+import { apiErrorMessage } from '../../services/api-feedback';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
@@ -17,6 +18,7 @@ import { arrowBack } from 'ionicons/icons';
 export class MesasPage implements OnInit {
   mesas: Mesa[] = [];
   currentUser: User | null = null;
+  errorMessage = '';
   loading = true;
 
   constructor(
@@ -46,12 +48,14 @@ export class MesasPage implements OnInit {
 
   loadMesasAsignadas() {
     this.loading = true;
+    this.errorMessage = '';
     this.mesaService.getMesasByMesero(this.currentUser!.id).subscribe({
       next: (data) => {
         this.mesas = data;
         this.loading = false;
       },
-      error: () => {
+      error: error => {
+        this.errorMessage = apiErrorMessage(error);
         this.loading = false;
         // Aquí podrías mostrar un toast o mensaje de error
       }
@@ -74,4 +78,4 @@ export class MesasPage implements OnInit {
     console.log('Seleccionando mesa:', mesa.id);
     this.router.navigate(['/mesero/mesas', mesa.id, 'orden']);
   }
-} 
+}

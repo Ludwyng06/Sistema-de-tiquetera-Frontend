@@ -1,13 +1,13 @@
 <ion-header>
   <ion-toolbar color="primary">
     <ion-buttons slot="start">
-      <ion-button (click)="volver()">
+      <ion-button aria-label="Volver" (click)="volver()">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Gestión de Tiqueteras</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="recargar()" [disabled]="loading">
+      <ion-button aria-label="Actualizar datos" (click)="recargar()" [disabled]="loading">
         <ion-icon slot="icon-only" name="refresh"></ion-icon>
       </ion-button>
     </ion-buttons>
@@ -22,16 +22,17 @@
   </div>
 
   <!-- Error message -->
-  <ion-card *ngIf="error && !loading" color="danger">
+  <ion-card *ngIf="error && !loading" color="danger" role="alert">
     <ion-card-content>
       <ion-icon name="alert-circle" class="ion-margin-end"></ion-icon>
-      {{ error }}
+      <p>{{ error }}</p>
+      <ion-button fill="outline" color="light" (click)="recargar()" [disabled]="loading">Reintentar</ion-button>
     </ion-card-content>
   </ion-card>
 
   <!-- Barra de búsqueda -->
   <ion-searchbar 
-    *ngIf="!loading && tiqueteras.length > 0"
+    *ngIf="!loading && !error && tiqueteras.length > 0"
     [(ngModel)]="searchTerm"
     (ionInput)="onSearchChange()"
     (ionClear)="clearSearch()"
@@ -41,7 +42,7 @@
   </ion-searchbar>
 
   <!-- Mensaje si no hay resultados de búsqueda -->
-  <ion-card *ngIf="!loading && tiqueteras.length > 0 && tiqueterasFiltradas.length === 0 && searchTerm">
+  <ion-card *ngIf="!loading && !error && tiqueteras.length > 0 && tiqueterasFiltradas.length === 0 && searchTerm">
     <ion-card-content class="ion-text-center">
       <ion-icon name="search" size="large" color="medium"></ion-icon>
       <h3>No se encontraron resultados</h3>
@@ -54,7 +55,7 @@
   </ion-card>
 
   <!-- Lista de tiqueteras -->
-  <ion-list *ngIf="!loading">
+  <ion-list *ngIf="!loading && !error">
     <ion-item-sliding *ngFor="let tiquetera of tiqueterasFiltradas">
       <!-- Contenido principal del item -->
       <ion-item (click)="verDetalle(tiquetera.id)" button detail="false">
@@ -101,7 +102,7 @@
   </ion-list>
 
   <!-- Estadísticas rápidas -->
-  <ion-card *ngIf="!loading && tiqueterasFiltradas.length > 0">
+  <ion-card *ngIf="!loading && !error && tiqueterasFiltradas.length > 0">
     <ion-card-header>
       <ion-card-title>
         {{ searchTerm ? 'Resumen (Filtrado)' : 'Resumen' }}

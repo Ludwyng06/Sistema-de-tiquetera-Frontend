@@ -1,3 +1,4 @@
+import { apiErrorMessage } from '../services/api-feedback';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
@@ -17,6 +18,8 @@ export class ClienteTiqueteraDetalleComponent implements OnInit {
   tiquetera: Tiquetera | null = null;
   movimientos: MovimientoTiquetera[] = [];
   tiqueteraId: string = '';
+  loadingMovimientos = false;
+  movimientosError = '';
   loading = true;
   errorMessage = '';
 
@@ -33,35 +36,37 @@ export class ClienteTiqueteraDetalleComponent implements OnInit {
     
     if (this.tiqueteraId) {
       this.loadTiquetera();
-      this.loadMovimientos();
+
     } else {
       this.router.navigate(['/cliente']);
     }
   }
 
   loadTiquetera() {
-    // En un entorno real, usaríamos:
-    // this.tiqueteraService.getTiqueteraById(this.tiqueteraId).subscribe(...)
-    
-    // Para desarrollo, usamos datos simulados
-    this.tiquetera = this.tiqueteraService.getTiqueterasMock()
-      .find(t => t.id === this.tiqueteraId) || null;
-    
-    // Verificar que la tiquetera pertenezca al cliente actual
-    if (this.tiquetera && this.currentUser && this.tiquetera.cliente_id !== this.currentUser.id) {
-      this.errorMessage = 'No tiene permiso para ver esta tiquetera';
-      this.tiquetera = null;
-    }
-    
-    this.loading = false;
+    this.loading = true;
+    this.errorMessage = '';
+    this.tiqueteraService.getTiqueteraById(this.tiqueteraId).subscribe({
+      next: value => {
+        this.loading = false;
+        if (!this.currentUser || value.cliente_id !== this.currentUser.id) {
+          this.errorMessage = 'No tiene permiso para ver esta tiquetera';
+          this.tiquetera = null;
+          return;
+        }
+        this.tiquetera = value;
+        this.loadMovimientos();
+      },
+      error: error => { this.errorMessage = apiErrorMessage(error); this.loading = false; }
+    });
   }
 
   loadMovimientos() {
-    // En un entorno real, usaríamos:
-    // this.tiqueteraService.getMovimientos(this.tiqueteraId).subscribe(...)
-    
-    // Para desarrollo, usamos datos simulados
-    this.movimientos = this.tiqueteraService.getMovimientosMock(this.tiqueteraId);
+    this.loadingMovimientos = true;
+    this.movimientosError = '';
+    this.tiqueteraService.getMovimientos(this.tiqueteraId).subscribe({
+      next: value => { this.movimientos = value; this.loadingMovimientos = false; },
+      error: error => { this.movimientosError = apiErrorMessage(error); this.loadingMovimientos = false; }
+    });
   }
 
   volver() {
@@ -72,4 +77,4 @@ export class ClienteTiqueteraDetalleComponent implements OnInit {
   toNumber(value: any): number {
     return Number(value) || 0;
   }
-} 
+}

@@ -1,3 +1,4 @@
+import { apiErrorMessage } from '../../services/api-feedback';
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
@@ -24,6 +25,7 @@ export class TiqueteraCrearComponent implements OnInit {
   searchControl = new FormControl('');
   searching = false;
   loading = false;
+  created = false;
   errorMessage: string | null = null;
   formattedPrice: string = '';
 
@@ -48,7 +50,7 @@ export class TiqueteraCrearComponent implements OnInit {
       usuario: ['', Validators.required],
       contrasena: ['', [Validators.required, Validators.minLength(6)]],
       cedula: ['', Validators.required],
-      pin: ['', [Validators.required, Validators.minLength(4), Validators.maxLength(4)]]
+      pin: ['', [Validators.required, Validators.minLength(4), Validators.maxLength(4), Validators.pattern(/^[0-9]{4}$/)]]
     });
     this.formattedPrice = this.formatPrice(this.tiqueteraForm.get('price')?.value);
     this.tiqueteraForm.get('price')?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(val => {
@@ -56,9 +58,9 @@ export class TiqueteraCrearComponent implements OnInit {
     });
 
     // Cargar clientes reales
-    this.userService.getByRole('cliente').subscribe(clientes => {
-      this.usuarios = clientes;
-      this.filteredUsuarios = clientes;
+    this.userService.getByRole('cliente').subscribe({
+      next: clientes => { this.usuarios = clientes; this.filteredUsuarios = clientes; },
+      error: error => { this.errorMessage = apiErrorMessage(error); }
     });
 
     // Filtrar clientes por nombre completo en tiempo real
@@ -101,37 +103,41 @@ export class TiqueteraCrearComponent implements OnInit {
   }
 
   createUser() {
-    if (this.userForm.invalid) return;
+    if (this.userForm.invalid || this.loading) return;
     this.loading = true;
-    // Aquí deberías llamar a la API para crear el usuario
-    setTimeout(async () => {
-      // Simulación de creación exitosa
-      const nuevoUsuario = { ...this.userForm.value, id: Date.now().toString() };
-      this.usuarios.push(nuevoUsuario);
-      this.tiqueteraForm.patchValue({ cliente_id: nuevoUsuario.id });
-      this.showUserForm = false;
-      this.loading = false;
-      const toast = await this.toastController.create({
-        message: 'Usuario creado exitosamente',
-        duration: 2000,
-        color: 'success'
-      });
-      toast.present();
-    }, 1000);
+    this.errorMessage = null;
+    this.userService.create(this.userForm.value).subscribe({
+      next: async nuevoUsuario => {
+        this.usuarios.push(nuevoUsuario);
+        this.tiqueteraForm.patchValue({ cliente_id: nuevoUsuario.id });
+        this.showUserForm = false;
+        this.loading = false;
+        const toast = await this.toastController.create({ message: 'Cliente creado exitosamente', duration: 2000, color: 'success' });
+        await toast.present();
+      },
+      error: error => { this.errorMessage = apiErrorMessage(error); this.loading = false; }
+    });
   }
 
   createTiquetera() {
-    if (this.tiqueteraForm.invalid) return;
+    if (this.tiqueteraForm.invalid || this.loading || this.created) return;
+    const tickets = Number(this.tiqueteraForm.value.cantidadTickets);
+    if (!Number.isSafeInteger(tickets) || tickets <= 0 || tickets > 2147483647) {
+      this.errorMessage = 'Ingrese una cantidad entera de tickets mayor a cero.';
+      return;
+    }
+    this.errorMessage = null;
     this.loading = true;
     const formValue = this.tiqueteraForm.value;
     const payload: any = {
       cliente_id: formValue.cliente_id,
-      saldoInicial: formValue.cantidadTickets,
+      saldoInicial: tickets,
       price: formValue.price,
       fechaVencimiento: formValue.fechaVencimiento ? new Date(formValue.fechaVencimiento) : undefined
     };
     this.tiqueteraService.createTiquetera(payload).subscribe({
       next: async () => {
+        this.created = true;
         this.loading = false;
         const toast = await this.toastController.create({
           message: 'Tiquetera creada exitosamente',
@@ -146,7 +152,7 @@ export class TiqueteraCrearComponent implements OnInit {
       error: async (err) => {
         this.loading = false;
         const toast = await this.toastController.create({
-          message: 'Error al crear la tiquetera',
+          message: apiErrorMessage(err),
           duration: 2500,
           color: 'danger'
         });
@@ -154,4 +160,4 @@ export class TiqueteraCrearComponent implements OnInit {
       }
     });
   }
-} 
+}

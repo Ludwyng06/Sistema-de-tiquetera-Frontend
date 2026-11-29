@@ -1,3 +1,4 @@
+import { apiErrorMessage } from '../../services/api-feedback';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
@@ -39,19 +40,16 @@ export class AdminTiqueterasComponent implements OnInit {
     this.tiqueteraService.getTiqueteras().subscribe({
       next: (tiqueteras) => {
         this.tiqueteras = tiqueteras;
-        this.tiqueterasFiltradas = [...tiqueteras];
+        this.onSearchChange();
         this.loading = false;
         console.log('Tiqueteras cargadas:', tiqueteras);
       },
       error: (error) => {
         console.error('Error al cargar tiqueteras:', error);
-        this.error = 'Error al cargar las tiqueteras. Por favor, intente nuevamente.';
+        this.error = apiErrorMessage(error, 'Error al cargar las tiqueteras');
         this.loading = false;
-        
-        // Como fallback, usar datos mock si hay error
-        console.log('Usando datos mock como fallback');
-        this.tiqueteras = this.tiqueteraService.getTiqueterasMock();
-        this.tiqueterasFiltradas = [...this.tiqueteras];
+        this.tiqueteras = [];
+        this.tiqueterasFiltradas = [];
       }
     });
   }

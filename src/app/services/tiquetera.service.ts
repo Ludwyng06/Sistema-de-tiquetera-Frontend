@@ -96,8 +96,8 @@ export class TiqueteraService {
   }
 
   // Cargar tickets a tiquetera
-  cargarSaldo(id: string, data: CreateMovimientoDto): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/${id}/cargar`, data);
+  cargarSaldo(id: string, data: CreateMovimientoDto, key: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/${id}/cargar`, data, { headers: { 'Idempotency-Key': key } });
   }
 
   // Validar si se puede hacer un consumo
@@ -110,8 +110,8 @@ export class TiqueteraService {
   }
 
   // Registrar consumo
-  registrarConsumo(id: string, data: CreateMovimientoDto): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/${id}/consumir`, data);
+  registrarConsumo(id: string, data: CreateMovimientoDto, key: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/${id}/consumir`, { monto: data.monto, descripcion: data.descripcion, ordenId: data.referencia || undefined }, { headers: { 'Idempotency-Key': key } });
   }
 
   // Obtener historial de movimientos
@@ -136,125 +136,4 @@ export class TiqueteraService {
     return this.http.get<Tiquetera[]>(`${this.apiUrl}/fecha/${fechaFormateada}`);
   }
 
-  // Para pruebas: Obtener tiqueteras simuladas
-  getTiqueterasMock(): Tiquetera[] {
-    return [
-      {
-        id: '1',
-        cliente_id: 'cliente-id',
-        cliente: {
-          id: 'cliente-id',
-          nombre: 'Juan Pérez',
-          email: 'juan@example.com'
-        },
-        saldoInicial: 30, // 30 tickets/comidas
-        saldoDisponible: 12, // 12 tickets/comidas restantes
-        total_asignado: 30,
-        usados: 18, // 18 tickets/comidas consumidos
-        pendientes: 0,
-        activo: true,
-        estado: 'activa',
-        price: 100,
-        fechaVencimiento: new Date('2024-10-01'),
-        fechaCreacion: new Date('2023-10-01'),
-        fechaActualizacion: new Date('2023-10-01')
-      },
-      {
-        id: '2',
-        cliente_id: 'cliente-id-2',
-        cliente: {
-          id: 'cliente-id-2',
-          nombre: 'María López',
-          email: 'maria@example.com'
-        },
-        saldoInicial: 30, // 30 tickets/comidas
-        saldoDisponible: 30, // 30 tickets/comidas restantes
-        total_asignado: 30,
-        usados: 0, // 0 tickets/comidas consumidos
-        pendientes: 0,
-        activo: true,
-        estado: 'activa',
-        price: 100,
-        fechaVencimiento: new Date('2024-09-15'),
-        fechaCreacion: new Date('2023-09-15'),
-        fechaActualizacion: new Date('2023-09-15')
-      }
-    ];
-  }
-
-  // Obtener movimientos simulados
-  getMovimientosMock(tiqueteraId: string): MovimientoTiquetera[] {
-    const fechaActual = new Date();
-    const mesActual = fechaActual.getMonth();
-    const añoActual = fechaActual.getFullYear();
-    
-    return [
-      {
-        id: 't1',
-        tiquetera_id: tiqueteraId,
-        tipo: 'carga',
-        monto: 30, // Carga inicial de 30 tickets/comidas
-        saldoAnterior: 0,
-        saldoNuevo: 30,
-        descripcion: 'Carga inicial de tickets',
-        usuario_id: 'admin-id',
-        fecha: new Date(añoActual, mesActual - 1, 1) // Mes pasado
-      },
-      {
-        id: 't2',
-        tiquetera_id: tiqueteraId,
-        tipo: 'consumo',
-        monto: -1, // Consumo de 1 ticket (18/12/2024)
-        saldoAnterior: 30,
-        saldoNuevo: 29,
-        pedido_id: 'orden-id-1',
-        usuario_id: 'cajero-id',
-        fecha: new Date('2024-12-18')
-      },
-      {
-        id: 't3',
-        tiquetera_id: tiqueteraId,
-        tipo: 'consumo',
-        monto: -1, // Consumo de 1 ticket (20/12/2024)
-        saldoAnterior: 29,
-        saldoNuevo: 28,
-        pedido_id: 'orden-id-2',
-        usuario_id: 'cajero-id',
-        fecha: new Date('2024-12-20')
-      },
-      {
-        id: 't4',
-        tiquetera_id: tiqueteraId,
-        tipo: 'consumo',
-        monto: -1, // Consumo de 1 ticket (20/12/2024)
-        saldoAnterior: 28,
-        saldoNuevo: 27,
-        pedido_id: 'orden-id-3',
-        usuario_id: 'cajero-id',
-        fecha: new Date('2024-12-20')
-      },
-      {
-        id: 't5',
-        tiquetera_id: tiqueteraId,
-        tipo: 'consumo',
-        monto: -1, // Consumo de 1 ticket (22/12/2024)
-        saldoAnterior: 27,
-        saldoNuevo: 26,
-        pedido_id: 'orden-id-4',
-        usuario_id: 'cajero-id',
-        fecha: new Date('2024-12-22')
-      },
-      {
-        id: 't6',
-        tiquetera_id: tiqueteraId,
-        tipo: 'consumo',
-        monto: -1, // Consumo de 1 ticket (16/12/2024)
-        saldoAnterior: 26,
-        saldoNuevo: 25,
-        pedido_id: 'orden-id-5',
-        usuario_id: 'cajero-id',
-        fecha: new Date('2024-12-16')
-      }
-    ];
-  }
-} 
+}

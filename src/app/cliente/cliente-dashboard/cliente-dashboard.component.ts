@@ -1,3 +1,4 @@
+import { apiErrorMessage } from '../../services/api-feedback';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule, ToastController } from '@ionic/angular';
@@ -19,6 +20,7 @@ export class ClienteDashboardComponent implements OnInit {
   currentUser: User | null = null;
   tiqueteras: Tiquetera[] = [];
   loading = true;
+  errorMessage = '';
 
   ultimaCompra: Date | null = null;
   proximaExpiracion: Date | null = null;
@@ -52,7 +54,12 @@ export class ClienteDashboardComponent implements OnInit {
   }
 
   loadTiqueteras() {
+    this.loading = true;
+    this.errorMessage = '';
     if (!this.currentUser?.id) {
+      this.tiqueteras = [];
+      this.calcularInfoContextual();
+      this.errorMessage = 'No se pudo obtener la sesion. Inicie sesion nuevamente.';
       this.loading = false;
       return;
     }
@@ -67,10 +74,9 @@ export class ClienteDashboardComponent implements OnInit {
         },
         error: (error) => {
           console.error('Error al cargar tiqueteras:', error);
-          this.tiqueteras = this.tiqueteraService.getTiqueterasMock()
-            .filter(t => t.cliente_id === this.currentUser?.id);
+          this.tiqueteras = [];
           this.calcularInfoContextual();
-          this.showErrorToast('Error al cargar tiqueteras. Mostrando datos locales.');
+          this.errorMessage = apiErrorMessage(error, 'Error al cargar las tiqueteras');
         }
       });
   }
@@ -98,15 +104,6 @@ export class ClienteDashboardComponent implements OnInit {
       message: mensaje,
       duration: 3500,
       color: 'primary'
-    });
-    toast.present();
-  }
-
-  async showErrorToast(mensaje: string) {
-    const toast = await this.toastCtrl.create({
-      message: mensaje,
-      duration: 3000,
-      color: 'warning'
     });
     toast.present();
   }

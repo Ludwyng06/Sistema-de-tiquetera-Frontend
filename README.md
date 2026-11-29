@@ -44,6 +44,10 @@ La CI ejecuta lint, unitarias y build en este repositorio y guarda `www/`. La ej
 - `docs/`: [plan de construcción del frontend](docs/construccion_app.md).
 - `www/`: salida del build.
 
+## Panel de operaciones de microservicios
+
+Con el gateway disponible en `http://localhost:3000/api`, inicia la app con `npm start`, inicia sesión con un usuario admin y abre `http://localhost:4200/admin/operaciones`. El panel consulta topología e invariantes y recibe eventos SSE del gateway; el usuario debe estar autorizado como admin. El stack, la carga/caos y los límites de la demo están documentados en el [README del backend](../backend/README.md) y en su [guion de sustentación](../backend/docs/microservicios/GUION-SUSTENTACION.md).
+
 La documentación compartida de API, despliegue, infraestructura y negocio está en [el repositorio backend](https://github.com/Ludwyng06/Sistema-de-tiquetera-Backend/tree/main/docs). El servidor Nginx debe publicar el contenido de `www/` y permitir navegación SPA.
 
 Instalación, build y pruebas tras esta reubicación: **no verificado**. La dependencia Cypress requiere sincronizar el lockfile antes de instalar con `npm ci`.

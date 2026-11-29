@@ -1,3 +1,4 @@
+import { apiErrorMessage, PendingMutation } from '../../services/api-feedback';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -58,6 +59,8 @@ export class OrdenPage implements OnInit {
   busquedaPin: string = '';
   resultadosClientes: UserDTO[] = [];
   resultadosProductos: Producto[] = [];
+  private mutation = new PendingMutation();
+  submitting = false;
   loading = true;
   busquedaProducto: string = '';
   mesero: User | null = null;
@@ -182,13 +185,8 @@ export class OrdenPage implements OnInit {
         }
       },
       error: () => {
-        this.resultadosClientes = this.userService.searchByNameMock(nombre).map(c => ({
-          id: c.id,
-          nombre: c.nombre,
-          usuario: c.username,
-          contrasena: '',
-          activo: true
-        }));
+        this.resultadosClientes = [];
+        void this.mostrarToast('No se pudo consultar clientes. Reintente.', 'danger');
       }
     });
   }
@@ -401,7 +399,7 @@ export class OrdenPage implements OnInit {
       return false;
     }
     const clientesAsignados = this.clientesSeleccionados.filter(c => c !== null);
-    if (clientesAsignados.length === 0) {
+    if (this.submitting || clientesAsignados.length === 0 || clientesAsignados.length !== this.clientesSeleccionados.length) {
       return false;
     }
     // Todos los clientes que han sido asignados deben tener una selección de comida.
@@ -409,6 +407,7 @@ export class OrdenPage implements OnInit {
   }
 
   createOrden() {
+    if (this.submitting) return;
     this.blurActiveElement();
 
     if (!this.puedeCrearOrden() || !this.mesero?.id || !this.estadoInicialId) {
@@ -455,14 +454,25 @@ export class OrdenPage implements OnInit {
       }
     });
 
-    this.ordenesService.createOrden(ordenDto).subscribe({
+    this.submitting = true;
+    this.ordenesService.createOrden(ordenDto, this.mutation.keyFor(ordenDto)).subscribe({
       next: async (ordenCreada) => {
-        await this.mostrarToast(`Orden #${ordenCreada.id} creada con éxito.`, 'success');
+        if (ordenCreada.estadoSaga === 'COMPENSADA' || ordenCreada.estadoSaga === 'CANCELADA') {
+          this.mutation.reset();
+          this.submitting = false;
+          await this.mostrarToast('El pago no se completo. La orden fue compensada y los tickets devueltos. Puede reintentar.', 'danger');
+          return;
+        }
+        this.mutation.reset();
+        await this.mostrarToast(ordenCreada.estadoSaga && ordenCreada.estadoSaga !== 'CONFIRMADA'
+          ? `Orden #${ordenCreada.id} pendiente de confirmacion. Consulte pedidos antes de crear otra.`
+          : `Orden #${ordenCreada.id} confirmada con pago registrado.`, 'success');
         this.router.navigate(['/mesero/mesas']);
       },
       error: (err) => {
+        this.submitting = false;
         console.error('Error al crear la orden:', err);
-        this.mostrarToast(`Error al crear la orden: ${err.error?.message || 'Error desconocido'}`, 'danger');
+        this.mostrarToast(apiErrorMessage(err), 'danger');
       }
     });
   }
