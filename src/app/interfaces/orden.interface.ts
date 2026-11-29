@@ -34,7 +34,7 @@ export interface ClienteOrden {
     comidaSopa?: Comida;
     productosAdicionales: ProductoAdicional[];
     // Propiedades adicionales para el mesero
-    tiquetera?: Tiquetera; // Tiquetera activa del cliente
+    tiquetera?: Tiquetera | null; // Tiquetera activa del cliente
     nombreReal?: string; // Nombre real del cliente
 }
 

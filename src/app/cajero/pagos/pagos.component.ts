@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
 import { Router } from '@angular/router';
@@ -11,12 +11,10 @@ import { Router } from '@angular/router';
   standalone: true,
   imports: [CommonModule, IonicModule]
 })
-export class PagosComponent implements OnInit {
+export class PagosComponent {
   constructor(private router: Router) { }
-
-  ngOnInit() { }
 
   volver() {
     this.router.navigate(['/cajero']);
   }
-} 
+}

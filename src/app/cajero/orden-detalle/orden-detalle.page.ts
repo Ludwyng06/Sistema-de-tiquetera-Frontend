@@ -265,9 +265,12 @@ export class OrdenDetallePage implements OnInit {
   }
 
   forzarCerrarOrden() {
-    // ID real de 'cerrada' según la base de datos
-    const ID_CERRADA = 'f736baeb-ba0a-4b46-9feb-0fd167f0ba48';
-    this.estadoSeleccionadoId = ID_CERRADA;
+    const estadoCerradaId = this.getEstadoId('cerrada');
+    if (!estadoCerradaId) {
+      void this.mostrarToast('No se encontró el estado cerrada.', 'danger');
+      return;
+    }
+    this.estadoSeleccionadoId = estadoCerradaId;
     this.actualizarEstadoOrden();
   }
 

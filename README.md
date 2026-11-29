@@ -1,93 +1,49 @@
-# Tiquetera_Digital_Frontend
+# Tiquetera — Frontend
 
+Aplicación Ionic 8 y Angular 19 para administrar tiqueteras, mesas, pedidos y pagos desde interfaces por rol. Usa TypeScript, Capacitor 7 y almacenamiento Ionic. Consume la API NestJS publicada en el repositorio backend.
 
+## Requisitos e instalación
 
-## Getting started
+Node.js 22, npm y la API backend en ejecución. Chrome para las pruebas Karma y las dependencias de sistema de Cypress para E2E.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+Desde la raíz de este repositorio:
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab.com/desarrollo-de-apps2/tiquetera_digital_frontend.git
-git branch -M main
-git push -uf origin main
+```sh
+npm ci
+npm start
 ```
 
-## Integrate with your tools
+La aplicación se sirve en `http://localhost:4200`. `start` usa `proxy.conf.json`, que dirige `/api` a `http://localhost:3000`. Los archivos `src/environments/environment.ts` y `environment.prod.ts` usan `/api` por defecto; puedes definir `globalThis.TIQUETERA_API_URL` antes de cargar la aplicación. En producción, configura el proxy `/api` del servidor o esa URL de ejecución. Este frontend no tiene `.env.example` ni carga automática de `.env`. No pongas secretos en el cliente.
 
-- [ ] [Set up project integrations](https://gitlab.com/desarrollo-de-apps2/tiquetera_digital_frontend/-/settings/integrations)
+## Scripts y pruebas
 
-## Collaborate with your team
+| Comando | Uso |
+| --- | --- |
+| `npm start` | Servidor de desarrollo con proxy |
+| `npm run build` | Compilar a `www/` |
+| `npm run watch` | Compilar en modo desarrollo y observar cambios |
+| `npm run lint` | Revisar código Angular |
+| `npm test` | Pruebas unitarias Karma/Jasmine; requiere navegador |
+| `npm run test:e2e` | Abrir Cypress |
+| `npm run test:e2e:headless` | Ejecutar todos los E2E Cypress |
+| `npm run test:e2e:auth` / `test:e2e:mesero` / `test:e2e:cajero` / `test:e2e:flujos` | Ejecutar un grupo (anteponer `npm run` a cada nombre) |
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+Para E2E, inicia frontend y backend, prepara la BD y los usuarios de prueba, y ejecuta Cypress en otra terminal. `cypress.config.ts` apunta a `http://localhost:4200` y a `http://localhost:3000/api`. Puedes sobrescribirlos con `CYPRESS_BASE_URL` y `CYPRESS_apiUrl`. Evita ejecutar los flujos sobre producción.
 
-## Test and Deploy
+Copia `cypress.env.example.json` a `cypress.env.json` (PowerShell: `Copy-Item cypress.env.example.json cypress.env.json`) y reemplaza los placeholders con usuarios existentes de la BD de pruebas. Cypress carga ese archivo automáticamente; está excluido de Git. Configura `ADMIN_USERNAME`/`ADMIN_PASSWORD`, `CAJERO_USERNAME`/`CAJERO_PASSWORD`, `MESERO_USERNAME`/`MESERO_PASSWORD` y `CLIENTE_USERNAME`/`CLIENTE_PASSWORD`. `INVALID_USERNAME` y `INVALID_PASSWORD` deben ser credenciales rechazadas por la API; `NEW_USER_PASSWORD` se usa al crear un usuario durante las pruebas de usabilidad. En CI, proporciona esos valores mediante variables `CYPRESS_ADMIN_USERNAME`, `CYPRESS_ADMIN_PASSWORD`, etc., desde secretos del entorno de pruebas.
 
-Use the built-in continuous integration in GitLab.
+El único comando de autenticación es `cy.login(role, credentials?)`: recibe `admin`, `cajero`, `mesero` o `cliente` y lee las variables del rol cuando no recibe `{ username, password }`. Los atajos `cy.loginAsAdmin()`, `cy.loginAsCajero()`, `cy.loginAsMesero()` y `cy.loginAsCliente()` usan ese mismo comando. Las contraseñas se ocultan en el registro de `.type()`.
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+La CI ejecuta lint, unitarias y build en este repositorio y guarda `www/`. La ejecución manual del workflow permite E2E contra URLs de un entorno de prueba ya preparado. Las pruebas de carga k6 y las E2E de la API están en el backend.
 
-***
+## Estructura y documentación
 
-# Editing this README
+- `src/`: aplicación, recursos y entornos Angular.
+- `cypress/e2e/` y `cypress/support/`: escenarios E2E y comandos de soporte.
+- `cypress.config.ts`: configuración de Cypress.
+- `docs/`: [plan de construcción del frontend](docs/construccion_app.md).
+- `www/`: salida del build.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+La documentación compartida de API, despliegue, infraestructura y negocio está en [el repositorio backend](https://github.com/Ludwyng06/Sistema-de-tiquetera-Backend/tree/main/docs). El servidor Nginx debe publicar el contenido de `www/` y permitir navegación SPA.
 
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Instalación, build y pruebas tras esta reubicación: **no verificado**. La dependencia Cypress requiere sincronizar el lockfile antes de instalar con `npm ci`.

@@ -14,30 +14,35 @@ export const routes: Routes = [
   {
     path: 'tabs',
     loadChildren: () => import('./tabs/tabs.routes').then(m => m.routes),
-    canActivate: [AuthGuard]
+    canActivate: [AuthGuard],
+    canActivateChild: [AuthGuard]
   },
   {
     path: 'admin',
     loadChildren: () => import('./admin/admin.routes').then(m => m.routes),
     canActivate: [AuthGuard],
+    canActivateChild: [AuthGuard],
     data: { roles: ['admin'] }
   },
   {
     path: 'mesero',
     loadChildren: () => import('./mesero/mesero.routes').then(m => m.routes),
     canActivate: [AuthGuard],
+    canActivateChild: [AuthGuard],
     data: { roles: ['mesero'] }
   },
   {
     path: 'cajero',
     loadChildren: () => import('./cajero/cajero.routes').then(m => m.routes),
     canActivate: [AuthGuard],
+    canActivateChild: [AuthGuard],
     data: { roles: ['cajero'] }
   },
   {
     path: 'cliente',
     loadChildren: () => import('./cliente/cliente.routes').then(m => m.routes),
     canActivate: [AuthGuard],
+    canActivateChild: [AuthGuard],
     data: { roles: ['cliente'] }
   },
   {

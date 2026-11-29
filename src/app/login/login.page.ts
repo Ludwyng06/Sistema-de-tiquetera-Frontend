@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { AlertController, LoadingController, IonicModule } from '@ionic/angular';
 import { AuthService } from '../services/auth.service';
 import { CommonModule } from '@angular/common';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-login',
@@ -32,7 +33,8 @@ export class LoginPage implements OnInit {
     this.createForms();
   }
 
-  ngOnInit() {
+  async ngOnInit() {
+    await this.authService.whenReady();
     if (this.authService.isAuthenticated()) {
       this.redirectBasedOnRole();
     }
@@ -81,11 +83,7 @@ export class LoginPage implements OnInit {
     }
 
     // Esperar a que el storage esté listo antes de continuar
-    if ((this.authService as any).storageReady === false) {
-      if (this.authService.initStorage) {
-        await this.authService.initStorage();
-      }
-    }
+    await this.authService.whenReady();
 
     this.loading = true;
     const loading = await this.loadingCtrl.create({
@@ -115,6 +113,7 @@ export class LoginPage implements OnInit {
 
   // Verificar usuarios de prueba
   async checkTestUsers(username: string, password: string): Promise<boolean> {
+    if (environment.production) return false;
     if (username === 'admin' && password === 'admin123') {
       await this.authService.loginMockUser({
         id: 'admin-id',
@@ -189,4 +188,4 @@ export class LoginPage implements OnInit {
     });
     await alert.present();
   }
-} 
+}

@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, RouterStateSnapshot, Router } from '@angular/router';
+import { ActivatedRouteSnapshot, CanActivate, CanActivateChild, RouterStateSnapshot, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { ToastController } from '@ionic/angular';
 
 @Injectable({
   providedIn: 'root'
 })
-export class AuthGuard implements CanActivate {
+export class AuthGuard implements CanActivate, CanActivateChild {
   constructor(
     private authService: AuthService,
     private router: Router,
@@ -17,6 +17,12 @@ export class AuthGuard implements CanActivate {
     route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot
   ): Promise<boolean> {
+    try {
+      await this.authService.whenReady();
+    } catch {
+      await this.router.navigate(['/login']);
+      return false;
+    }
     // Verificar si el usuario está autenticado
     if (!this.authService.isAuthenticated()) {
       await this.showToast('Debe iniciar sesión para acceder');
@@ -25,7 +31,7 @@ export class AuthGuard implements CanActivate {
     }
 
     // Verificar si la ruta tiene restricciones de roles
-    const roles = route.data['roles'] as string[];
+    const roles = [...route.pathFromRoot].reverse().find(snapshot => snapshot.data['roles'])?.data['roles'] as string[] | undefined;
     if (roles && roles.length > 0) {
       const userRole = this.authService.getUserRole();
       
@@ -40,6 +46,10 @@ export class AuthGuard implements CanActivate {
     }
 
     return true;
+  }
+
+  canActivateChild(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Promise<boolean> {
+    return this.canActivate(route, state);
   }
 
   private async showToast(message: string): Promise<void> {
@@ -72,4 +82,4 @@ export class AuthGuard implements CanActivate {
         this.router.navigate(['/tabs']);
     }
   }
-} 
+}

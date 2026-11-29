@@ -1,10 +1,11 @@
+// Configure globalThis.TIQUETERA_API_URL before loading the app, or proxy /api on the same origin.
 export const environment = {
   production: true,
-  apiUrl: 'https://api.tiquetera-app.com/api',
+  apiUrl: (globalThis as typeof globalThis & { TIQUETERA_API_URL?: string }).TIQUETERA_API_URL || '/api',
   appName: 'Tiquetera App',
   version: '1.0.0',
   vapid: {
-    publicKey: 'BGde5H2OWAUiRzPEMlH6VNpi9QEOm3yslOIfLl6IXFlkEwjfZGrN4_07BxV3J7NuhY3S_XaRn4Kj38KQQJmDZNE'
+    publicKey: ''
   },
   pwa: {
     enabled: true,

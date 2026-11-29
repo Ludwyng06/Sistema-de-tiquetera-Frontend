@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { IonicModule, MenuController } from '@ionic/angular';
 import { Router, NavigationEnd } from '@angular/router';
 import { AuthService } from './services/auth.service';
@@ -48,6 +49,7 @@ import {
   imports: [IonicModule, CommonModule],
 })
 export class AppComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   showMenu = false;
 
   constructor(
@@ -93,7 +95,7 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.router.events.subscribe((event) => {
+    this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
       if (event instanceof NavigationEnd) {
         const isAdminPage = event.url.includes('/admin');
         this.showMenu = isAdminPage;

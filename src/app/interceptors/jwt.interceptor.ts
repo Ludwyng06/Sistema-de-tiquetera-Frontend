@@ -12,9 +12,10 @@ import { environment } from '../../environments/environment';
 
 @Injectable()
 export class JwtInterceptor implements HttpInterceptor {
+  private readonly storageInitialized: Promise<void>;
   constructor(private storage: Storage) {
     // Inicializar el storage al crear el interceptor
-    this.initStorage();
+    this.storageInitialized = this.initStorage();
   }
 
   intercept(
@@ -22,7 +23,11 @@ export class JwtInterceptor implements HttpInterceptor {
     next: HttpHandler
   ): Observable<HttpEvent<unknown>> {
     // Solo interceptar peticiones a nuestra API
-    if (!request.url.startsWith(environment.apiUrl)) {
+    const apiUrl = new URL(environment.apiUrl, document.baseURI);
+    const requestUrl = new URL(request.url, document.baseURI);
+    const apiPath = apiUrl.pathname.replace(/\/$/, '');
+    if (requestUrl.origin !== apiUrl.origin ||
+        (requestUrl.pathname !== apiPath && !requestUrl.pathname.startsWith(`${apiPath}/`))) {
       return next.handle(request);
     }
 
@@ -51,12 +56,8 @@ export class JwtInterceptor implements HttpInterceptor {
 
   private async getToken(): Promise<string | null> {
     // Asegurarse de que el storage está inicializado
-    if (!this.storage) {
-      console.log('JwtInterceptor: Storage no inicializado, inicializándolo...');
-      await this.initStorage();
-    }
-    
     try {
+      await this.storageInitialized;
       const token = await this.storage.get('token');
       console.log('JwtInterceptor: Token recuperado del storage:', token ? 'Sí (con valor)' : 'No (null o undefined)');
       return token;
@@ -74,4 +75,4 @@ export class JwtInterceptor implements HttpInterceptor {
       console.error('JwtInterceptor: Error al inicializar storage', error);
     }
   }
-} 
+}

@@ -19,6 +19,10 @@
     </ion-refresher-content>
   </ion-refresher>
 
+  <p *ngIf="errorMessage" role="alert" class="ion-padding">
+    {{ errorMessage }}
+  </p>
+
   <!-- Selector de fecha -->
   <ion-card>
     <ion-card-content>
@@ -63,7 +67,7 @@
   </div>
 
   <!-- Sección de Resumen -->
-  <div *ngIf="!loading && segmento === 'resumen'">
+  <div *ngIf="!loading && !errorMessage && segmento === 'resumen'">
     <ion-card>
       <ion-card-header>
         <ion-card-subtitle>{{ resumenDiario.fecha }}</ion-card-subtitle>
@@ -141,7 +145,7 @@
   </div>
 
   <!-- Sección de Órdenes -->
-  <div *ngIf="!loading && segmento === 'ordenes'">
+  <div *ngIf="!loading && !errorMessage && segmento === 'ordenes'">
     <ion-card>
       <ion-card-header>
         <ion-card-title>Órdenes del Día</ion-card-title>
@@ -166,7 +170,7 @@
   </div>
 
   <!-- Sección de Movimientos -->
-  <div *ngIf="!loading && segmento === 'movimientos'">
+  <div *ngIf="!loading && !errorMessage && segmento === 'movimientos'">
     <ion-card>
       <ion-card-header>
         <ion-card-title>Movimientos de Tiqueteras</ion-card-title>
@@ -188,7 +192,7 @@
               <p>{{ movimiento.descripcion || (movimiento.tipo === 'consumo' && movimiento.pedido_id ? 'Consumo por orden ' + movimiento.pedido_id : 'Sin descripción') }}</p>
             </ion-label>
             <ion-note slot="end" [color]="movimiento.tipo === 'carga' ? 'success' : (movimiento.tipo === 'consumo' ? 'danger' : 'medium')">
-              <strong>{{ formatCurrency(movimiento.monto) }}</strong>
+              <strong>{{ movimiento.monto | number:'1.0-0' }} tickets</strong>
               <p>{{ movimiento.fecha | date:'short' }}</p>
             </ion-note>
           </ion-item>

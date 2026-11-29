@@ -12,7 +12,7 @@ import { AuthService, User } from '../../services/auth.service';
 import { TiqueteraService, Tiquetera } from '../../services/tiquetera.service';
 import { addIcons } from 'ionicons';
 import { personCircleOutline, closeCircle, search, addCircleOutline } from 'ionicons/icons';
-import { ClienteBusquedaModal } from './cliente-busqueda.modal';
+import { ClienteBusquedaModalComponent } from './cliente-busqueda.modal';
 import { ComidaSeleccionModalComponent } from './comida-seleccion-modal/comida-seleccion-modal.component';
 import { OrdenesService } from 'src/app/services/ordenes.service';
 import { ClienteOrdenDto, CreateOrdenDto } from 'src/app/interfaces/orden.interface';
@@ -279,7 +279,7 @@ export class OrdenPage implements OnInit {
   async abrirBusquedaCliente(indice: number) {
     this.blurActiveElement();
     const modal = await this.modalCtrl.create({
-      component: ClienteBusquedaModal,
+      component: ClienteBusquedaModalComponent,
     });
     await modal.present();
 
@@ -497,4 +497,4 @@ export class OrdenPage implements OnInit {
       if (!this.estadoInicialId) console.error('Estado inicial no cargado');
     }
   }
-} 
+}

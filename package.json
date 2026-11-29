@@ -4,6 +4,12 @@
   "author": "Ionic Framework",
   "homepage": "https://ionicframework.com/",
   "scripts": {
+    "test:e2e": "cypress open",
+    "test:e2e:headless": "cypress run",
+    "test:e2e:auth": "cypress run --spec \"cypress/e2e/auth/**/*.cy.ts\"",
+    "test:e2e:mesero": "cypress run --spec \"cypress/e2e/mesero/**/*.cy.ts\"",
+    "test:e2e:cajero": "cypress run --spec \"cypress/e2e/cajero/**/*.cy.ts\"",
+    "test:e2e:flujos": "cypress run --spec \"cypress/e2e/flujos/**/*.cy.ts\"",
     "ng": "ng",
     "start": "ng serve --proxy-config proxy.conf.json",
     "build": "ng build",
@@ -35,6 +41,7 @@
     "zone.js": "~0.15.0"
   },
   "devDependencies": {
+    "cypress": "^16.4.0",
     "@angular-devkit/build-angular": "^19.0.0",
     "@angular-eslint/builder": "^19.0.0",
     "@angular-eslint/eslint-plugin": "^19.0.0",

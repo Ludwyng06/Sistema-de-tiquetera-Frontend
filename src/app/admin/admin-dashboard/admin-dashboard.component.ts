@@ -1,12 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ClienteOrden } from '../../interfaces/orden.interface';
 import { CommonModule } from '@angular/common';
 import { IonicModule, MenuController } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { AuthService, User } from '../../services/auth.service';
 import { MesaService, Mesa } from '../../services/mesa.service';
 import { ProductoService } from '../../services/producto.service';
-import { Producto } from '../../interfaces/producto.interface';
-import { OrdenService, Orden, OrdenItem } from '../../services/orden.service';
+import { Orden } from '../../interfaces/orden.interface';
 import { TiqueteraService, Tiquetera } from '../../services/tiquetera.service';
 import { OrdenesService } from '../../services/ordenes.service';
 import { addIcons } from 'ionicons';
@@ -32,6 +34,7 @@ interface DashboardMetrics {
   imports: [CommonModule, IonicModule]
 })
 export class AdminDashboardComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   currentUser: User | null = null;
   metrics: DashboardMetrics = {
     mesasOcupadas: 0,
@@ -69,7 +72,6 @@ export class AdminDashboardComponent implements OnInit {
     private router: Router,
     private mesaService: MesaService,
     private productoService: ProductoService,
-    private ordenService: OrdenService,
     private tiqueteraService: TiqueteraService,
     private ordenesService: OrdenesService,
     private preciosComidaService: PreciosComidaService,
@@ -88,40 +90,51 @@ export class AdminDashboardComponent implements OnInit {
     });
   }
 
+  private getFechaLocal(fecha: string | Date): string {
+    const date = new Date(fecha);
+    return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+  }
+
   ngOnInit() {
     this.currentUser = this.authService.getCurrentUser();
     this.loadDashboardData();
-    this.configPreciosComidasService.getConfig().subscribe(config => {
-      this.configPrecios = config;
-      this.cargarResumenDiario();
+    this.configPreciosComidasService.getConfig().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: config => {
+        this.configPrecios = config;
+        void this.cargarResumenDiario();
+      },
+      error: error => { console.error('Error al cargar precios:', error); }
     });
   }
 
   loadDashboardData() {
     this.loading = true;
-    this.mesaService.getMesas().subscribe(mesas => {
+    this.mesaService.getMesas().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: mesas => {
       this.mesas = mesas;
       this.totalMesas = this.mesas.length;
       this.mesasOcupadas = this.mesas.filter(m => m.estado?.nombre === 'ocupada').length;
       this.mesasDisponibles = this.mesas.filter(m => m.estado?.nombre === 'disponible').length;
       this.calculateMetrics();
       this.loading = false;
-    });
-    this.cargarProductosMasVendidos();
-    // Si tienes más datos a recargar, agrégalos aquí
+    }, error: error => {
+      console.error('Error al cargar mesas:', error);
+      this.loading = false;
+    } });
+    if (this.configPrecios) void this.cargarResumenDiario();
+    void this.cargarProductosMasVendidos();
   }
 
-  cargarProductosMasVendidos() {
-    this.ordenesService.getTopProductosVendidos(3).subscribe(async (data) => {
-      const productos = (await this.productoService.getProductos().toPromise()) || [];
-      this.metrics.productosMasVendidos = data.map((item: any, idx: number) => {
-        const prod = productos.find((p: any) => p.id === item.producto_id);
-        return {
-          nombre: prod ? prod.nombre : 'Desconocido',
-          cantidad: Number(item.total_vendidos)
-        };
+  async cargarProductosMasVendidos() {
+    try {
+      const data = await firstValueFrom(this.ordenesService.getTopProductosVendidos(3).pipe(takeUntilDestroyed(this.destroyRef)));
+      const productos = await firstValueFrom(this.productoService.getProductos().pipe(takeUntilDestroyed(this.destroyRef)));
+      this.metrics.productosMasVendidos = data.map((item: { producto_id: string; total_vendidos: string | number }) => {
+        const prod = productos.find(p => p.id === item.producto_id);
+        return { nombre: prod?.nombre || 'Desconocido', cantidad: Number(item.total_vendidos) || 0 };
       });
-    });
+    } catch (error) {
+      console.error('Error al cargar productos vendidos:', error);
+    }
   }
 
   calculateMetrics() {
@@ -131,15 +144,15 @@ export class AdminDashboardComponent implements OnInit {
     this.metrics.mesasDisponibles = this.mesas.filter(m => m.estado?.nombre === 'disponible').length;
     
     // Órdenes abiertas
-    this.metrics.ordenesAbiertas = this.ordenes.filter(o => o.estado === 'abierta').length;
+    this.metrics.ordenesAbiertas = this.ordenes.filter(o => o.estado?.nombre === 'abierta').length;
     
     // Tiqueteras activas
     this.metrics.tiqueterasActivas = this.tiqueteras.filter(t => t.estado === 'activa').length;
     
     // Ventas del día (simulado)
     this.metrics.ventasHoy = this.ordenes
-      .filter(o => o.estado === 'pagada' || o.estado === 'cerrada')
-      .reduce((sum, orden) => sum + orden.total, 0);
+      .filter(o => o.estado?.nombre === 'pagada' || o.estado?.nombre === 'cerrada')
+      .reduce((sum, orden) => sum + (Number(orden.total) || 0), 0);
   }
 
   async navigateToSection(route: string) {
@@ -169,14 +182,14 @@ export class AdminDashboardComponent implements OnInit {
     }, 800);
   }
 
-  async cargarTiqueterasClientes(ordenes: any[]) {
+  async cargarTiqueterasClientes(ordenes: Orden[]) {
     const promesas: Promise<void>[] = [];
     for (const orden of ordenes) {
       if (orden.clientes) {
         for (const cliente of orden.clientes) {
           if (cliente.cliente_id) {
             // Buscar tiquetera activa y asignarla al cliente
-            const promesa = this.tiqueteraService.getTiqueterasByCliente(cliente.cliente_id).toPromise().then(tiqueteras => {
+            const promesa = firstValueFrom(this.tiqueteraService.getTiqueterasByCliente(cliente.cliente_id)).then(tiqueteras => {
               const activa = (tiqueteras || []).find((t: Tiquetera) => t.estado === 'activa');
               cliente.tiquetera = activa || null;
             }).catch(() => { cliente.tiquetera = null; });
@@ -188,11 +201,12 @@ export class AdminDashboardComponent implements OnInit {
     await Promise.all(promesas);
   }
 
-  cargarResumenDiario() {
+  async cargarResumenDiario() {
     if (!this.configPrecios) return;
-    this.ordenesService.getOrdenes().subscribe(async (ordenes) => {
+    try {
+      const ordenes = await firstValueFrom(this.ordenesService.getOrdenes().pipe(takeUntilDestroyed(this.destroyRef)));
       const hoy = new Date();
-      const esHoy = (fecha: any) => {
+      const esHoy = (fecha: Date | string) => {
         const d = new Date(fecha);
         return d.getFullYear() === hoy.getFullYear() &&
                d.getMonth() === hoy.getMonth() &&
@@ -201,7 +215,7 @@ export class AdminDashboardComponent implements OnInit {
       // Filtrar órdenes del día y solo cerradas/pagadas
       const ordenesHoy = ordenes.filter(o => {
         const estado = typeof o.estado === 'string' ? o.estado : o.estado?.nombre;
-        return (estado === 'pagada' || estado === 'cerrada') && esHoy(o.created_at || o.fecha);
+        return (estado === 'pagada' || estado === 'cerrada') && esHoy(o.created_at);
       });
       // Log para depuración
       console.log('ORDENES HOY (ADMIN):', ordenesHoy);
@@ -214,17 +228,31 @@ export class AdminDashboardComponent implements OnInit {
       let totalIngresos = 0;
       let sumaTotalOrdenes = 0;
       let totalClientes = 0;
-      ordenesHoy.forEach((orden: any) => {
+      // === PRIMERO: sumar ventas de tiqueteras creadas en el día ===
+      const fechaFormateada = this.getFechaLocal(hoy);
+      let totalVentas = 0;
+      const tiqueterasCreadas = await firstValueFrom(this.tiqueteraService.getTiqueterasPorFecha(fechaFormateada));
+      if (tiqueterasCreadas && tiqueterasCreadas.length > 0) {
+        tiqueterasCreadas.forEach(tiquetera => {
+          const precio = Number(tiquetera.price) || 0;
+          totalVentas += precio;
+          console.log(`💰 Tiquetera creada: ${tiquetera.cliente?.nombre} - $${precio.toLocaleString()}`);
+        });
+        console.log(`🎫 Total ventas de tiqueteras creadas: $${totalVentas.toLocaleString()}`);
+      } else {
+        console.log('❌ No se encontraron tiqueteras creadas en esta fecha');
+      }
+      ingresosTiqueteras = totalVentas;
+      // Valorar las órdenes y sumar solo los cobros adicionales en efectivo.
+      ordenesHoy.forEach((orden) => {
         totalOrdenes++;
         if (orden.clientes && Array.isArray(orden.clientes)) {
-          orden.clientes.forEach((cliente: any) => {
-            // Calcular subtotal igual que en reporte diario
-            let subtotal = 0;
-            // Lógica para clientes con tiquetera
+          orden.clientes.forEach((cliente: ClienteOrden) => {
+            let principal = 0;
+            let adicionales = 0;
             if (cliente.cliente_id) {
-              // Si pidió cualquier comida principal (bandeja, sopa o ambas), siempre sumar el valor del completo de la tiquetera
               if (cliente.comidaBandeja || cliente.comidaSopa) {
-                let contexto: any = { esTiquetera: false };
+                let contexto: { esTiquetera: boolean; precioTiquetera?: number; ticketsAsignados?: number } = { esTiquetera: false };
                 if (cliente.tiquetera) {
                   contexto = {
                     esTiquetera: true,
@@ -233,31 +261,30 @@ export class AdminDashboardComponent implements OnInit {
                   };
                 }
                 const precios = this.preciosComidaService.getPrecios(this.configPrecios!, contexto);
-                subtotal += Number(precios.completo);
+                principal += Number(precios.completo);
               }
-              // Sumar productos adicionales normalmente
               if (cliente.productosAdicionales) {
-                cliente.productosAdicionales.forEach((item: any) => {
-                  subtotal += (Number(item.producto.precio) * item.cantidad);
+                cliente.productosAdicionales.forEach((item) => {
+                  adicionales += ((Number(item.producto?.precio) || 0) * (Number(item.cantidad) || 0));
                 });
               }
-              ingresosTiqueteras += subtotal;
+              // El principal ya fue cobrado al vender la tiquetera.
+              ingresosEfectivo += adicionales;
             } else {
-              // Lógica para clientes en efectivo
               if (cliente.comidaBandeja) {
-                subtotal += Number(this.preciosComidaService.getPrecios(this.configPrecios!, { esTiquetera: false })?.bandeja);
+                principal += Number(this.preciosComidaService.getPrecios(this.configPrecios!, { esTiquetera: false })?.bandeja);
               }
               if (cliente.comidaSopa) {
-                subtotal += Number(this.preciosComidaService.getPrecios(this.configPrecios!, { esTiquetera: false })?.sopa);
+                principal += Number(this.preciosComidaService.getPrecios(this.configPrecios!, { esTiquetera: false })?.sopa);
               }
               if (cliente.productosAdicionales) {
-                cliente.productosAdicionales.forEach((item: any) => {
-                  subtotal += (Number(item.producto.precio) * item.cantidad);
+                cliente.productosAdicionales.forEach((item) => {
+                  adicionales += ((Number(item.producto?.precio) || 0) * (Number(item.cantidad) || 0));
                 });
               }
-              ingresosEfectivo += subtotal;
+              ingresosEfectivo += principal + adicionales;
             }
-            sumaTotalOrdenes += subtotal;
+            sumaTotalOrdenes += principal + adicionales;
           });
           totalClientes += orden.clientes.length;
         }
@@ -272,7 +299,9 @@ export class AdminDashboardComponent implements OnInit {
       this.porcentajeEfectivo = totalIngresos > 0 ? Math.round(ingresosEfectivo * 100 / totalIngresos) : 0;
       this.porcentajeTiqueteras = totalIngresos > 0 ? 100 - this.porcentajeEfectivo : 0;
       this.fechaResumen = hoy;
-    });
+    } catch (error) {
+      console.error('Error al cargar resumen diario:', error);
+    }
   }
 
   async openMenu() {
@@ -292,7 +321,7 @@ export class AdminDashboardComponent implements OnInit {
           const menu = document.querySelector('ion-menu[menuId="admin-menu"]');
           if (menu) {
             console.log('Dashboard: Encontré el elemento del menú, abriendo...');
-            (menu as any).open();
+            void (menu as HTMLIonMenuElement).open();
           }
         }
       }

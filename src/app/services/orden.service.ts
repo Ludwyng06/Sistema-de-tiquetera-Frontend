@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { ClienteOrden } from '../interfaces/orden.interface';
 import { environment } from '../../environments/environment';
 
 export interface OrdenItem {
@@ -31,7 +32,7 @@ export interface Orden {
   created_at: string;
   fecha_actualizacion: Date;
   fecha_cierre?: Date;
-  clientes?: any[];
+  clientes?: ClienteOrden[];
 }
 
 @Injectable({

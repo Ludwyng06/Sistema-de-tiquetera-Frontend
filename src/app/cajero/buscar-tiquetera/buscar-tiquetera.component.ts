@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule, ToastController } from '@ionic/angular';
 import { FormsModule } from '@angular/forms';
@@ -13,7 +13,7 @@ import { AuthService } from '../../services/auth.service';
   standalone: true,
   imports: [CommonModule, IonicModule, FormsModule]
 })
-export class BuscarTiqueteraComponent implements OnInit {
+export class BuscarTiqueteraComponent {
   busqueda: string = '';
   resultados: Tiquetera[] = [];
   buscando = false;
@@ -24,10 +24,6 @@ export class BuscarTiqueteraComponent implements OnInit {
     private router: Router,
     private toastController: ToastController
   ) { }
-
-  ngOnInit() {
-    // En un entorno real, podríamos cargar los clientes recientes del cajero
-  }
 
   buscarTiquetera() {
     if (!this.busqueda.trim()) {
@@ -88,4 +84,4 @@ export class BuscarTiqueteraComponent implements OnInit {
     });
     toast.present();
   }
-} 
+}

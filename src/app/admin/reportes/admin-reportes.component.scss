@@ -594,7 +594,7 @@ ion-card {
     }
   }
   
-  .efectivo-stats-box {
+  .efectivo-stats-box, .efectivo-avg-box {
     background: linear-gradient(135deg, #1f2937, #111827) !important;
     border: 2px solid #10b981 !important;
     box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
@@ -633,7 +633,7 @@ ion-card {
     }
   }
   
-  .tiquetera-stats-box {
+  .tiquetera-stats-box, .tiquetera-avg-box {
     background: linear-gradient(135deg, #1f2937, #111827) !important;
     border: 2px solid #8b5cf6 !important;
     box-shadow: 0 4px 16px rgba(139, 92, 246, 0.3);
@@ -673,80 +673,14 @@ ion-card {
   }
   
   .efectivo-avg-box {
-    background: linear-gradient(135deg, #1f2937, #111827) !important;
-    border: 2px solid #10b981 !important;
-    box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
-    min-height: 140px !important;
-    padding: 28px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: center !important;
-    align-items: center !important;
-    text-align: center !important;
-    
     .metric-value {
-      color: #ffffff !important;
-      font-weight: 900 !important;
-      line-height: 1.1 !important;
-      display: block;
-      word-wrap: break-word;
       font-size: 30px !important;
-      margin: 0 !important;
-      margin-top: 8px !important;
-    }
-    
-    .metric-label {
-      color: #10b981 !important;
-      font-weight: 700 !important;
-      font-size: 15px !important;
-      margin: 0 0 8px 0 !important;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    
-    &:hover {
-      border-color: #059669 !important;
-      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4) !important;
-      background: linear-gradient(135deg, #059669, #047857) !important;
     }
   }
   
   .tiquetera-avg-box {
-    background: linear-gradient(135deg, #1f2937, #111827) !important;
-    border: 2px solid #8b5cf6 !important;
-    box-shadow: 0 4px 16px rgba(139, 92, 246, 0.3);
-    min-height: 140px !important;
-    padding: 28px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: center !important;
-    align-items: center !important;
-    text-align: center !important;
-    
     .metric-value {
-      color: #ffffff !important;
-      font-weight: 900 !important;
-      line-height: 1.1 !important;
-      display: block;
-      word-wrap: break-word;
       font-size: 30px !important;
-      margin: 0 !important;
-      margin-top: 8px !important;
-    }
-    
-    .metric-label {
-      color: #8b5cf6 !important;
-      font-weight: 700 !important;
-      font-size: 15px !important;
-      margin: 0 0 8px 0 !important;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    
-    &:hover {
-      border-color: #7c3aed !important;
-      box-shadow: 0 8px 24px rgba(139, 92, 246, 0.4) !important;
-      background: linear-gradient(135deg, #7c3aed, #6d28d9) !important;
     }
   }
 }

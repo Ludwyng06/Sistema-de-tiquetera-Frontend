@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { BehaviorSubject, Observable, of, throwError, from } from 'rxjs';
-import { map, tap, catchError, switchMap } from 'rxjs/operators';
+import { BehaviorSubject, Observable, from } from 'rxjs';
+import { map, catchError, switchMap } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { ToastController } from '@ionic/angular';
 import { environment } from '../../environments/environment';
@@ -37,6 +37,7 @@ export class AuthService {
   private currentUserSubject = new BehaviorSubject<User | null>(null);
   public currentUser$ = this.currentUserSubject.asObservable();
   private storageReady = false;
+  private readonly initialization: Promise<void>;
 
   constructor(
     private http: HttpClient,
@@ -44,13 +45,17 @@ export class AuthService {
     private toastCtrl: ToastController,
     private storage: Storage
   ) {
-    this.initStorage();
+    this.initialization = this.initStorage();
   }
 
   async initStorage() {
     await this.storage.create();
     this.storageReady = true;
-    this.loadStoredUser();
+    await this.loadStoredUser();
+  }
+
+  whenReady(): Promise<void> {
+    return this.initialization;
   }
 
   async loadStoredUser() {
@@ -61,6 +66,11 @@ export class AuthService {
     const token = await this.storage.get('token');
     const userData = await this.storage.get('user');
     
+    if (environment.production && token === 'fake-token-for-development') {
+      await this.storage.remove('token');
+      await this.storage.remove('user');
+      return;
+    }
     if (token && userData) {
       this.currentUserSubject.next(userData);
     }
@@ -72,13 +82,9 @@ export class AuthService {
       password: credentials.contrasena
     };
 
-    console.log('Enviando credenciales al backend:', backendCredentials);
-    console.log('URL del API:', `${environment.apiUrl}/auth/login`);
-
     return this.http.post<AuthResponse>(`${environment.apiUrl}/auth/login`, backendCredentials)
       .pipe(
         switchMap(response => {
-          console.log('Respuesta del backend:', response);
           const user: User = {
             id: response.user.id,
             username: response.user.username,
@@ -100,7 +106,6 @@ export class AuthService {
           console.error('Error en login:', error);
           console.error('Status:', error.status);
           console.error('Message:', error.message);
-          console.error('Error body:', error.error);
 
           let errorMessage = 'Error al iniciar sesión';
           
@@ -128,22 +133,20 @@ export class AuthService {
   loginWithPin(credentials: { cedula: string; pin: string }): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${environment.apiUrl}/auth/login-pin`, credentials)
       .pipe(
-        tap(async response => {
-          await this.storeAuthData({
-            token: response.access_token,
-            user: {
-              id: response.user.id,
-              username: response.user.username,
-              nombre: response.user.nombre,
-              rol: response.user.role
-            }
-          });
-          this.currentUserSubject.next({
+        switchMap(response => {
+          const user: User = {
             id: response.user.id,
             username: response.user.username,
             nombre: response.user.nombre,
             rol: response.user.role
-          });
+          };
+          return from(this.storeAuthData({
+            token: response.access_token,
+            user
+          })).pipe(map(() => {
+            this.currentUserSubject.next(user);
+            return response;
+          }));
         }),
         catchError(async error => {
           const toast = await this.toastCtrl.create({
@@ -161,6 +164,9 @@ export class AuthService {
 
   // Para usuarios de prueba
   async loginMockUser(userData: User): Promise<void> {
+    if (environment.production) {
+      throw new Error('El acceso de prueba no está disponible en producción');
+    }
     const mockResponse = {
       token: 'fake-token-for-development',
       user: userData
@@ -179,17 +185,13 @@ export class AuthService {
   }
 
   private async storeAuthData(response: { token: string, user: User }): Promise<void> {
-    if (!this.storageReady) {
-      await this.initStorage();
-    }
+    await this.whenReady();
     await this.storage.set('token', response.token);
     await this.storage.set('user', response.user);
   }
 
   async logout(): Promise<void> {
-    if (!this.storageReady) {
-      await this.initStorage();
-    }
+    await this.whenReady();
     
     await this.storage.remove('token');
     await this.storage.remove('user');
@@ -222,4 +224,4 @@ export class AuthService {
   hasRole(role: string): boolean {
     return this.getUserRole() === role;
   }
-} 
+}

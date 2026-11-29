@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule, ToastController } from '@ionic/angular';
 import { FormsModule } from '@angular/forms';
@@ -15,7 +15,7 @@ import { arrowBack, searchOutline, ticketOutline } from 'ionicons/icons';
   standalone: true,
   imports: [CommonModule, IonicModule, FormsModule]
 })
-export class BuscarTiqueteraComponent implements OnInit {
+export class BuscarTiqueteraComponent {
   busqueda: string = '';
   resultados: Tiquetera[] = [];
   buscando = false;
@@ -27,10 +27,6 @@ export class BuscarTiqueteraComponent implements OnInit {
     private toastController: ToastController
   ) {
     addIcons({ arrowBack, searchOutline, ticketOutline });
-  }
-
-  ngOnInit() {
-    // Componente inicializado
   }
 
   buscarTiquetera() {
@@ -114,4 +110,4 @@ export class BuscarTiqueteraComponent implements OnInit {
     });
     toast.present();
   }
-} 
+}

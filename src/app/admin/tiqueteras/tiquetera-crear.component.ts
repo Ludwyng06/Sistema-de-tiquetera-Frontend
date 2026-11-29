@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { IonicModule, ToastController } from '@ionic/angular';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormControl } from '@angular/forms';
@@ -14,6 +15,7 @@ import { TiqueteraService } from 'src/app/services/tiquetera.service';
   imports: [CommonModule, IonicModule, ReactiveFormsModule]
 })
 export class TiqueteraCrearComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   tiqueteraForm!: FormGroup;
   userForm!: FormGroup;
   showUserForm = false;
@@ -49,7 +51,7 @@ export class TiqueteraCrearComponent implements OnInit {
       pin: ['', [Validators.required, Validators.minLength(4), Validators.maxLength(4)]]
     });
     this.formattedPrice = this.formatPrice(this.tiqueteraForm.get('price')?.value);
-    this.tiqueteraForm.get('price')?.valueChanges.subscribe(val => {
+    this.tiqueteraForm.get('price')?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(val => {
       this.formattedPrice = this.formatPrice(val);
     });
 
@@ -60,7 +62,7 @@ export class TiqueteraCrearComponent implements OnInit {
     });
 
     // Filtrar clientes por nombre completo en tiempo real
-    this.searchControl.valueChanges.subscribe(val => {
+    this.searchControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(val => {
       const search = (val || '').toString().toLowerCase();
       this.filteredUsuarios = this.usuarios.filter(u =>
         u.nombre && u.nombre.toLowerCase().includes(search)

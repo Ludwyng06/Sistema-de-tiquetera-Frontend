@@ -125,10 +125,16 @@ export class TiqueteraDetalleComponent implements OnInit {
   }
 
   cargarSaldo() {
-    if (this.cargarSaldoForm.invalid) return;
+    if (this.cargarSaldoForm.invalid || !this.tiquetera || this.formLoading) return;
+
+    const monto = Number(this.cargarSaldoForm.value.monto);
+    if (!Number.isFinite(monto) || monto <= 0) {
+      this.errorMessage = 'El monto debe ser un número positivo';
+      return;
+    }
     
     this.formLoading = true;
-    const formData = this.cargarSaldoForm.value;
+    const formData = { ...this.cargarSaldoForm.value, monto };
     
     // En un entorno real, usaríamos:
     // this.tiqueteraService.cargarSaldo(this.tiqueteraId, {
@@ -146,15 +152,15 @@ export class TiqueteraDetalleComponent implements OnInit {
           tipo: 'carga',
           monto: formData.monto,
           saldoAnterior: this.tiquetera.saldoDisponible,
-          saldoNuevo: this.tiquetera.saldoDisponible + formData.monto,
+          saldoNuevo: Number(this.tiquetera.saldoDisponible) + monto,
           descripcion: formData.descripcion || 'Carga de saldo',
           usuario_id: 'admin-id',
           fecha: new Date()
         });
         
         // Actualizar saldo de la tiquetera
-        this.tiquetera.saldoDisponible += formData.monto;
-        this.tiquetera.total_asignado += formData.monto;
+        this.tiquetera.saldoDisponible = Number(this.tiquetera.saldoDisponible) + monto;
+        this.tiquetera.total_asignado = Number(this.tiquetera.total_asignado) + monto;
       }
       
       this.formLoading = false;
@@ -213,4 +219,4 @@ export class TiqueteraDetalleComponent implements OnInit {
     this.loadTiquetera();
     this.loadMovimientos();
   }
-} 
+}

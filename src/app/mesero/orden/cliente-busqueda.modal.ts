@@ -1,4 +1,5 @@
-import { Component, Input } from '@angular/core';
+import { Component, DestroyRef, Input, OnDestroy, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ModalController } from '@ionic/angular';
 import { UserService, UserDTO } from '../../services/users.service';
 import { IonicModule } from '@ionic/angular';
@@ -43,16 +44,22 @@ import { FormsModule } from '@angular/forms';
   standalone: true,
   imports: [IonicModule, CommonModule, FormsModule]
 })
-export class ClienteBusquedaModal {
+export class ClienteBusquedaModalComponent implements OnDestroy {
+  private readonly destroyRef = inject(DestroyRef);
   @Input() indice: number = 0;
   busquedaNombre: string = '';
   busquedaPin: string = '';
   resultados: UserDTO[] = [];
   mensajeError: string = '';
-  private nombreSearchTimeout: any;
-  private pinSearchTimeout: any;
+  private nombreSearchTimeout?: ReturnType<typeof setTimeout>;
+  private pinSearchTimeout?: ReturnType<typeof setTimeout>;
 
   constructor(private modalCtrl: ModalController, private userService: UserService) {}
+
+  ngOnDestroy() {
+    clearTimeout(this.nombreSearchTimeout);
+    clearTimeout(this.pinSearchTimeout);
+  }
 
   private blurActiveElement() {
     const activeElement = document.activeElement as HTMLElement;
@@ -86,7 +93,7 @@ export class ClienteBusquedaModal {
       this.resultados = [];
       return;
     }
-    this.userService.searchByName(this.busquedaNombre).subscribe({
+    this.userService.searchByName(this.busquedaNombre).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (clientes) => {
         this.resultados = clientes.filter(c => c.rol === 'cliente').map(c => ({
           id: c.id,
@@ -114,7 +121,7 @@ export class ClienteBusquedaModal {
       this.resultados = [];
       return;
     }
-    this.userService.findByPin(this.busquedaPin).subscribe({
+    this.userService.findByPin(this.busquedaPin).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (cliente) => {
         this.resultados = cliente ? [cliente] : [];
         if (!cliente) {
@@ -137,4 +144,4 @@ export class ClienteBusquedaModal {
     this.blurActiveElement();
     this.modalCtrl.dismiss({ cliente: { metodoPago: 'efectivo' }, indice: this.indice });
   }
-} 
+}

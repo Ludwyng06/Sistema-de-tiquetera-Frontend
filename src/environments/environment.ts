@@ -1,14 +1,15 @@
+// Configure globalThis.TIQUETERA_API_URL before loading the app, or proxy /api on the same origin.
 // This file can be replaced during build by using the `fileReplacements` array.
 // `ng build` replaces `environment.ts` with `environment.prod.ts`.
 // The list of file replacements can be found in `angular.json`.
 
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:3000/api',
+  apiUrl: (globalThis as typeof globalThis & { TIQUETERA_API_URL?: string }).TIQUETERA_API_URL || '/api',
   appName: 'Tiquetera App',
   version: '1.0.0',
   vapid: {
-    publicKey: 'BGde5H2OWAUiRzPEMlH6VNpi9QEOm3yslOIfLl6IXFlkEwjfZGrN4_07BxV3J7NuhY3S_XaRn4Kj38KQQJmDZNE'
+    publicKey: ''
   },
   pwa: {
     enabled: true,

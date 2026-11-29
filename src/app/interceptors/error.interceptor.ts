@@ -34,7 +34,7 @@ export class ErrorInterceptor implements HttpInterceptor {
       errorMessage = `Error: ${error.error.message}`;
     } else {
       // Error del lado del servidor
-      if (error.status === 401) {
+      if (error.status === 401 && this.authService.isAuthenticated()) {
         // Error de autenticación
         errorMessage = 'Su sesión ha expirado. Por favor inicie sesión nuevamente';
         // Cerrar la sesión si el token expiró

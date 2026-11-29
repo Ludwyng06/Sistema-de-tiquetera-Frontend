@@ -72,10 +72,16 @@ export class TiqueteraConsumoComponent implements OnInit {
   }
 
   procesarConsumo() {
-    if (this.consumoForm.invalid || !this.tiquetera) return;
+    if (this.consumoForm.invalid || !this.tiquetera || this.formLoading) return;
+
+    const monto = Number(this.consumoForm.value.monto);
+    if (!Number.isFinite(monto) || monto <= 0) {
+      this.errorMessage = 'El monto debe ser un número positivo';
+      return;
+    }
     
     this.formLoading = true;
-    const formData = this.consumoForm.value;
+    const formData = { ...this.consumoForm.value, monto };
     
     // Verificar si hay saldo suficiente
     if (this.tiquetera.saldoDisponible < formData.monto) {
@@ -105,7 +111,7 @@ export class TiqueteraConsumoComponent implements OnInit {
         
         // Actualizar saldo de la tiquetera
         this.tiquetera.saldoDisponible -= formData.monto;
-        this.tiquetera.usados += formData.monto;
+        this.tiquetera.usados = Number(this.tiquetera.usados) + monto;
         
         // Verificar si se agotó el saldo
         if (this.tiquetera.saldoDisponible <= 0) {
@@ -130,4 +136,4 @@ export class TiqueteraConsumoComponent implements OnInit {
   nuevaBusqueda() {
     this.router.navigate(['/cajero/buscar-tiquetera']);
   }
-} 
+}
