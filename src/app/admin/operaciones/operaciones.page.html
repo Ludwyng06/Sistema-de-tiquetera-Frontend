@@ -1,0 +1,62 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start"><ion-back-button defaultHref="/admin" text="Admin"></ion-back-button></ion-buttons>
+    <ion-title>Operaciones · Sistemas distribuidos</ion-title>
+    <ion-buttons slot="end"><ion-menu-button menu="admin-menu"></ion-menu-button></ion-buttons>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <main>
+    <header class="intro">
+      <p class="eyebrow">TIQUETERA · DEMOSTRACIÓN EN VIVO</p>
+      <h1>Panel de operaciones</h1>
+      <p>Cinco servicios, una operación. Observe réplicas, liderazgo y recuperación ante fallos.</p>
+      <div class="status-strip">
+        <span>Topología cada 1 s</span>
+        <span>Última actualización: {{ lastUpdated ? (lastUpdated | date:'HH:mm:ss') : 'esperando datos' }}</span>
+        <span>SSE: {{ streamStatus }}</span>
+      </div>
+    </header>
+
+    <p *ngIf="topologyError" class="error" role="alert">{{ topologyError }} Se conserva la última lectura disponible.</p>
+    <p *ngIf="streamError" class="error" role="alert">Eventos: {{ streamError }} {{ streamStatus }}.</p>
+
+    <section class="chaos-panel" aria-labelledby="chaos-heading">
+      <h2 id="chaos-heading">Laboratorio de caos</h2>
+      <p>Pegue el token para habilitar las acciones por instancia. Se conserva solo en memoria y se borra al salir del panel.</p>
+      <div class="token-row">
+        <label for="chaos-token">Token de caos</label>
+        <input id="chaos-token" type="password" [(ngModel)]="chaosToken" autocomplete="off" spellcheck="false" placeholder="x-chaos-token" />
+        <button type="button" (click)="chaosToken = ''" [disabled]="!chaosToken">Borrar token</button>
+      </div>
+      <p *ngIf="!chaosToken.trim()">Acciones deshabilitadas hasta ingresar el token.</p>
+      <p *ngIf="chaosBusy" role="status">Procesando acción…</p>
+      <p *ngIf="chaosMessage" class="success" role="status">{{ chaosMessage }}</p>
+      <p *ngIf="chaosError" class="error" role="alert">{{ chaosError }}</p>
+    </section>
+
+    <section aria-labelledby="topology-heading" [class.stale]="!!topologyError">
+      <h2 id="topology-heading">Topología en vivo</h2>
+      <p>Qué hace cada microservicio · ★ identifica el líder de caja · RPS: solicitudes por segundo · p95: latencia del percentil 95.</p>
+      <div class="services-grid">
+        <app-ops-service-card *ngFor="let service of services; trackBy: trackService"
+          [service]="service" [responsibility]="guide[service.service].responsibility" [concept]="guide[service.service].concept"
+          [highlightedNode]="highlightedNode" [chaosEnabled]="!!chaosToken.trim() && !!topology && !topologyError"
+          [busy]="chaosBusy" (chaos)="runChaos($event)"></app-ops-service-card>
+      </div>
+      <h2>Infraestructura</h2>
+      <div class="infra-grid">
+        <article><h3>Postgres</h3><p [class.success]="health(topology?.infra?.postgres) === true" [class.failure]="health(topology?.infra?.postgres) === false">{{ healthLabel(topology?.infra?.postgres) }}</p></article>
+        <article><h3>Redis</h3><p [class.success]="health(topology?.infra?.redis) === true" [class.failure]="health(topology?.infra?.redis) === false">{{ healthLabel(topology?.infra?.redis) }}</p></article>
+        <article><h3>RabbitMQ</h3><p [class.success]="health(topology?.infra?.rabbitmq) === true" [class.failure]="health(topology?.infra?.rabbitmq) === false">{{ healthLabel(topology?.infra?.rabbitmq) }}</p>
+          <p>Cola <code>cocina.pedidos</code>: <strong>{{ topology?.infra?.rabbitmq?.colaCocina ?? '—' }}</strong> pedidos</p></article>
+      </div>
+    </section>
+
+    <div class="details-grid">
+      <app-ops-timeline [entries]="entries"></app-ops-timeline>
+      <app-ops-invariants [result]="invariants" [loading]="invariantLoading" [error]="invariantError"
+        [checkedAt]="invariantCheckedAt" (verify)="verifyInvariants()"></app-ops-invariants>
+    </div>
+  </main>
+</ion-content>

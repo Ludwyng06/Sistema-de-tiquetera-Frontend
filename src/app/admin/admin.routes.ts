@@ -2,6 +2,11 @@ import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
+    path: 'operaciones',
+    data: { roles: ['admin'] },
+    loadComponent: () => import('./operaciones/operaciones.page').then(m => m.OperacionesPage)
+  },
+  {
     path: 'config-precios-comidas',
     loadComponent: () => import('./config-precios-comidas/admin-config-precios-comidas.component').then(m => m.AdminConfigPreciosComidasComponent)
   },
