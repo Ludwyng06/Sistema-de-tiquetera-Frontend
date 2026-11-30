@@ -1,16 +1,17 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="rt-header">
+  <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-button (click)="volver()">
+      <ion-button (click)="volver()" class="rt-btn rt-btn--primary" aria-label="Volver">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Reportes</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="cargarDatos()">
+      <ion-button (click)="cargarDatos()" class="rt-btn rt-btn--primary" aria-label="Actualizar datos">
         <ion-icon slot="icon-only" name="refresh"></ion-icon>
       </ion-button>
     </ion-buttons>
+    <app-admin-session slot="end"></app-admin-session>
   </ion-toolbar>
 </ion-header>
 
@@ -30,7 +31,7 @@
 
   <!-- Selector de fecha -->
   <div class="date-selector">
-    <ion-card>
+    <ion-card class="rt-card">
       <ion-card-content>
         <ion-item>
           <ion-label>Fecha del Reporte</ion-label>
@@ -71,7 +72,9 @@
   </ion-segment>
 
   <!-- Loading indicator -->
-  <div *ngIf="loading" class="loading-container">
+  <div *ngIf="loading" class="loading-container rt-admin-loading">
+    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
+    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
     <ion-spinner></ion-spinner>
     <p>Cargando datos...</p>
   </div>
@@ -80,7 +83,7 @@
     <!-- Sección de Resumen -->
     <div *ngIf="!loading && !errorMessage && segmento === 'resumen'">
       <!-- Card Principal de Resumen -->
-      <ion-card class="summary-card">
+      <ion-card class="summary-card rt-card">
         <ion-card-header>
           <ion-card-subtitle>{{ resumenDiario.fecha }}</ion-card-subtitle>
           <ion-card-title>Resumen de Ventas</ion-card-title>
@@ -88,7 +91,7 @@
         <ion-card-content>
           <!-- Total Principal -->
           <div class="total-box">
-            <div class="total-label">💰 Ingresos Totales</div>
+            <div class="total-label">Ingresos Totales</div>
             <div class="total-value">{{ formatCurrency(resumenDiario.ingresos.total) }}</div>
           </div>
           
@@ -96,15 +99,15 @@
           <ion-grid>
             <ion-row>
               <ion-col size="6" size-md="5" offset-md="1">
-                <div class="metric-box efectivo-box">
-                  <div class="metric-label">💵 Efectivo</div>
-                  <div class="metric-value">{{ formatCurrency(resumenDiario.ingresos.efectivo) }}</div>
+                <div class="rt-kpi metric-box efectivo-box">
+                  <div class="metric-label rt-kpi__label">Efectivo</div>
+                  <div class="metric-value rt-kpi__value">{{ formatCurrency(resumenDiario.ingresos.efectivo) }}</div>
                 </div>
               </ion-col>
               <ion-col size="6" size-md="5">
-                <div class="metric-box tiquetera-box">
-                  <div class="metric-label">🎫 Tiquetera</div>
-                  <div class="metric-value">{{ formatCurrency(resumenDiario.ingresos.tiquetera) }}</div>
+                <div class="rt-kpi metric-box tiquetera-box">
+                  <div class="metric-label rt-kpi__label">Tiquetera</div>
+                  <div class="metric-value rt-kpi__value">{{ formatCurrency(resumenDiario.ingresos.tiquetera) }}</div>
                 </div>
               </ion-col>
             </ion-row>
@@ -113,24 +116,24 @@
       </ion-card>
 
       <!-- Estadísticas de Órdenes -->
-      <ion-card class="orders-stats-card">
+      <ion-card class="orders-stats-card rt-card">
         <ion-card-header>
-          <ion-card-title>📊 Estadísticas de Órdenes</ion-card-title>
+          <ion-card-title>Estadísticas de Órdenes</ion-card-title>
           <ion-card-subtitle>Análisis del rendimiento diario</ion-card-subtitle>
         </ion-card-header>
         <ion-card-content>
           <ion-grid>
             <ion-row>
               <ion-col size="6">
-                <div class="metric-box orders-box">
-                  <div class="metric-label">📋 Total Órdenes</div>
-                  <div class="metric-value">{{ resumenDiario.ordenes.cantidad }}</div>
+                <div class="rt-kpi metric-box orders-box">
+                  <div class="metric-label rt-kpi__label">Total Órdenes</div>
+                  <div class="metric-value rt-kpi__value">{{ resumenDiario.ordenes.cantidad }}</div>
                 </div>
               </ion-col>
               <ion-col size="6">
-                <div class="metric-box average-box">
-                  <div class="metric-label">📈 Valor Promedio</div>
-                  <div class="metric-value">{{ formatCurrency(resumenDiario.ordenes.promedio) }}</div>
+                <div class="rt-kpi metric-box average-box">
+                  <div class="metric-label rt-kpi__label">Valor Promedio</div>
+                  <div class="metric-value rt-kpi__value">{{ formatCurrency(resumenDiario.ordenes.promedio) }}</div>
                 </div>
               </ion-col>
             </ion-row>
@@ -139,14 +142,14 @@
       </ion-card>
 
       <!-- Clientes Atendidos -->
-      <ion-card class="clients-card">
+      <ion-card class="clients-card rt-card">
         <ion-card-header>
-          <ion-card-title>👥 Clientes Atendidos</ion-card-title>
+          <ion-card-title>Clientes Atendidos</ion-card-title>
           <ion-card-subtitle>Total de clientes servidos hoy</ion-card-subtitle>
         </ion-card-header>
         <ion-card-content>
           <div class="client-metric-box">
-            <div class="client-icon">👤</div>
+            <div class="client-icon"><ion-icon name="people-outline" aria-hidden="true"></ion-icon></div>
             <div class="client-info">
               <div class="client-label">Total Clientes</div>
               <div class="client-value">{{ totalClientes }}</div>
@@ -164,17 +167,17 @@
 
     <!-- Sección de Órdenes -->
     <div *ngIf="!loading && !errorMessage && segmento === 'ordenes'">
-      <ion-card class="ordenes-card">
+      <ion-card class="ordenes-card rt-card">
         <ion-card-header>
           <ion-card-title>Órdenes del Día</ion-card-title>
           <ion-card-subtitle>{{ ordenesDia.length }} órdenes encontradas</ion-card-subtitle>
         </ion-card-header>
         <ion-card-content>
-          <ion-list *ngIf="ordenesDia.length > 0">
+          <ion-list *ngIf="ordenesDia.length > 0" class="rt-table">
             <ion-item *ngFor="let orden of ordenesDia" class="order-item">
               <ion-label>
                 <h2>Orden #{{ orden.id.slice(-5) }}</h2>
-                <p>Estado: {{ getEstadoString(orden.estado) | titlecase }}</p>
+                <p><span class="rt-chip" [ngClass]="'rt-chip--' + getEstadoString(orden.estado).toLowerCase()">{{ getEstadoString(orden.estado) | titlecase }}</span></p>
                 <p *ngIf="orden.created_at">Hora: {{ orden.created_at | date:'short' }}</p>
               </ion-label>
               <ion-note slot="end" class="order-total">
@@ -182,7 +185,7 @@
               </ion-note>
             </ion-item>
           </ion-list>
-          <div *ngIf="ordenesDia.length === 0" class="empty-state">
+          <div *ngIf="ordenesDia.length === 0" class="empty-state rt-empty">
             <ion-icon name="receipt-outline" size="large"></ion-icon>
             <p>No hay órdenes para mostrar en la fecha seleccionada.</p>
           </div>
@@ -192,13 +195,13 @@
 
     <!-- Sección de Movimientos -->
     <div *ngIf="!loading && !errorMessage && segmento === 'movimientos'">
-      <ion-card class="movimientos-list-card">
+      <ion-card class="movimientos-list-card rt-card">
         <ion-card-header>
           <ion-card-title>Movimientos de Tiqueteras</ion-card-title>
           <ion-card-subtitle>{{ movimientosDia.length }} movimientos encontrados</ion-card-subtitle>
         </ion-card-header>
         <ion-card-content>
-          <ion-list *ngIf="movimientosDia.length > 0">
+          <ion-list *ngIf="movimientosDia.length > 0" class="rt-table">
             <ion-item *ngFor="let movimiento of movimientosDia" class="movement-item">
               <ion-label>
                 <h2>
@@ -222,7 +225,7 @@
             </ion-item>
           </ion-list>
           
-          <div *ngIf="movimientosDia.length === 0" class="empty-state">
+          <div *ngIf="movimientosDia.length === 0" class="empty-state rt-empty">
             <ion-icon name="card-outline" size="large"></ion-icon>
             <p>No hay movimientos de tiqueteras para mostrar en la fecha seleccionada.</p>
           </div>
@@ -232,38 +235,38 @@
 
     <!-- Sección de Estadísticas Adicionales (Nueva para Admin) -->
     <div *ngIf="!loading && !errorMessage && segmento === 'estadisticas'">
-      <ion-card class="estadisticas-card">
+      <ion-card class="estadisticas-card rt-card">
         <ion-card-header>
-          <ion-card-title>📊 Estadísticas Detalladas</ion-card-title>
+          <ion-card-title>Estadísticas Detalladas</ion-card-title>
           <ion-card-subtitle>Análisis por método de pago</ion-card-subtitle>
         </ion-card-header>
         <ion-card-content>
           <ion-grid>
             <ion-row>
               <ion-col size="6">
-                <div class="metric-box efectivo-stats-box">
-                  <div class="metric-label">💵 Órdenes por Efectivo</div>
-                  <div class="metric-value">{{ ordenesEfectivo }}</div>
+                <div class="rt-kpi metric-box efectivo-stats-box">
+                  <div class="metric-label rt-kpi__label">Órdenes por Efectivo</div>
+                  <div class="metric-value rt-kpi__value">{{ ordenesEfectivo }}</div>
                 </div>
               </ion-col>
               <ion-col size="6">
-                <div class="metric-box tiquetera-stats-box">
-                  <div class="metric-label">🎫 Órdenes por Tiquetera</div>
-                  <div class="metric-value">{{ ordenesTiquetera }}</div>
+                <div class="rt-kpi metric-box tiquetera-stats-box">
+                  <div class="metric-label rt-kpi__label">Órdenes por Tiquetera</div>
+                  <div class="metric-value rt-kpi__value">{{ ordenesTiquetera }}</div>
                 </div>
               </ion-col>
             </ion-row>
             <ion-row>
               <ion-col size="6">
-                <div class="metric-box efectivo-avg-box">
-                  <div class="metric-label">📈 Promedio por Efectivo</div>
-                  <div class="metric-value">{{ formatCurrency(promedioEfectivo) }}</div>
+                <div class="rt-kpi metric-box efectivo-avg-box">
+                  <div class="metric-label rt-kpi__label">Promedio por Efectivo</div>
+                  <div class="metric-value rt-kpi__value">{{ formatCurrency(promedioEfectivo) }}</div>
                 </div>
               </ion-col>
               <ion-col size="6">
-                <div class="metric-box tiquetera-avg-box">
-                  <div class="metric-label">📈 Promedio por Tiquetera</div>
-                  <div class="metric-value">{{ formatCurrency(promedioTiquetera) }}</div>
+                <div class="rt-kpi metric-box tiquetera-avg-box">
+                  <div class="metric-label rt-kpi__label">Promedio por Tiquetera</div>
+                  <div class="metric-value rt-kpi__value">{{ formatCurrency(promedioTiquetera) }}</div>
                 </div>
               </ion-col>
             </ion-row>
@@ -271,24 +274,24 @@
         </ion-card-content>
       </ion-card>
 
-      <ion-card class="movimientos-card">
+      <ion-card class="movimientos-card rt-card">
         <ion-card-header>
-          <ion-card-title>💳 Resumen de Movimientos</ion-card-title>
+          <ion-card-title>Resumen de Movimientos</ion-card-title>
           <ion-card-subtitle>Cargas y consumos de tiqueteras</ion-card-subtitle>
         </ion-card-header>
         <ion-card-content>
           <ion-grid>
             <ion-row>
               <ion-col size="6">
-                <div class="metric-box cargas">
-                  <div class="metric-label">⬆️ Total Cargas</div>
-                  <div class="metric-value">{{ totalCargas | number:'1.0-0' }} tickets</div>
+                <div class="rt-kpi metric-box cargas">
+                  <div class="metric-label rt-kpi__label">Total Cargas</div>
+                  <div class="metric-value rt-kpi__value">{{ totalCargas | number:'1.0-0' }} tickets</div>
                 </div>
               </ion-col>
               <ion-col size="6">
-                <div class="metric-box consumos">
-                  <div class="metric-label">⬇️ Total Consumos</div>
-                  <div class="metric-value">{{ totalConsumos | number:'1.0-0' }} tickets</div>
+                <div class="rt-kpi metric-box consumos">
+                  <div class="metric-label rt-kpi__label">Total Consumos</div>
+                  <div class="metric-value rt-kpi__value">{{ totalConsumos | number:'1.0-0' }} tickets</div>
                 </div>
               </ion-col>
             </ion-row>
@@ -300,7 +303,7 @@
 
   <!-- Botón para exportar reporte -->
   <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-    <ion-fab-button color="primary" (click)="exportarReporte()">
+    <ion-fab-button color="primary" (click)="exportarReporte()" aria-label="Exportar reporte">
       <ion-icon name="download-outline"></ion-icon>
     </ion-fab-button>
   </ion-fab>

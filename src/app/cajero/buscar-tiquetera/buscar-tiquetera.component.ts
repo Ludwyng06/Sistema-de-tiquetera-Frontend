@@ -1,3 +1,5 @@
+import { apiErrorMessage } from '../../services/api-feedback';
+import { RestaurantSessionComponent } from '../../mesero/restaurant-session.component';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule, ToastController } from '@ionic/angular';
@@ -11,12 +13,14 @@ import { AuthService } from '../../services/auth.service';
   templateUrl: './buscar-tiquetera.component.html',
   styleUrls: ['./buscar-tiquetera.component.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule, FormsModule]
+  imports: [RestaurantSessionComponent, CommonModule, IonicModule, FormsModule]
 })
 export class BuscarTiqueteraComponent {
   busqueda: string = '';
   resultados: Tiquetera[] = [];
   buscando = false;
+  errorMessage = '';
+  busquedaRealizada = false;
 
   constructor(
     private tiqueteraService: TiqueteraService,
@@ -26,6 +30,8 @@ export class BuscarTiqueteraComponent {
   ) { }
 
   buscarTiquetera() {
+    this.errorMessage = '';
+    this.busquedaRealizada = false;
     if (!this.busqueda.trim()) {
       this.resultados = [];
       this.buscando = false;
@@ -36,6 +42,7 @@ export class BuscarTiqueteraComponent {
     
     this.tiqueteraService.buscarTiqueteras(this.busqueda.trim()).subscribe({
       next: (data) => {
+        this.busquedaRealizada = true;
         this.resultados = data;
         if (data.length === 0) {
           this.presentToast('No se encontraron tiqueteras con ese criterio.');
@@ -43,17 +50,21 @@ export class BuscarTiqueteraComponent {
         this.buscando = false;
       },
       error: (err) => {
-        this.presentToast('Error al buscar tiqueteras. Intente de nuevo.');
+        this.errorMessage = apiErrorMessage(err, 'Error al buscar tiqueteras. Intente de nuevo.');
+        this.presentToast(this.errorMessage);
         this.buscando = false;
       }
     });
   }
 
   buscarPorCliente(clienteId: string) {
+    this.errorMessage = '';
+    this.busquedaRealizada = false;
     this.buscando = true;
     
     this.tiqueteraService.getTiqueterasByCliente(clienteId).subscribe({
       next: (data) => {
+        this.busquedaRealizada = true;
         this.resultados = data;
         if (data.length === 0) {
           this.presentToast('Este cliente no tiene tiqueteras activas.');
@@ -61,7 +72,8 @@ export class BuscarTiqueteraComponent {
         this.buscando = false;
       },
       error: (err) => {
-        this.presentToast('Error al buscar las tiqueteras del cliente.');
+        this.errorMessage = apiErrorMessage(err, 'Error al buscar las tiqueteras del cliente.');
+        this.presentToast(this.errorMessage);
         this.buscando = false;
       }
     });

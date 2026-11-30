@@ -1,17 +1,17 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="rt-header">
+  <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-button (click)="volver()" aria-label="Volver a pedidos activos">
+      <ion-button (click)="volver()" aria-label="Volver a pedidos activos" class="rt-btn rt-btn--ghost">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Detalle de Pedido</ion-title>
+  <app-restaurant-session slot="end" roleName="Mesero"></app-restaurant-session>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
-  <!-- Pull to refresh -->
-  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
     <ion-refresher-content
       pullingIcon="chevron-down-circle-outline"
       pullingText="Desliza para actualizar..."
@@ -19,26 +19,26 @@
       refreshingText="Actualizando pedido...">
     </ion-refresher-content>
   </ion-refresher>
+  <div class="rt-page">
+  <!-- Pull to refresh -->
+  
 
   <!-- Loading state -->
-  <div *ngIf="loading" class="ion-text-center ion-padding-top">
-    <ion-spinner name="crescent"></ion-spinner>
-    <p>Cargando detalle del pedido...</p>
-  </div>
+  <div *ngIf="loading" class="ion-text-center ion-padding-top workspace-loading" role="status" aria-label="Cargando información"><div class="rt-skeleton"></div><div class="rt-skeleton"></div></div>
 
   <!-- Error state -->
-  <div *ngIf="loadingError" class="ion-text-center ion-padding error-state">
+  <div *ngIf="loadingError" class="ion-text-center ion-padding error-state rt-empty">
     <ion-icon name="alert-circle-outline" class="error-icon"></ion-icon>
     <h3>Error</h3>
     <p>{{ loadingError }}</p>
-    <ion-button fill="outline" (click)="volver()">Volver</ion-button>
+    <ion-button fill="outline" (click)="volver()" class="rt-btn rt-btn--ghost" aria-label="Volver">Volver</ion-button>
   </div>
 
   <!-- Content -->
   <div *ngIf="!loading && !loadingError && orden" class="ion-padding">
     
     <!-- Header de la orden -->
-    <ion-card class="orden-header">
+    <ion-card class="orden-header rt-card">
       <ion-card-content>
         <div class="header-info">
           <div class="mesa-info">
@@ -48,7 +48,7 @@
               <p>{{ orden.mesa.zona }}</p>
             </div>
           </div>
-          <ion-chip [color]="getEstadoColor(orden.estado.nombre)" class="estado-chip">
+          <ion-chip class="estado-chip rt-chip" [ngClass]="'rt-chip--' + (orden.estado.nombre === 'abierta' ? 'pendiente' : orden.estado.nombre === 'cerrada' ? 'entregado' : orden.estado.nombre === 'servida' ? 'listo' : orden.estado.nombre === 'en preparacion' ? 'preparacion' : orden.estado.nombre.toLowerCase())">
             <ion-icon name="checkmark-circle-outline" *ngIf="orden.estado.nombre === 'abierta'"></ion-icon>
             {{ orden.estado.nombre | titlecase }}
           </ion-chip>
@@ -68,20 +68,20 @@
     </ion-card>
 
     <!-- Información del total -->
-    <ion-card class="total-card">
+    <ion-card class="total-card rt-card">
       <ion-card-content>
         <div class="total-info">
           <ion-icon name="cash-outline" class="total-icon"></ion-icon>
           <div class="total-content">
             <h3>Total de la Orden</h3>
-            <div class="total-amount">${{ toNumber(orden.total) | number:'1.0-0' }}</div>
+            <div class="total-amount">{{ toNumber(orden.total) | copCurrency }}</div>
           </div>
         </div>
       </ion-card-content>
     </ion-card>
 
     <!-- Lista de clientes -->
-    <ion-card class="clientes-card">
+    <ion-card class="clientes-card rt-card">
       <ion-card-header>
         <ion-card-title>
           <ion-icon name="people-outline"></ion-icon>
@@ -93,7 +93,7 @@
           <div class="cliente-header">
             <h4>Cliente {{ i + 1 }}: {{ getNombreCliente(cliente, i) }}</h4>
             <div class="subtotal-cliente">
-              <strong>Subtotal: ${{ getSubtotalCliente(cliente) | number:'1.0-0' }}</strong>
+              <strong>Subtotal: {{ getSubtotalCliente(cliente) | copCurrency }}</strong>
             </div>
           </div>
           
@@ -133,7 +133,7 @@
               <div class="producto-info">
                 <span class="producto-nombre">{{ producto.producto.nombre }}</span>
                 <span class="producto-cantidad">x{{ producto.cantidad }}</span>
-                <span class="producto-precio">${{ toNumber(producto.producto.precio) | number:'1.0-0' }}</span>
+                <span class="producto-precio">{{ toNumber(producto.producto.precio) | copCurrency }}</span>
               </div>
             </div>
           </div>
@@ -144,7 +144,7 @@
     </ion-card>
 
     <!-- Acciones del mesero -->
-    <ion-card class="acciones-card">
+    <ion-card class="acciones-card rt-card">
       <ion-card-header>
         <ion-card-title>Acciones</ion-card-title>
       </ion-card-header>
@@ -154,7 +154,7 @@
             expand="block" 
             fill="outline" 
             color="primary"
-            (click)="irAMesa()">
+            (click)="irAMesa()" class="rt-btn rt-btn--secondary">
             <ion-icon name="restaurant-outline" slot="start"></ion-icon>
             Ir a la Mesa
           </ion-button>
@@ -163,4 +163,7 @@
     </ion-card>
 
   </div>
+
+  </div>
+
 </ion-content> 

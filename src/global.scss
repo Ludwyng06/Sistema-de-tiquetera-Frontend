@@ -1,124 +1,111 @@
-/*
- * App Global CSS
- * ----------------------------------------------------------------------------
- * Put style rules here that you want to apply globally. These styles are for
- * the entire app and not just one component. Additionally, this file can be
- * used as an entry point to import other CSS/Sass files to be included in the
- * output CSS.
- * For more information on global stylesheets, visit the documentation:
- * https://ionicframework.com/docs/layout/global-stylesheets
- */
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/display.css';
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/float-elements.css';
+@import '@ionic/angular/css/text-alignment.css';
+@import '@ionic/angular/css/text-transformation.css';
+@import '@ionic/angular/css/flex-utils.css';
 
-/* Core CSS required for Ionic components to work properly */
-@import "@ionic/angular/css/core.css";
-
-/* Basic CSS for apps built with Ionic */
-@import "@ionic/angular/css/normalize.css";
-@import "@ionic/angular/css/structure.css";
-@import "@ionic/angular/css/typography.css";
-@import "@ionic/angular/css/display.css";
-
-/* Optional CSS utils that can be commented out */
-@import "@ionic/angular/css/padding.css";
-@import "@ionic/angular/css/float-elements.css";
-@import "@ionic/angular/css/text-alignment.css";
-@import "@ionic/angular/css/text-transformation.css";
-@import "@ionic/angular/css/flex-utils.css";
-
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
-
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
-
-/**
- * Estilos globales personalizados para la aplicación
- * -----------------------------------------------------
- */
-
-// FONDO NEGRO FORZADO GLOBALMENTE
-html, body {
-  background: #000000 !important;
+* { box-sizing: border-box; }
+html, body, ion-app, .ion-page { background: var(--rt-bg); color: var(--rt-text); }
+body { font-family: var(--ion-font-family); }
+h1, h2, h3, .rt-title { font-family: 'Playfair Display', Georgia, serif; letter-spacing: -.025em; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); }
+h2 { font-size: clamp(1.45rem, 3vw, 1.9rem); }
+p { line-height: 1.6; }
+a { color: var(--rt-primary-text); }
+.rt-text-primary { color: var(--rt-primary-text); }
+button, input, select, textarea { font: inherit; }
+button, a, ion-button, ion-tab-button { -webkit-tap-highlight-color: transparent; }
+:where(button, a, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid var(--rt-accent); outline-offset: 3px; }
+ion-content { --background: var(--rt-bg); --color: var(--rt-text); }
+ion-toolbar { --border-color: var(--rt-border); --min-height: 64px; }
+ion-title { font-weight: 600; }
+ion-list { background: transparent; }
+ion-item { --color: var(--rt-text); --border-color: var(--rt-border); }
+ion-card { color: var(--rt-text); border: 1px solid var(--rt-border); border-radius: var(--rt-radius); box-shadow: var(--rt-shadow); }
+ion-card-title { color: var(--rt-text); font-family: 'Playfair Display', Georgia, serif; }
+ion-card-subtitle, ion-note { color: var(--rt-muted); }
+ion-button { min-height: 44px; --border-radius: var(--rt-radius-sm); font-weight: 600; text-transform: none; letter-spacing: 0; --box-shadow: none; }
+ion-button::part(native):focus-visible { outline: 3px solid var(--rt-accent); outline-offset: -3px; }
+ion-input, ion-textarea, ion-select { --placeholder-color: var(--rt-muted); --placeholder-opacity: 1; }
+.rt-page { width: 100%; max-width: 1200px; margin-inline: auto; padding: 16px; min-width: 0; }
+.rt-card, .rt-kpi { padding: 24px; background: var(--rt-surface); border: 1px solid var(--rt-border); border-radius: var(--rt-radius); box-shadow: var(--rt-shadow); min-width: 0; }
+.rt-kpi__label { display: block; color: var(--rt-muted); font-size: .85rem; font-weight: 600; }
+.rt-kpi__value { display: block; margin-top: 8px; color: var(--rt-text); font-size: clamp(1.7rem, 4vw, 2.25rem); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.rt-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 10px 16px; border: 1px solid transparent; border-radius: var(--rt-radius-sm);
+  background: var(--rt-surface); color: var(--rt-text); font-weight: 600; text-decoration: none;
+  cursor: pointer; transition: background .18s, box-shadow .18s;
+  --border-radius: var(--rt-radius-sm); --box-shadow: none;
 }
-
-ion-app {
-  background: #000000 !important;
+.rt-btn:hover:not(:disabled) { box-shadow: 0 0 0 3px var(--rt-border); }
+.rt-btn:focus-visible { outline: 3px solid var(--rt-accent); outline-offset: 3px; }
+.rt-btn:disabled { opacity: .55; cursor: not-allowed; }
+.rt-btn--primary { background: var(--rt-primary); color: #fff; --background: var(--rt-primary); --color: #fff; }
+.rt-btn--primary:hover:not(:disabled) { background: var(--rt-primary-dark); }
+.rt-btn--secondary { background: var(--rt-accent); color: #2B2B2B; --background: var(--rt-accent); --color: #2B2B2B; }
+.rt-btn--danger { background: #B3261E; color: #fff; --background: #B3261E; --color: #fff; }
+.rt-btn--ghost { background: transparent; color: var(--rt-primary-text); border-color: var(--rt-primary-text); --background: transparent; --color: var(--rt-primary-text); }
+ion-button.rt-btn { padding: 0; border: 0; background: transparent; }
+ion-button.rt-btn--primary { --background-hover: var(--rt-primary-dark); --background-focused: var(--rt-primary-dark); }
+ion-button.rt-btn--ghost { --border-width: 1px; --border-style: solid; --border-color: var(--rt-primary-text); }
+ion-button.rt-btn--secondary[fill='outline'], ion-button.rt-btn--secondary[fill='clear'] {
+  --background: transparent; --color: var(--rt-primary-text); --border-color: var(--rt-primary-text); --ion-color-base: var(--rt-primary-text);
 }
-
-.ion-page {
-  background: #000000 !important;
+.rt-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 6px 12px; border-radius: 999px; font-size: .75rem; font-weight: 700; line-height: 1.4; background: var(--rt-border); color: var(--rt-text); }
+.rt-chip--pendiente { background: #FFF0CF; color: #74500C; }
+.rt-chip--preparacion { background: #E5EFF9; color: #244F77; }
+.rt-chip--listo, .rt-chip--confirmada { background: #E2F2E8; color: #25643F; }
+.rt-chip--entregado, .rt-chip--pagada { background: #EEE8E1; color: #51473F; }
+.rt-chip--cancelada { background: #FCE7E5; color: #9C231C; }
+.rt-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 16px 24px; background: var(--rt-surface); border-bottom: 1px solid var(--rt-border); }
+.rt-header h1, .rt-header h2 { margin: 0; }
+.rt-header__user { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-size: .875rem; color: var(--rt-muted); }
+.rt-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 200px; padding: 32px 16px; text-align: center; color: var(--rt-muted); }
+.rt-empty ion-icon { font-size: 40px; color: var(--rt-accent); }
+.rt-empty h2, .rt-empty h3, .rt-empty p { margin: 0; }
+.rt-skeleton { min-height: 20px; border-radius: var(--rt-radius-sm); background: linear-gradient(90deg, var(--rt-border) 25%, var(--rt-surface) 50%, var(--rt-border) 75%); background-size: 200% 100%; animation: rt-shimmer 1.5s ease-in-out infinite; }
+.rt-table { width: 100%; border-collapse: collapse; background: var(--rt-surface); font-size: .875rem; }
+.rt-table th, .rt-table td { padding: 16px; text-align: left; border-bottom: 1px solid var(--rt-border); overflow-wrap: anywhere; }
+.rt-table th { color: var(--rt-muted); font-size: .75rem; font-weight: 600; background: var(--rt-bg); }
+.rt-table tbody tr:hover { background: var(--rt-bg); }
+.rt-table ion-item { --min-height: 64px; }
+@keyframes rt-shimmer { to { background-position: -200% 0; } }
+@media (min-width: 768px) { .rt-page { padding: 24px; } }
+@media (max-width: 600px) {
+  .rt-card, .rt-kpi { padding: 16px; }
+  .rt-header { padding: 16px; }
+  table.rt-table { table-layout: fixed; }
+  .rt-table th, .rt-table td { padding: 10px 6px; font-size: .75rem; }
 }
-
-ion-content {
-  --background: #000000 !important;
-  background: #000000 !important;
-}
-
-// Selectores más específicos para forzar fondo negro
-ion-content::part(scroll) {
-  background: #000000 !important;
-}
-
-ion-content .scroll-content {
-  background: #000000 !important;
-}
-
-ion-content .inner-scroll {
-  background: #000000 !important;
-}
-
-// FORZAR FONDO NEGRO EN ION-LIST (causa común del fondo gris)
-ion-list {
-  background: #000000 !important;
-  --background: #000000 !important;
-  --ion-item-background: transparent !important;
-}
-
-ion-item {
-  --background: transparent !important;
-  background: transparent !important;
-}
-
-// Para la página específica de lista de órdenes
-app-lista-ordenes {
-  background: #000000 !important;
-  
-  .ion-page {
-    background: #000000 !important;
+@media (prefers-reduced-motion: reduce) { .rt-skeleton { animation: none; } .rt-btn { transition: none; } }
+@media (prefers-color-scheme: dark) {
+  // These presentation overrides must outrank Angular's component-scoped wine text.
+  .rt-page .eyebrow, .rt-kpi__eyebrow, .rt-kpi ion-icon, .action-card ion-icon,
+  .action-link, .wallet-link, .nav-card .nav-link, .nav-card ion-icon,
+  .empty-state ion-icon, .no-productos-data ion-icon, .cliente-avatar,
+  .comida-precio, .price-display, .date-icon, .summary-icon,
+  .account-action ion-icon, .cliente-header > ion-icon, .cliente-info-text,
+  .mesa-icon, .total-icon, app-ops-timeline time, app-admin-session button {
+    color: var(--rt-primary-text) !important;
   }
-  
-  ion-content {
-    --background: #000000 !important;
-    background: #000000 !important;
+  ion-button.rt-btn--ghost,
+  ion-button.rt-btn--secondary[fill='outline'], ion-button.rt-btn--secondary[fill='clear'],
+  ion-toolbar ion-button:not(.rt-btn--primary):not(.rt-btn--secondary):not(.rt-btn--danger):not([color='danger']),
+  ion-back-button {
+    --color: var(--rt-primary-text) !important;
   }
-  
-  ion-list {
-    background: #000000 !important;
-    --background: #000000 !important;
+  ion-button[fill='outline']:not(.rt-btn--primary):not(.rt-btn--danger) {
+    --color: var(--rt-primary-text); --border-color: var(--rt-primary-text); --ion-color-base: var(--rt-primary-text);
   }
-}
-
-// Mejorar la apariencia de las tarjetas en tema oscuro
-ion-card {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-// Estilo para botones principales
-ion-button.button-fill-solid {
-  --border-radius: 8px;
-  font-weight: 600;
-}
-
-// Chips de estado más atractivos
-ion-chip {
-  --border-radius: 16px;
-  font-weight: 600;
-  font-size: 0.85rem;
+  ion-segment-button { --color-checked: var(--rt-primary-text) !important; }
+  ion-searchbar { --icon-color: var(--rt-primary-text) !important; }
+  .rt-btn--ghost, form ion-item:focus-within, .nav-card:hover, .wallet-card:hover, .legend-color {
+    border-color: var(--rt-primary-text) !important;
+  }
 }

@@ -155,28 +155,6 @@ export class AuthService {
       );
   }
 
-  // Para usuarios de prueba
-  async loginMockUser(userData: User): Promise<void> {
-    if (environment.production) {
-      throw new Error('El acceso de prueba no está disponible en producción');
-    }
-    const mockResponse = {
-      token: 'fake-token-for-development',
-      user: userData
-    };
-    
-    await this.storeAuthData(mockResponse);
-    this.currentUserSubject.next(userData);
-    
-    const toast = await this.toastCtrl.create({
-      message: 'Inicio de sesión exitoso',
-      duration: 2000,
-      position: 'bottom',
-      color: 'success'
-    });
-    toast.present();
-  }
-
   private async storeAuthData(response: { token: string, user: User }): Promise<void> {
     await this.whenReady();
     await this.storage.set('token', response.token);

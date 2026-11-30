@@ -1,3 +1,5 @@
+import { formatAdminCop } from '../admin-cop.pipe';
+import { AdminSessionComponent } from '../admin-session.component';
 import { apiErrorMessage } from '../../services/api-feedback';
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -13,7 +15,7 @@ import { TiqueteraService } from 'src/app/services/tiquetera.service';
   templateUrl: './tiquetera-crear.component.html',
   styleUrls: ['./tiquetera-crear.component.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule, ReactiveFormsModule]
+  imports: [AdminSessionComponent, CommonModule, IonicModule, ReactiveFormsModule]
 })
 export class TiqueteraCrearComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
@@ -76,7 +78,7 @@ export class TiqueteraCrearComponent implements OnInit {
     if (value === null || value === undefined || value === '') return '';
     const num = Number(value.toString().replace(/[^0-9]/g, ''));
     if (isNaN(num)) return '';
-    return '$ ' + num.toLocaleString('es-CO');
+    return formatAdminCop(num);
   }
 
   onPriceInput(event: any) {

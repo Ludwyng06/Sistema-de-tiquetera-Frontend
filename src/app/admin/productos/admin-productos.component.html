@@ -1,14 +1,15 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="rt-header">
+  <ion-toolbar>
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/admin"></ion-back-button>
     </ion-buttons>
     <ion-title>Gestión de Productos</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="recargar()">
+      <ion-button (click)="recargar()" class="rt-btn rt-btn--primary" aria-label="Actualizar datos">
         <ion-icon slot="icon-only" name="refresh"></ion-icon>
       </ion-button>
     </ion-buttons>
+    <app-admin-session slot="end"></app-admin-session>
   </ion-toolbar>
 </ion-header>
 
@@ -26,19 +27,21 @@
   </div>
 
   <!-- Loading indicator -->
-  <div *ngIf="loading" class="ion-text-center ion-padding">
+  <div *ngIf="loading" class="ion-text-center ion-padding rt-admin-loading">
+    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
+    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
     <ion-spinner></ion-spinner>
     <p>Cargando productos...</p>
   </div>
 
   <!-- Error state -->
   <div *ngIf="!loading && error" class="error-container">
-    <ion-card color="danger">
+    <ion-card color="danger" class="rt-card">
       <ion-card-content class="ion-text-center">
         <ion-icon name="alert-circle-outline" size="large"></ion-icon>
         <h3>Error al cargar productos</h3>
         <p>{{ error }}</p>
-        <ion-button fill="clear" color="light" (click)="recargar()">
+        <ion-button fill="clear" color="light" (click)="recargar()" class="rt-btn rt-btn--ghost">
           <ion-icon slot="start" name="refresh"></ion-icon>
           Reintentar
         </ion-button>
@@ -47,13 +50,13 @@
   </div>
 
   <!-- Mensaje de búsqueda sin resultados -->
-  <div *ngIf="!loading && searchTerm && filteredProductos.length === 0 && productos.length > 0" class="no-results-container">
-    <ion-card>
+  <div *ngIf="!loading && searchTerm && filteredProductos.length === 0 && productos.length > 0" class="no-results-container rt-empty">
+    <ion-card class="rt-card">
       <ion-card-content class="ion-text-center">
         <ion-icon name="search-outline" size="large" color="medium"></ion-icon>
         <h3>No se encontraron productos</h3>
         <p>No hay productos que coincidan con "<strong>{{ searchTerm }}</strong>"</p>
-        <ion-button fill="clear" (click)="clearSearch()">
+        <ion-button fill="clear" (click)="clearSearch()" class="rt-btn rt-btn--ghost">
           <ion-icon slot="start" name="close-circle-outline"></ion-icon>
           Limpiar búsqueda
         </ion-button>
@@ -62,7 +65,7 @@
   </div>
 
   <!-- Lista de productos -->
-  <ion-list *ngIf="!loading && !error && filteredProductos.length > 0">
+  <ion-list *ngIf="!loading && !error && filteredProductos.length > 0" class="rt-table">
     <ion-item-sliding *ngFor="let producto of filteredProductos">
       <ion-item button (click)="goToProductoDetalle(producto.id)">
         <ion-label>
@@ -70,7 +73,7 @@
           <p>{{ producto.descripcion }}</p>
         </ion-label>
         <ion-note slot="end" color="primary">
-          $ {{ producto.precio | number:'1.0-0':'es-CO' }}
+          {{ producto.precio | adminCop }}
         </ion-note>
         <ion-icon slot="end" name="chevron-forward-outline" color="medium"></ion-icon>
       </ion-item>
@@ -81,23 +84,20 @@
       </ion-item-options>
     </ion-item-sliding>
 
-    <!-- Mensaje si no hay productos en general -->
-    <ion-item *ngIf="!loading && !error && productos.length === 0 && !searchTerm">
-      <ion-label class="ion-text-center">
-        <h2>No hay productos disponibles</h2>
-        <p>Agregue nuevos productos para comenzar</p>
-      </ion-label>
-    </ion-item>
   </ion-list>
 
   <!-- Botón flotante para agregar producto -->
+  <div *ngIf="!loading && !error && productos.length === 0 && !searchTerm" class="rt-empty">
+    <ion-icon name="fast-food-outline" aria-hidden="true"></ion-icon><h2>Aún no hay productos</h2><p>Agrega el primer producto para comenzar tu catálogo.</p>
+    <ion-button class="rt-btn rt-btn--primary" (click)="goToCreateProducto()">Crear producto</ion-button>
+  </div>
   <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-    <ion-fab-button (click)="goToCreateProducto()">
+    <ion-fab-button (click)="goToCreateProducto()" aria-label="Crear registro">
       <ion-icon name="add"></ion-icon>
     </ion-fab-button>
   </ion-fab>
 
-  <ion-card class="footer-card" button (click)="goToCategorias()">
+  <ion-card class="footer-card rt-card" button (click)="goToCategorias()">
     <ion-card-header>
       <ion-card-title>Gestionar Categorías</ion-card-title>
     </ion-card-header>

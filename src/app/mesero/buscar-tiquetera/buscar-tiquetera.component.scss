@@ -1,78 +1,8 @@
-.search-card {
-  margin-bottom: 1rem;
-  
-  .search-item {
-    --border-radius: 12px;
-    --background: #f8f9fa;
-    margin: 0.5rem 0;
-    
-    ion-input {
-      --padding-start: 1rem;
-    }
-  }
-}
+@use '../../mesero/restaurant-ui';
 
-.results-list {
-  .result-item {
-    --border-radius: 12px;
-    --background: #ffffff;
-    margin-bottom: 0.5rem;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    
-    &:hover {
-      --background: #f8f9fa;
-    }
-    
-    ion-label {
-      h2 {
-        font-weight: 600;
-        color: #2c3e50;
-        margin-bottom: 0.5rem;
-      }
-      
-      p {
-        font-size: 0.9rem;
-        color: #6c757d;
-        margin: 0.2rem 0;
-      }
-    }
-    
-    ion-chip {
-      font-size: 0.8rem;
-      font-weight: 500;
-    }
-  }
-}
-
-.info-card {
-  margin-top: 2rem;
-  text-align: center;
-  
-  ion-icon {
-    margin-bottom: 1rem;
-    opacity: 0.6;
-  }
-  
-  h3 {
-    color: #2c3e50;
-    margin-bottom: 0.5rem;
-    font-weight: 600;
-  }
-  
-  p {
-    color: #6c757d;
-    font-size: 0.9rem;
-    line-height: 1.5;
-  }
-}
-
-// Responsive
-@media (max-width: 768px) {
-  .search-card {
-    margin: 0 -0.5rem 1rem -0.5rem;
-  }
-  
-  .results-list .result-item {
-    margin: 0 -0.5rem 0.5rem -0.5rem;
-  }
-} 
+.search-card { margin-bottom: 24px; }
+.search-item { border: 1px solid var(--rt-border); border-radius: var(--rt-radius-sm); }
+.results-list { border: 1px solid var(--rt-border); border-radius: var(--rt-radius); overflow: hidden; }
+.result-item { --min-height: 88px; }
+.info-card { margin-top: 24px; }
+.info-card ion-card-content { padding: 32px 24px; color: var(--rt-muted); }

@@ -1,37 +1,39 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="rt-header">
+  <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-button (click)="volver()">
+      <ion-button (click)="volver()" class="rt-btn rt-btn--ghost" aria-label="Volver">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Órdenes Activas</ion-title>
+  <app-restaurant-session slot="end" roleName="Cajero"></app-restaurant-session>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="black-background">
-  <ion-refresher slot="fixed" (ionRefresh)="cargarOrdenes($event)">
+<ion-content>
+<ion-refresher slot="fixed" (ionRefresh)="cargarOrdenes($event)">
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
+  <div class="rt-page">
+  <div class="workspace-error" *ngIf="errorMessage && !isLoading" role="alert"><p>{{ errorMessage }}</p><ion-button class="rt-btn rt-btn--primary" (click)="cargarOrdenes()">Reintentar</ion-button></div>
+  
 
-  <div *ngIf="isLoading" class="ion-text-center ion-padding-top">
-    <ion-spinner name="crescent"></ion-spinner>
-  </div>
+  <div *ngIf="isLoading" class="ion-text-center ion-padding-top workspace-loading" role="status" aria-label="Cargando información"><div class="rt-skeleton"></div><div class="rt-skeleton"></div></div>
 
-  <div *ngIf="!isLoading && ordenes.length === 0" class="ion-text-center ion-padding">
+  <div *ngIf="!isLoading && !errorMessage && ordenes.length === 0" class="ion-text-center ion-padding rt-empty">
     <ion-icon name="receipt-outline" class="empty-icon"></ion-icon>
     <p>No hay órdenes activas en este momento.</p>
   </div>
 
-  <ion-list *ngIf="!isLoading && ordenes.length > 0" class="black-list">
-    <ion-card *ngFor="let orden of ordenes" (click)="verDetalle(orden.id)" button>
+  <ion-list *ngIf="!isLoading && !errorMessage && ordenes.length > 0" class="rt-table">
+    <ion-card *ngFor="let orden of ordenes" (click)="verDetalle(orden.id)" button class="rt-card order-row">
       <ion-card-header>
         <ion-card-title>
           <div class="mesa-info-row">
             <div class="mesa-left">
               <span class="mesa-title">Mesa {{ orden.mesa.nombre }} {{ orden.mesa.numero }}</span>
             </div>
-            <ion-chip color="secondary" size="small" class="zona-chip-aligned">
+            <ion-chip color="secondary" size="small" class="zona-chip-aligned rt-chip">
               <ion-label>{{ orden.mesa.zona }}</ion-label>
             </ion-chip>
           </div>
@@ -42,24 +44,27 @@
       </ion-card-header>
       <ion-card-content>
         <p>
-          <strong>Total:</strong> {{ orden.total | currency:'COP':'symbol':'1.0-0' }}
+          <strong>Total:</strong> {{ orden.total | copCurrency }}
         </p>
         <p>
           <strong>Clientes:</strong> {{ orden.clientes.length }}
         </p>
         <p *ngIf="orden.estado">
           <strong>Estado:</strong>
-          <ion-chip [color]="getColorForEstado(orden.estado.nombre)" class="status-chip">
+          <ion-chip class="status-chip rt-chip" [ngClass]="'rt-chip--' + (orden.estado.nombre === 'abierta' ? 'pendiente' : orden.estado.nombre === 'cerrada' ? 'entregado' : orden.estado.nombre === 'servida' ? 'listo' : orden.estado.nombre === 'en preparacion' ? 'preparacion' : orden.estado.nombre.toLowerCase())">
             <ion-label>{{ orden.estado.nombre | titlecase }}</ion-label>
           </ion-chip>
         </p>
-        <p *ngIf="!orden.estado" style="color: red;">
-          <strong>Estado:</strong> No disponible (Debug)
+        <p *ngIf="!orden.estado" class="text-danger">
+          <strong>Estado:</strong> Estado no disponible
         </p>
-        <ion-button fill="clear" size="small" slot="end" class="view-detail-button">
+        <ion-button fill="clear" size="small" slot="end" class="view-detail-button rt-btn rt-btn--ghost">
           Ver Detalle <ion-icon name="eye-outline" slot="end"></ion-icon>
         </ion-button>
       </ion-card-content>
     </ion-card>
   </ion-list>
+
+  </div>
+
 </ion-content>

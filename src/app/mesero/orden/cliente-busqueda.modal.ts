@@ -5,21 +5,25 @@ import { UserService, UserDTO } from '../../services/users.service';
 import { IonicModule } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { apiErrorMessage } from '../../services/api-feedback';
 
 @Component({
   selector: 'app-cliente-busqueda-modal',
   template: `
-    <ion-header>
-      <ion-toolbar color="primary">
+    <ion-header class="rt-header">
+      <ion-toolbar>
         <ion-title>Tiquetera</ion-title>
         <ion-buttons slot="end">
-          <ion-button (click)="cerrar()">
+          <ion-button class="rt-btn rt-btn--ghost" aria-label="Cerrar búsqueda de cliente" (click)="cerrar()">
             <ion-icon name="close"></ion-icon>
           </ion-button>
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
-    <ion-content class="ion-padding">
+    <ion-content>
+      <div class="rt-page">
+      <h2 class="rt-title">Asignar cliente</h2>
+      <p>Busca una tiquetera o elige el pago en efectivo.</p>
       <ion-item>
         <ion-label position="floating">Nombre completo</ion-label>
         <ion-input [(ngModel)]="busquedaNombre" (ionInput)="onNombreInput($event)"></ion-input>
@@ -28,20 +32,22 @@ import { FormsModule } from '@angular/forms';
         <ion-label position="floating">PIN</ion-label>
         <ion-input [(ngModel)]="busquedaPin" (ionInput)="onPinInput($event)"></ion-input>
       </ion-item>
-      <ion-list *ngIf="resultados.length > 0">
+      <ion-list class="rt-table" *ngIf="resultados.length > 0">
         <ion-item *ngFor="let cliente of resultados" (click)="seleccionar(cliente)" button>
           <ion-label>{{ cliente.pin ? cliente.pin + ' ' : '' }}{{ cliente.nombre }}</ion-label>
         </ion-item>
       </ion-list>
-      <ion-item *ngIf="mensajeError">
+      <ion-item *ngIf="mensajeError" role="alert">
         <ion-label color="danger">{{ mensajeError }}</ion-label>
       </ion-item>
       <div class="ion-padding-top ion-text-center">
-        <ion-button expand="block" color="primary" (click)="seleccionarEfectivo()">Efectivo</ion-button>
+        <ion-button class="rt-btn rt-btn--primary" expand="block" color="primary" (click)="seleccionarEfectivo()">Continuar con efectivo</ion-button>
+      </div>
       </div>
     </ion-content>
   `,
   standalone: true,
+  styleUrls: ['./cliente-busqueda.modal.scss'],
   imports: [IonicModule, CommonModule, FormsModule]
 })
 export class ClienteBusquedaModalComponent implements OnDestroy {
@@ -108,9 +114,9 @@ export class ClienteBusquedaModalComponent implements OnDestroy {
           this.mensajeError = 'No se encontraron clientes con ese nombre';
         }
       },
-      error: () => {
+      error: (error) => {
         this.resultados = [];
-        this.mensajeError = 'Error en la búsqueda';
+        this.mensajeError = apiErrorMessage(error, 'No se pudo buscar el cliente. Intenta de nuevo.');
       }
     });
   }
@@ -128,9 +134,9 @@ export class ClienteBusquedaModalComponent implements OnDestroy {
           this.mensajeError = 'No se encontró cliente con ese PIN';
         }
       },
-      error: () => {
+      error: (error) => {
         this.resultados = [];
-        this.mensajeError = 'Error en la búsqueda';
+        this.mensajeError = apiErrorMessage(error, 'No se pudo buscar el cliente. Intenta de nuevo.');
       }
     });
   }

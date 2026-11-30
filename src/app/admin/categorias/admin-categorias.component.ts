@@ -1,3 +1,4 @@
+import { AdminSessionComponent } from '../admin-session.component';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule, ToastController, AlertController } from '@ionic/angular';
@@ -13,7 +14,7 @@ import { add, refresh, createOutline, trashOutline, chevronForwardOutline, searc
   templateUrl: './admin-categorias.component.html',
   styleUrls: ['./admin-categorias.component.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule, FormsModule]
+  imports: [AdminSessionComponent, CommonModule, IonicModule, FormsModule]
 })
 export class AdminCategoriasComponent implements OnInit {
   categorias: Categoria[] = [];

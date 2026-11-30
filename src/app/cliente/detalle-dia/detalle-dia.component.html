@@ -1,16 +1,17 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="rt-header">
+  <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-button (click)="volver()">
+      <ion-button (click)="volver()" class="rt-btn rt-btn--ghost" aria-label="Volver">
         <ion-icon name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Detalle del Día</ion-title>
+  <app-restaurant-session slot="end" roleName="Cliente"></app-restaurant-session>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
-  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
     <ion-refresher-content
       pullingIcon="chevron-down-circle-outline"
       pullingText="Desliza para actualizar"
@@ -18,12 +19,11 @@
       refreshingText="Actualizando...">
     </ion-refresher-content>
   </ion-refresher>
+  <div class="rt-page">
+  
 
   <!-- Loading -->
-  <div *ngIf="loading" class="loading-container">
-    <ion-spinner name="circular"></ion-spinner>
-    <p>Cargando detalles...</p>
-  </div>
+  <div *ngIf="loading" class="loading-container workspace-loading" role="status" aria-label="Cargando información"><div class="rt-skeleton"></div><div class="rt-skeleton"></div></div>
 
   <!-- Content -->
   <div *ngIf="!loading" class="content-container">
@@ -41,33 +41,33 @@
 
     <!-- Summary Cards -->
     <div class="summary-grid" *ngIf="detallesDia">
-      <div class="summary-card tickets">
+      <div class="rt-kpi summary-card tickets">
         <div class="summary-icon">
           <ion-icon name="restaurant-outline"></ion-icon>
         </div>
         <div class="summary-info">
-          <div class="summary-number">{{ detallesDia.totalTickets }}</div>
-          <div class="summary-label">Tickets Usados</div>
+          <div class="summary-number rt-kpi__value">{{ detallesDia.totalTickets }}</div>
+          <div class="summary-label rt-kpi__label">Tickets Usados</div>
         </div>
       </div>
       
-      <div class="summary-card orders">
+      <div class="rt-kpi summary-card orders">
         <div class="summary-icon">
           <ion-icon name="list-outline"></ion-icon>
         </div>
         <div class="summary-info">
-          <div class="summary-number">{{ detallesDia.ordenes.length }}</div>
-          <div class="summary-label">Órdenes</div>
+          <div class="summary-number rt-kpi__value">{{ detallesDia.ordenes.length }}</div>
+          <div class="summary-label rt-kpi__label">Órdenes</div>
         </div>
       </div>
       
-      <div class="summary-card total">
+      <div class="rt-kpi summary-card total">
         <div class="summary-icon">
           <ion-icon name="cash-outline"></ion-icon>
         </div>
         <div class="summary-info">
-          <div class="summary-number">${{ toNumber(detallesDia.totalGastado) | number:'1.0-0' }}</div>
-          <div class="summary-label">Total</div>
+          <div class="summary-number rt-kpi__value">{{ toNumber(detallesDia.totalGastado) | copCurrency }}</div>
+          <div class="summary-label rt-kpi__label">Total</div>
         </div>
       </div>
     </div>
@@ -117,11 +117,11 @@
             <ion-icon name="cafe-outline"></ion-icon>
             Productos Adicionales
           </h4>
-          <div class="products-list">
+          <div class="products-list rt-table">
             <div class="product-item" *ngFor="let producto of ordenDetalle.clienteInfo.productos">
               <span class="product-name">{{ producto.producto?.nombre || 'Producto' }}</span>
               <span class="product-quantity">x{{ producto.cantidad }}</span>
-              <span class="product-price">${{ calcularPrecioProducto(producto.producto, producto.cantidad) | number:'1.0-0' }}</span>
+              <span class="product-price">{{ calcularPrecioProducto(producto.producto, producto.cantidad) | copCurrency }}</span>
             </div>
           </div>
         </div>
@@ -129,20 +129,23 @@
         <!-- Order Total -->
         <div class="order-total">
           <div class="total-label">Total del cliente:</div>
-          <div class="total-amount">${{ calcularSubtotalCliente(ordenDetalle.clienteInfo) | number:'1.0-0' }}</div>
+          <div class="total-amount">{{ calcularSubtotalCliente(ordenDetalle.clienteInfo) | copCurrency }}</div>
         </div>
       </div>
     </div>
 
     <!-- Empty State -->
-    <div class="empty-state" *ngIf="!detallesDia">
+    <div class="empty-state rt-empty" *ngIf="!detallesDia">
       <ion-icon name="calendar-outline"></ion-icon>
       <h3>Sin Consumos</h3>
       <p>No se encontraron tickets consumidos en esta fecha.</p>
-      <ion-button fill="outline" (click)="volver()">
+      <ion-button fill="outline" (click)="volver()" class="rt-btn rt-btn--ghost" aria-label="Volver">
         Volver al Historial
       </ion-button>
     </div>
 
   </div>
+
+  </div>
+
 </ion-content> 

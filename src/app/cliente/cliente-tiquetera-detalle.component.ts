@@ -1,3 +1,4 @@
+import { RestaurantSessionComponent } from '../mesero/restaurant-session.component';
 import { apiErrorMessage } from '../services/api-feedback';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -11,7 +12,7 @@ import { AuthService, User } from '../services/auth.service';
   templateUrl: './cliente-tiquetera-detalle.component.html',
   styleUrls: ['./cliente-tiquetera-detalle.component.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule]
+  imports: [RestaurantSessionComponent, CommonModule, IonicModule]
 })
 export class ClienteTiqueteraDetalleComponent implements OnInit {
   currentUser: User | null = null;

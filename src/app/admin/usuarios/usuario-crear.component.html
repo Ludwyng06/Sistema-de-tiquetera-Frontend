@@ -1,15 +1,16 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="rt-header">
+  <ion-toolbar>
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/admin/usuarios"></ion-back-button>
     </ion-buttons>
     <ion-title>Crear Usuario</ion-title>
+    <app-admin-session slot="end"></app-admin-session>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <div class="container">
-    <ion-card>
+    <ion-card class="rt-card">
       <ion-card-header>
         <ion-card-title>Nuevo Usuario</ion-card-title>
       </ion-card-header>
@@ -81,7 +82,7 @@
             expand="block" 
             color="primary" 
             [disabled]="!isFormValid() || loading"
-            class="create-button">
+            class="create-button rt-btn rt-btn--primary">
             <ion-icon name="person-add" slot="start"></ion-icon>
             {{ loading ? 'CREANDO...' : 'CREAR USUARIO' }}
           </ion-button>
@@ -89,7 +90,7 @@
       </ion-card-content>
     </ion-card>
 
-    <ion-card>
+    <ion-card class="rt-card">
       <ion-card-header>
         <ion-card-title>Información</ion-card-title>
       </ion-card-header>

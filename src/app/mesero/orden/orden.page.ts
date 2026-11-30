@@ -1,3 +1,4 @@
+import { RestaurantSessionComponent } from '../restaurant-session.component';
 import { apiErrorMessage, PendingMutation } from '../../services/api-feedback';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -45,7 +46,7 @@ type ClienteParaOrden = Partial<ClienteOrdenDto> & {
   templateUrl: './orden.page.html',
   styleUrls: ['./orden.page.scss'],
   standalone: true,
-  imports: [IonicModule, CommonModule, FormsModule]
+  imports: [RestaurantSessionComponent, IonicModule, CommonModule, FormsModule]
 })
 export class OrdenPage implements OnInit {
   mesaId: string = '';

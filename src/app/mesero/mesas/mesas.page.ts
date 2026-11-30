@@ -1,3 +1,4 @@
+import { RestaurantSessionComponent } from '../restaurant-session.component';
 import { apiErrorMessage } from '../../services/api-feedback';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -6,14 +7,14 @@ import { Router } from '@angular/router';
 import { MesaService, Mesa } from '../../services/mesa.service';
 import { AuthService, User } from '../../services/auth.service';
 import { addIcons } from 'ionicons';
-import { arrowBack } from 'ionicons/icons';
+import { arrowBack, restaurantOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-mesas',
   templateUrl: './mesas.page.html',
   styleUrls: ['./mesas.page.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule]
+  imports: [RestaurantSessionComponent, CommonModule, IonicModule]
 })
 export class MesasPage implements OnInit {
   mesas: Mesa[] = [];
@@ -26,7 +27,7 @@ export class MesasPage implements OnInit {
     private authService: AuthService,
     private router: Router
   ) {
-    addIcons({ arrowBack });
+    addIcons({ arrowBack, restaurantOutline });
   }
 
   ngOnInit() {

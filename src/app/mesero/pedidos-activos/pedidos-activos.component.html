@@ -1,17 +1,17 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="rt-header">
+  <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-button (click)="volver()" aria-label="Volver al dashboard">
+      <ion-button (click)="volver()" aria-label="Volver al dashboard" class="rt-btn rt-btn--ghost">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Mis Pedidos Activos</ion-title>
+  <app-restaurant-session slot="end" roleName="Mesero"></app-restaurant-session>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  <!-- Pull to refresh -->
-  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+<ion-content>
+<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
     <ion-refresher-content
       pullingIcon="chevron-down-circle-outline"
       pullingText="Desliza para actualizar..."
@@ -19,28 +19,29 @@
       refreshingText="Actualizando pedidos...">
     </ion-refresher-content>
   </ion-refresher>
+  <div class="rt-page">
+  <div class="workspace-error" *ngIf="errorMessage && !isLoading" role="alert"><p>{{ errorMessage }}</p><ion-button class="rt-btn rt-btn--primary" (click)="cargarOrdenes()">Reintentar</ion-button></div>
+  <!-- Pull to refresh -->
+  
 
   <!-- Loading state -->
-  <div *ngIf="isLoading" class="ion-text-center ion-padding-top">
-    <ion-spinner name="crescent"></ion-spinner>
-    <p>Cargando pedidos activos...</p>
-  </div>
+  <div *ngIf="isLoading" class="ion-text-center ion-padding-top workspace-loading" role="status" aria-label="Cargando información"><div class="rt-skeleton"></div><div class="rt-skeleton"></div></div>
 
   <!-- Empty state -->
-  <div *ngIf="!isLoading && ordenes.length === 0" class="ion-text-center ion-padding empty-state">
+  <div *ngIf="!isLoading && !errorMessage && ordenes.length === 0" class="ion-text-center ion-padding empty-state rt-empty">
     <ion-icon name="receipt-outline" class="empty-icon"></ion-icon>
     <h3>No hay pedidos activos</h3>
     <p>Cuando tengas órdenes abiertas aparecerán aquí.</p>
   </div>
 
   <!-- Orders list -->
-  <ion-list *ngIf="!isLoading && ordenes.length > 0">
-    <ion-card *ngFor="let orden of ordenes" (click)="verDetalle(orden.id)" button class="orden-card">
+  <ion-list *ngIf="!isLoading && !errorMessage && ordenes.length > 0" class="rt-table">
+    <ion-card *ngFor="let orden of ordenes" (click)="verDetalle(orden.id)" button class="orden-card rt-card order-row">
       <ion-card-header>
         <ion-card-title>
           <div class="orden-title">
             <span>Mesa {{ orden.mesa.numero }} - {{ orden.mesa.zona }}</span>
-            <ion-chip color="success" class="estado-chip">
+            <ion-chip class="estado-chip rt-chip" [ngClass]="'rt-chip--' + (orden.estado.nombre === 'abierta' ? 'pendiente' : orden.estado.nombre === 'cerrada' ? 'entregado' : orden.estado.nombre === 'servida' ? 'listo' : orden.estado.nombre === 'en preparacion' ? 'preparacion' : orden.estado.nombre.toLowerCase())">
               {{ orden.estado.nombre | titlecase }}
             </ion-chip>
           </div>
@@ -57,7 +58,7 @@
         <div class="orden-info">
           <div class="info-item">
             <ion-icon name="cash-outline"></ion-icon>
-            <strong>Total:</strong> ${{ (orden.total | number:'1.0-0') }}
+            <strong>Total:</strong> {{ orden.total | copCurrency }}
           </div>
           <div class="info-item">
             <ion-icon name="people-outline"></ion-icon>
@@ -67,7 +68,7 @@
         <ion-button 
           fill="clear" 
           size="small" 
-          class="view-detail-button" 
+          class="view-detail-button rt-btn rt-btn--ghost" 
           (click)="$event.stopPropagation(); verDetalle(orden.id)">
           Ver Detalle 
           <ion-icon name="eye-outline" slot="end"></ion-icon>
@@ -77,8 +78,8 @@
   </ion-list>
 
   <!-- Summary info -->
-  <div *ngIf="!isLoading && ordenes.length > 0" class="summary-info">
-    <ion-card color="light">
+  <div *ngIf="!isLoading && !errorMessage && ordenes.length > 0" class="summary-info">
+    <ion-card color="light" class="rt-card">
       <ion-card-content>
         <div class="summary-content">
           <ion-icon name="list-outline"></ion-icon>
@@ -87,4 +88,7 @@
       </ion-card-content>
     </ion-card>
   </div>
+
+  </div>
+
 </ion-content> 

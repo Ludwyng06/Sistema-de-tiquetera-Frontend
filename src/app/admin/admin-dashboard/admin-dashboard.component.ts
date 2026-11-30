@@ -1,3 +1,5 @@
+import { AdminCopPipe } from '../admin-cop.pipe';
+import { AdminSessionComponent } from '../admin-session.component';
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -31,7 +33,7 @@ interface DashboardMetrics {
   templateUrl: './admin-dashboard.component.html',
   styleUrls: ['./admin-dashboard.component.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule]
+  imports: [AdminCopPipe, AdminSessionComponent, CommonModule, IonicModule]
 })
 export class AdminDashboardComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);

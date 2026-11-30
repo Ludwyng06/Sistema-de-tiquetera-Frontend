@@ -1,1 +1,4 @@
-
+ion-tab-bar { border-top: 1px solid var(--rt-border); padding: 4px 8px; }
+ion-tab-button { min-height: 56px; font-weight: 600; --color: var(--rt-muted); --color-selected: var(--ion-tab-bar-color-selected); }
+ion-tab-button::part(native):focus-visible { outline: 2px solid var(--rt-accent); outline-offset: -2px; }
+ion-icon { font-size: 22px; }

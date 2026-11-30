@@ -1,3 +1,4 @@
+import { AdminSessionComponent } from '../admin-session.component';
 import { apiErrorMessage } from '../../services/api-feedback';
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, inject } from '@angular/core';
@@ -37,7 +38,7 @@ const SERVICE_GUIDE: Record<OpsServiceName, { responsibility: string; concept: s
 
 @Component({
   selector: 'app-operaciones', standalone: true,
-  imports: [CommonModule, FormsModule, IonicModule, OpsServiceCardComponent, OpsTimelineComponent, OpsInvariantsComponent],
+  imports: [AdminSessionComponent, CommonModule, FormsModule, IonicModule, OpsServiceCardComponent, OpsTimelineComponent, OpsInvariantsComponent],
   templateUrl: './operaciones.page.html', styleUrls: ['./operaciones.page.scss']
 })
 export class OperacionesPage {

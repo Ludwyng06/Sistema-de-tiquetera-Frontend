@@ -1,205 +1,69 @@
-<ion-header>
-  <ion-toolbar color="primary">
-    <ion-title>Panel de Administrador</ion-title>
+<ion-header class="rt-header">
+  <ion-toolbar>
+    <ion-title>Administración</ion-title>
     <ion-buttons slot="end">
-      <ion-button class="ion-hide-lg-up" (click)="openMenu()">
-        <ion-icon name="menu-outline"></ion-icon>
-      </ion-button>
-      <ion-button class="ion-hide-lg-down" (click)="logout()">
-        <ion-icon name="log-out" slot="start"></ion-icon>
-        Cerrar sesión
+      <ion-button fill="clear" (click)="openMenu()" aria-label="Abrir menú">
+        <ion-icon name="menu-outline" slot="icon-only"></ion-icon>
       </ion-button>
     </ion-buttons>
+    <app-admin-session slot="end"></app-admin-session>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
+<ion-content>
   <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
-    <ion-refresher-content
-      pullingIcon="arrow-down"
-      refreshingSpinner="circles"
-      pullingText="Desliza para refrescar"
-      refreshingText="Actualizando...">
-    </ion-refresher-content>
+    <ion-refresher-content pullingText="Desliza para actualizar" refreshingText="Actualizando…"></ion-refresher-content>
   </ion-refresher>
-
-  <div class="user-greeting">
-    <h2>¡Te damos la bienvenida, {{ capitalizeName(currentUser?.nombre) || 'Administrador' }}!</h2>
-  </div>
-
-  <!-- Skeleton loader cuando está cargando -->
-  <div *ngIf="loading">
-    <ion-skeleton-text animated style="width: 100%; height: 120px; margin-bottom: 16px;"></ion-skeleton-text>
-    <ion-skeleton-text animated style="width: 100%; height: 120px; margin-bottom: 16px;"></ion-skeleton-text>
-    <ion-skeleton-text animated style="width: 100%; height: 120px;"></ion-skeleton-text>
-  </div>
-
-  <!-- Título principal mejorado -->
-  <div class="dashboard-title">
-    <ion-icon name="stats-chart-outline"></ion-icon>
-    <span>Resumen del Día</span>
-    <span class="dashboard-title-date">- {{ fechaResumen | date: 'dd MMM yyyy' }}</span>
-  </div>
-
-  <!-- Card de resumen principal restaurado -->
-  <div class="resumen-card">
-    <div class="resumen-metrics">
-      <div class="resumen-metric resumen-total">
-        <div class="metric-icon">
-          <ion-icon name="card-outline"></ion-icon>
-        </div>
-        <div class="metric-content">
-          <div class="resumen-label">INGRESOS&nbsp;TOTALES</div>
-          <div class="resumen-value">${{ ingresosTotales | number:'1.0-0' }}</div>
-          <div class="resumen-desc">Efectivo + Tiqueteras</div>
-        </div>
+  <main class="dashboard rt-page">
+    <header class="welcome">
+      <div><p class="eyebrow">RESTAURANTE · ADMINISTRACIÓN</p>
+        <h1>Tu operación, de un vistazo</h1>
+        <p>Hola, {{ capitalizeName(currentUser?.nombre) || 'Administrador' }}. Este es el resumen de hoy.</p>
       </div>
-      <div class="resumen-metric resumen-efectivo">
-        <div class="metric-icon">
-          <ion-icon name="cash-outline"></ion-icon>
+      <span class="date-label">{{ fechaResumen | date:'dd MMM yyyy' }}</span>
+    </header>
+
+    <section *ngIf="loading" class="kpi-grid" aria-label="Cargando resumen" aria-busy="true">
+      <div *ngFor="let item of [1, 2, 3, 4]" class="rt-card"><ion-skeleton-text animated class="rt-skeleton"></ion-skeleton-text><ion-skeleton-text animated class="rt-skeleton"></ion-skeleton-text></div>
+    </section>
+    <section *ngIf="!loading" class="kpi-grid" aria-label="Indicadores del día">
+      <article class="rt-kpi"><span class="rt-kpi__label">Ingresos totales</span><strong class="rt-kpi__value">{{ ingresosTotales | adminCop }}</strong><small>Efectivo + venta de tiqueteras</small></article>
+      <article class="rt-kpi"><span class="rt-kpi__label">Efectivo</span><strong class="rt-kpi__value">{{ ingresosEfectivo | adminCop }}</strong><small>{{ porcentajeEfectivo }}% del total</small></article>
+      <article class="rt-kpi"><span class="rt-kpi__label">Venta de tiqueteras</span><strong class="rt-kpi__value">{{ ingresosTiqueteras | adminCop }}</strong><small>{{ porcentajeTiqueteras }}% del total</small></article>
+      <article class="rt-kpi"><span class="rt-kpi__label">Órdenes del día</span><strong class="rt-kpi__value">{{ totalOrdenes }}</strong><small>Promedio {{ promedioOrden | adminCop }}</small></article>
+    </section>
+
+    <div *ngIf="!loading" class="overview-grid">
+      <section class="rt-card" aria-labelledby="floor-title">
+        <p class="eyebrow">SERVICIO DE HOY</p><h2 id="floor-title">En el salón</h2>
+        <div class="floor-stats">
+          <div><strong>{{ clientesAtendidos }}</strong><span>Clientes atendidos</span></div>
+          <div><strong>{{ mesasDisponibles }} <small>/ {{ totalMesas }}</small></strong><span>Mesas disponibles</span></div>
         </div>
-        <div class="metric-content">
-          <div class="resumen-label">EFECTIVO</div>
-          <div class="resumen-value">${{ ingresosEfectivo | number:'1.0-0' }}</div>
-          <div class="resumen-desc">{{ porcentajeEfectivo }}% del total</div>
-        </div>
-      </div>
-      <div class="resumen-metric resumen-tiquetera">
-        <div class="metric-icon">
-          <ion-icon name="ticket-outline"></ion-icon>
-        </div>
-        <div class="metric-content">
-          <div class="resumen-label">TIQUETERAS</div>
-          <div class="resumen-value">${{ ingresosTiqueteras | number:'1.0-0' }}</div>
-          <div class="resumen-desc">{{ porcentajeTiqueteras }}% del total</div>
-        </div>
-      </div>
-      <div class="resumen-metric resumen-ordenes">
-        <div class="metric-icon">
-          <ion-icon name="receipt-outline"></ion-icon>
-        </div>
-        <div class="metric-content">
-          <div class="resumen-label">ÓRDENES</div>
-          <div class="resumen-value">{{ totalOrdenes }}</div>
-          <div class="resumen-desc">Promedio: ${{ promedioOrden | number:'1.0-0' }}</div>
-        </div>
-      </div>
+        <div class="floor-footer"><span class="rt-chip rt-chip--confirmada">{{ mesasDisponibles }} disponibles</span><span class="rt-chip rt-chip--pendiente">{{ mesasOcupadas }} ocupadas</span></div>
+      </section>
+      <section class="rt-card" aria-labelledby="top-title">
+        <p class="eyebrow">PREFERIDOS DEL DÍA</p><h2 id="top-title">Productos más vendidos</h2>
+        <ol class="top-products rt-table" *ngIf="metrics.productosMasVendidos.length">
+          <li *ngFor="let producto of metrics.productosMasVendidos; let i = index"><span class="rank">{{ i + 1 }}</span><strong>{{ producto.nombre }}</strong><span class="rt-chip">{{ producto.cantidad }} unid.</span></li>
+        </ol>
+        <div *ngIf="!metrics.productosMasVendidos.length" class="rt-empty"><ion-icon name="fast-food-outline" aria-hidden="true"></ion-icon><p>Aún no hay ventas de productos para mostrar.</p></div>
+      </section>
     </div>
-  </div>
 
-  <!-- Cards secundarios: clientes atendidos y mesas disponibles -->
-  <div style="display: flex; gap: 2rem; margin-top: 1.5rem;">
-    <div class="clientes-card" style="flex:1; text-align:center; padding: 1.5rem 0;">
-      <div class="ion-text-center">CLIENTES ATENDIDOS</div>
-      <div class="clientes-value">{{ clientesAtendidos }}</div>
-      <div class="clientes-desc">Hoy</div>
-    </div>
-    <div class="clientes-card" style="flex:1; text-align:center; padding: 1.5rem 0;">
-      <div class="ion-text-center">MESAS DISPONIBLES</div>
-      <div class="clientes-value">{{ mesasDisponibles }}</div>
-      <div class="clientes-desc">De {{ totalMesas }} totales</div>
-    </div>
-  </div>
-
-  <!-- Métricas del Dashboard -->
-  <ion-grid *ngIf="!loading">
-    <ion-row>
-      <!-- Productos más vendidos -->
-      <ion-col size="12">
-        <ion-card class="productos-mas-vendidos-card">
-          <ion-card-header>
-            <div class="ion-text-center productos-title">PRODUCTOS MÁS VENDIDOS</div>
-          </ion-card-header>
-          <ion-card-content>
-            <ion-list lines="none">
-              <ion-item *ngFor="let producto of metrics.productosMasVendidos; let i = index">
-                <ion-label>
-                  <h3>{{ i + 1 }}. {{ producto.nombre }}</h3>
-                </ion-label>
-                <ion-badge slot="end" color="primary">{{ producto.cantidad }} unid.</ion-badge>
-              </ion-item>
-
-              <div *ngIf="metrics.productosMasVendidos.length === 0" class="no-productos-data">
-                <ion-icon name="basket-outline"></ion-icon>
-                <p>No hay datos disponibles</p>
-              </div>
-            </ion-list>
-          </ion-card-content>
-        </ion-card>
-      </ion-col>
-
-      <!-- Navegación a secciones -->
-    </ion-row>
-  </ion-grid>
-
-  <!-- Nueva sección de Navegación con Grid Uniforme -->
-  <div class="section-title">
-    <h3>Administración</h3>
-  </div>
-  
-  <div class="navigation-grid">
-    <!-- Card de Configuración de Precios -->
-    <ion-card button="true" class="nav-card" (click)="navigateToSection('config-precios-comidas')">
-      <div class="nav-card-content">
-        <ion-icon name="settings-outline"></ion-icon>
-        <ion-card-title>Configuración de Precios</ion-card-title>
-        <p>Ajustar el precio base y porcentajes.</p>
-      </div>
-    </ion-card>
-
-    <!-- Card de Mesas -->
-    <ion-card button="true" class="nav-card" (click)="navigateToSection('mesas')">
-      <div class="nav-card-content">
-        <ion-icon name="restaurant-outline"></ion-icon>
-        <ion-card-title>Mesas</ion-card-title>
-        <p>Gestionar mesas y ver estado.</p>
-      </div>
-    </ion-card>
-
-    <!-- Card de Productos -->
-    <ion-card button="true" class="nav-card" (click)="navigateToSection('productos')">
-      <div class="nav-card-content">
-        <ion-icon name="fast-food-outline"></ion-icon>
-        <ion-card-title>Productos</ion-card-title>
-        <p>Administrar menú y precios.</p>
-      </div>
-    </ion-card>
-
-    <!-- Card de Clientes -->
-    <ion-card button="true" class="nav-card" (click)="navigateToSection('clientes')">
-      <div class="nav-card-content">
-        <ion-icon name="people-outline"></ion-icon>
-        <ion-card-title>Clientes</ion-card-title>
-        <p>Gestionar clientes y usuarios.</p>
-      </div>
-    </ion-card>
-
-    <!-- Card de Tiqueteras -->
-    <ion-card button="true" class="nav-card" (click)="navigateToSection('tiqueteras')">
-      <div class="nav-card-content">
-        <ion-icon name="ticket-outline"></ion-icon>
-        <ion-card-title>Tiqueteras</ion-card-title>
-        <p>Gestionar cargas y consumos.</p>
-      </div>
-    </ion-card>
-
-    <!-- Card de Reportes -->
-    <ion-card button="true" class="nav-card" (click)="navigateToSection('reportes')">
-      <div class="nav-card-content">
-        <ion-icon name="bar-chart-outline"></ion-icon>
-        <ion-card-title>Reportes</ion-card-title>
-        <p>Ver reportes de ventas y actividad.</p>
-      </div>
-    </ion-card>
-
-    <!-- Card de Comidas -->
-    <ion-card button="true" class="nav-card" (click)="irAGestionComidas()">
-      <div class="nav-card-content">
-        <ion-icon name="fast-food-outline"></ion-icon>
-        <ion-card-title>Comidas</ion-card-title>
-        <p>Gestionar comidas registradas.</p>
-      </div>
-    </ion-card>
-  </div>
-
+    <section aria-labelledby="management-title">
+      <div class="section-heading"><div><p class="eyebrow">TODO EN SU LUGAR</p><h2 id="management-title">Gestiona tu restaurante</h2></div></div>
+      <nav class="navigation-grid" aria-label="Secciones de administración">
+        <button class="nav-card rt-card" type="button" (click)="navigateToSection('mesas')"><ion-icon name="restaurant-outline" aria-hidden="true"></ion-icon><strong>Mesas</strong><span>Distribución y disponibilidad del salón.</span><span class="nav-link">Gestionar mesas →</span></button>
+        <button class="nav-card rt-card" type="button" (click)="irAGestionComidas()"><ion-icon name="fast-food-outline" aria-hidden="true"></ion-icon><strong>Comidas</strong><span>Platos, descripciones y tipos de comida.</span><span class="nav-link">Ver comidas →</span></button>
+        <button class="nav-card rt-card" type="button" (click)="navigateToSection('productos')"><ion-icon name="fast-food-outline" aria-hidden="true"></ion-icon><strong>Productos</strong><span>Catálogo, categorías y precios de venta.</span><span class="nav-link">Ver catálogo →</span></button>
+        <button class="nav-card rt-card" type="button" (click)="navigateToSection('clientes')"><ion-icon name="people-outline" aria-hidden="true"></ion-icon><strong>Clientes</strong><span>Información y actividad de tus clientes.</span><span class="nav-link">Ver clientes →</span></button>
+        <button class="nav-card rt-card" type="button" (click)="navigateToSection('tiqueteras')"><ion-icon name="ticket-outline" aria-hidden="true"></ion-icon><strong>Tiqueteras</strong><span>Saldos, cargas y consumos de tickets.</span><span class="nav-link">Gestionar tiqueteras →</span></button>
+        <button class="nav-card rt-card" type="button" (click)="navigateToSection('reportes')"><ion-icon name="cash-outline" aria-hidden="true"></ion-icon><strong>Reportes</strong><span>Ventas, movimientos y resumen diario.</span><span class="nav-link">Consultar reportes →</span></button>
+        <button class="nav-card rt-card" type="button" (click)="navigateToSection('config-precios-comidas')"><ion-icon name="settings-outline" aria-hidden="true"></ion-icon><strong>Precios de comidas</strong><span>Precio base y porcentajes de cada plato.</span><span class="nav-link">Configurar precios →</span></button>
+        <button class="nav-card rt-card" type="button" (click)="navigateToSection('usuarios')"><ion-icon name="people-outline" aria-hidden="true"></ion-icon><strong>Equipo</strong><span>Usuarios y roles del restaurante.</span><span class="nav-link">Gestionar equipo →</span></button>
+        <button class="nav-card rt-card" type="button" (click)="navigateToSection('operaciones')"><ion-icon name="settings-outline" aria-hidden="true"></ion-icon><strong>Operaciones</strong><span>Servicios, eventos y disponibilidad.</span><span class="nav-link">Abrir operaciones →</span></button>
+      </nav>
+    </section>
+  </main>
 </ion-content>

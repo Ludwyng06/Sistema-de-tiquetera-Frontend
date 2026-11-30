@@ -1,94 +1,28 @@
-<ion-header>
-  <ion-toolbar color="primary">
-    <ion-title>Panel de Mesero</ion-title>
+﻿<ion-header class="rt-header">
+  <ion-toolbar>
+    <ion-title>Servicio</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="logout()">
-        <ion-icon name="log-out-outline" slot="start"></ion-icon>
-        Cerrar Sesión
-      </ion-button>
+      <div class="header-user"><strong>{{ currentUser?.nombre || 'Mi sesión' }}</strong><span>Mesero</span></div>
+      <button type="button" class="rt-btn rt-btn--primary rt-exit" (click)="logout()" aria-label="Cerrar sesión">Salir</button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
-
-<ion-content class="ion-padding">
-  <!-- Pull to refresh -->
-  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
-    <ion-refresher-content
-      pullingIcon="chevron-down-circle-outline"
-      pullingText="Desliza para actualizar..."
-      refreshingSpinner="circles"
-      refreshingText="Actualizando datos...">
-    </ion-refresher-content>
-  </ion-refresher>
-
-  <div class="welcome-message">
-    <h2>¡Te damos la bienvenida, {{ capitalizeName(currentUser?.nombre) || 'Mesero' }}!</h2>
-    <p>¿Qué te gustaría hacer hoy?</p>
-  </div>
-
-  <!-- Menú principal con 3 opciones -->
-  <div class="main-menu">
-    <ion-card button="true" class="action-card mesas-card" (click)="navigateTo('mesas')">
-        <ion-card-content class="ion-text-center">
-        <div class="card-icon-container">
-          <ion-icon name="restaurant-outline" class="card-icon"></ion-icon>
-        </div>
-        <div class="card-title">Gestionar Mesas</div>
-        <div class="card-subtitle">Ver y administrar mesas asignadas</div>
-        <div class="card-counter">{{ totalMesas }} mesas totales</div>
-        </ion-card-content>
-      </ion-card>
-
-    <ion-card button="true" class="action-card pedidos-card" (click)="navigateTo('pedidos-activos')">
-        <ion-card-content class="ion-text-center">
-        <div class="card-icon-container">
-          <ion-icon name="list-outline" class="card-icon"></ion-icon>
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)"><ion-refresher-content pullingText="Desliza para actualizar" refreshingSpinner="circles" refreshingText="Actualizando servicio..."></ion-refresher-content></ion-refresher>
+  <main class="rt-page">
+    <div class="workspace-intro"><div class="eyebrow">Restaurante · Servicio</div><h1 class="rt-title">Todo listo para atender.</h1><p>Hola, {{ capitalizeName(currentUser?.nombre) || 'Mesero' }}. Tus mesas y pedidos, en un solo lugar.</p></div>
+    <div class="workspace-loading" *ngIf="loadingMesas || loadingPedidos" role="status" aria-label="Cargando resumen de servicio"><div class="rt-skeleton"></div><div class="rt-skeleton"></div></div>
+    <div class="workspace-error" *ngIf="errorMessage" role="alert"><p>{{ errorMessage }}</p><ion-button class="rt-btn rt-btn--primary" (click)="loadDashboardData()" [disabled]="loadingMesas || loadingPedidos">Reintentar</ion-button></div>
+    <section class="kpi-grid" *ngIf="!loadingMesas && !loadingPedidos && !errorMessage" aria-label="Estado del servicio">
+      <div class="rt-card rt-kpi"><div class="rt-kpi__label">Mis mesas asignadas</div><div class="rt-kpi__value">{{ mesasAsignadas }}</div><p>Mesas a tu cargo</p></div>
+      <div class="rt-card rt-kpi"><div class="rt-kpi__label">Mesas disponibles</div><div class="rt-kpi__value">{{ mesasDisponibles }}</div><p>Listas para recibir comensales</p></div>
+      <div class="rt-card rt-kpi"><div class="rt-kpi__label">Órdenes abiertas</div><div class="rt-kpi__value">{{ pedidosActivos }}</div><p>Pedidos de tu servicio</p></div>
+    </section>
+    <h2 class="rt-title">Tu servicio</h2>
+    <div class="action-grid">
+      <ion-card class="rt-card action-card" button (click)="navigateTo('mesas')"><ion-card-content><ion-icon name="restaurant-outline" aria-hidden="true"></ion-icon><h3>Mis mesas</h3><p>Consulta la disponibilidad y toma una nueva orden.</p><span class="action-link">Gestionar mesas →</span></ion-card-content></ion-card>
+      <ion-card class="rt-card action-card" button (click)="navigateTo('pedidos-activos')"><ion-card-content><ion-icon name="list-outline" aria-hidden="true"></ion-icon><h3>Pedidos activos</h3><p>Sigue el estado y consulta el detalle de tus pedidos.</p><span class="action-link">Ver pedidos →</span></ion-card-content></ion-card>
+      <ion-card class="rt-card action-card" button (click)="navigateTo('buscar-tiquetera')"><ion-card-content><ion-icon name="search-outline" aria-hidden="true"></ion-icon><h3>Consultar tiquetera</h3><p>Busca un cliente y revisa sus tickets disponibles.</p><span class="action-link">Buscar tiquetera →</span></ion-card-content></ion-card>
     </div>
-        <div class="card-title">Pedidos Activos</div>
-        <div class="card-subtitle">Seguimiento de órdenes en proceso</div>
-        <div class="card-counter">{{ pedidosActivos }} activos</div>
-        </ion-card-content>
-      </ion-card>
-
-    <ion-card button="true" class="action-card tiquetera-card" (click)="navigateTo('buscar-tiquetera')">
-        <ion-card-content class="ion-text-center">
-        <div class="card-icon-container">
-          <ion-icon name="search-outline" class="card-icon"></ion-icon>
-        </div>
-        <div class="card-title">Buscar Tiquetera</div>
-        <div class="card-subtitle">Consultar saldo de tiqueteras</div>
-        <div class="card-counter">Búsqueda rápida</div>
-        </ion-card-content>
-      </ion-card>
-  </div>
-
-  <!-- Resumen de estado actual mejorado -->
-  <div class="status-summary">
-    <h3>Estado Actual</h3>
-    <div class="status-grid">
-             <div class="status-item">
-         <ion-icon name="list-outline" class="status-icon"></ion-icon>
-         <div class="status-content">
-           <div class="status-number">{{ pedidosActivos }}</div>
-           <div class="status-label">Órdenes abiertas</div>
-         </div>
-       </div>
-      
-             <div class="status-item">
-         <ion-icon name="person-outline" class="status-icon"></ion-icon>
-         <div class="status-content">
-           <div class="status-number">{{ mesasAsignadas }}</div>
-           <div class="status-label">Mis mesas asignadas</div>
-         </div>
-       </div>
-      
-             <div class="status-item">
-         <ion-icon name="restaurant-outline" class="status-icon"></ion-icon>
-         <div class="status-content">
-           <div class="status-number">{{ mesasDisponibles }}</div>
-           <div class="status-label">Mesas disponibles</div>
-         </div>
-       </div>
-    </div>
-  </div>
-</ion-content> 
+  </main>
+</ion-content>

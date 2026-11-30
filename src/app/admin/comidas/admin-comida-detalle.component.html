@@ -1,16 +1,17 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="rt-header">
+  <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-button (click)="router.navigate(['/admin/comidas'])">
+      <ion-button (click)="router.navigate(['/admin/comidas'])" class="rt-btn rt-btn--primary" aria-label="Volver">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Detalle de Comida</ion-title>
+    <app-admin-session slot="end"></app-admin-session>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
-  <form (ngSubmit)="guardar()">
+  <form class="rt-card" (ngSubmit)="guardar()">
     <ion-item>
       <ion-label position="floating">Nombre</ion-label>
       <ion-input [(ngModel)]="nombre" name="nombre" required></ion-input>
@@ -19,7 +20,7 @@
     <ion-item class="precio-item">
       <ion-label position="floating">Precio</ion-label>
       <ion-input [value]="precioFormateado" (ionInput)="onPrecioInput($event)" inputmode="decimal" type="text" required class="precio-input" name="precio">
-        <span slot="start" class="precio-simbolo-inline">$</span>
+        
       </ion-input>
     </ion-item>
 
@@ -37,13 +38,13 @@
 
     <ion-row class="ion-padding-top">
       <ion-col>
-        <ion-button expand="block" color="primary" type="submit" [disabled]="loading">
+        <ion-button expand="block" color="primary" type="submit" [disabled]="loading" class="rt-btn rt-btn--primary">
           <ion-icon name="save-outline" slot="start"></ion-icon>
           Guardar
         </ion-button>
       </ion-col>
       <ion-col>
-        <ion-button expand="block" color="danger" (click)="eliminar()" [disabled]="loading">
+        <ion-button expand="block" color="danger" (click)="eliminar()" [disabled]="loading" class="rt-btn rt-btn--danger">
           <ion-icon name="trash-outline" slot="start"></ion-icon>
           Eliminar
         </ion-button>

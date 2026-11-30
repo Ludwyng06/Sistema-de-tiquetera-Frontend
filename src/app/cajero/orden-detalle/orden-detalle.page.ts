@@ -1,3 +1,5 @@
+import { CopCurrencyPipe, formatCopCurrency } from '../../mesero/cop-currency.pipe';
+import { RestaurantSessionComponent } from '../../mesero/restaurant-session.component';
 import { apiErrorMessage } from '../../services/api-feedback';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -21,7 +23,7 @@ import { TiqueteraService, Tiquetera } from 'src/app/services/tiquetera.service'
   templateUrl: './orden-detalle.page.html',
   styleUrls: ['./orden-detalle.page.scss'],
   standalone: true,
-  imports: [IonicModule, CommonModule, FormsModule]
+  imports: [CopCurrencyPipe, RestaurantSessionComponent, IonicModule, CommonModule, FormsModule]
 })
 export class OrdenDetallePage implements OnInit {
 
@@ -194,7 +196,7 @@ export class OrdenDetallePage implements OnInit {
   }
 
   formatearMoneda(valor: number): string {
-    return '$ ' + valor.toLocaleString('es-CO', { minimumFractionDigits: 0 });
+    return formatCopCurrency(valor);
   }
   
   actualizarEstadoOrden() {

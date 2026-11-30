@@ -1,3 +1,4 @@
+import { AdminSessionComponent } from '../admin-session.component';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -13,7 +14,7 @@ import { refresh, peopleOutline, personAdd, chevronForward, alertCircle } from '
   templateUrl: './admin-usuarios.component.html',
   styleUrls: ['./admin-usuarios.component.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, IonicModule]
+  imports: [AdminSessionComponent, CommonModule, FormsModule, IonicModule]
 })
 export class AdminUsuariosComponent implements OnInit {
   usuarios: Usuario[] = [];

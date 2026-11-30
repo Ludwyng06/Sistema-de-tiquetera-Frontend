@@ -1,27 +1,30 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="rt-header">
+  <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-button (click)="volver()">
+      <ion-button (click)="volver()" class="rt-btn rt-btn--primary" aria-label="Volver">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Gestión de Tipos de Comida</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="refresh()" fill="clear">
+      <ion-button (click)="refresh()" fill="clear" class="rt-btn rt-btn--ghost" aria-label="Actualizar datos">
         <ion-icon name="refresh-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
+    <app-admin-session slot="end"></app-admin-session>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
-  <div *ngIf="loading" class="ion-text-center ion-padding">
+  <div *ngIf="loading" class="ion-text-center ion-padding rt-admin-loading">
+    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
+    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
     <ion-spinner></ion-spinner>
     <p>Cargando tipos de comida...</p>
   </div>
 
-  <ion-list *ngIf="!loading">
-    <ion-item *ngFor="let tipo of tiposComida" (click)="verTipoComida(tipo)">
+  <ion-list *ngIf="!loading" class="rt-table">
+    <ion-item *ngFor="let tipo of tiposComida" (click)="verTipoComida(tipo)" button detail="true">
       <ion-label>
         <h2>{{ tipo.nombre }}</h2>
         <p>{{ tipo.descripcion }}</p>
@@ -33,7 +36,7 @@
   </ion-list>
 
   <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-    <ion-fab-button (click)="crearTipoComida()">
+    <ion-fab-button (click)="crearTipoComida()" aria-label="Crear registro">
       <ion-icon name="add"></ion-icon>
     </ion-fab-button>
   </ion-fab>

@@ -1,25 +1,28 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="rt-header">
+  <ion-toolbar>
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/admin/categorias"></ion-back-button>
     </ion-buttons>
     <ion-title>{{ categoria?.nombre || 'Detalle de Categoría' }}</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="loadCategoria()" *ngIf="categoriaId">
+      <ion-button (click)="loadCategoria()" *ngIf="categoriaId" class="rt-btn rt-btn--primary" aria-label="Actualizar datos">
         <ion-icon slot="icon-only" name="refresh"></ion-icon>
       </ion-button>
     </ion-buttons>
+    <app-admin-session slot="end"></app-admin-session>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
-  <div *ngIf="loading" class="ion-text-center">
+  <div *ngIf="loading" class="ion-text-center rt-admin-loading">
+    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
+    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
     <ion-spinner></ion-spinner>
     <p>Cargando categoría...</p>
   </div>
 
   <div *ngIf="!loading && categoria">
-    <ion-card>
+    <ion-card class="rt-card">
       <ion-card-header>
         <ion-card-title>Editar Categoría</ion-card-title>
       </ion-card-header>
@@ -56,7 +59,7 @@
               expand="block" 
               type="submit" 
               [disabled]="categoriaForm.invalid || updating"
-              class="update-button">
+              class="update-button rt-btn rt-btn--primary">
               <ion-icon name="save-outline" slot="start"></ion-icon>
               <span *ngIf="!updating">Actualizar Categoría</span>
               <span *ngIf="updating">Actualizando...</span>
@@ -73,18 +76,18 @@
       fill="solid"
       (click)="confirmDelete()"
       [disabled]="deleting"
-      class="delete-button">
+      class="delete-button rt-btn rt-btn--danger">
       <ion-icon name="trash-outline" slot="start"></ion-icon>
       <span *ngIf="!deleting">ELIMINAR CATEGORÍA</span>
       <span *ngIf="deleting">ELIMINANDO...</span>
     </ion-button>
   </div>
 
-  <div *ngIf="!loading && !categoria" class="error-state">
+  <div *ngIf="!loading && !categoria" class="error-state rt-empty">
     <ion-icon name="alert-circle-outline" size="large"></ion-icon>
     <h3>Categoría no encontrada</h3>
     <p>La categoría que buscas no existe o fue eliminada.</p>
-    <ion-button routerLink="/admin/categorias" fill="clear">
+    <ion-button routerLink="/admin/categorias" fill="clear" class="rt-btn rt-btn--ghost">
       <ion-icon name="arrow-back-outline" slot="start"></ion-icon>
       Volver a categorías
     </ion-button>

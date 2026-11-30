@@ -1,3 +1,4 @@
+import { AdminSessionComponent } from '../admin-session.component';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule, ToastController, AlertController } from '@ionic/angular';
@@ -13,7 +14,7 @@ import { arrowBack, refresh, create } from 'ionicons/icons';
   templateUrl: './cliente-detalle.component.html',
   styleUrls: ['./cliente-detalle.component.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule, FormsModule]
+  imports: [AdminSessionComponent, CommonModule, IonicModule, FormsModule]
 })
 export class ClienteDetalleComponent implements OnInit {
   cliente: Usuario | null = null;

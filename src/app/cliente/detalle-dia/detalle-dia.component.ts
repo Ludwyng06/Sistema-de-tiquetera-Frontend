@@ -1,3 +1,5 @@
+import { CopCurrencyPipe } from '../../mesero/cop-currency.pipe';
+import { RestaurantSessionComponent } from '../../mesero/restaurant-session.component';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule, ToastController } from '@ionic/angular';
@@ -30,7 +32,7 @@ interface OrdenDetalle {
   templateUrl: './detalle-dia.component.html',
   styleUrls: ['./detalle-dia.component.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule]
+  imports: [CopCurrencyPipe, RestaurantSessionComponent, CommonModule, IonicModule]
 })
 export class DetalleDiaComponent implements OnInit {
   currentUser: User | null = null;

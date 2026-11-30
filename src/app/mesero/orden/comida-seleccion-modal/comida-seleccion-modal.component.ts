@@ -1,3 +1,4 @@
+import { CopCurrencyPipe } from '../../cop-currency.pipe';
 import { Component, Input, OnInit } from '@angular/core';
 import { IonicModule, ModalController } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
@@ -17,7 +18,7 @@ import { Producto } from '../../../interfaces/producto.interface';
   templateUrl: './comida-seleccion-modal.component.html',
   styleUrls: ['./comida-seleccion-modal.component.scss'],
   standalone: true,
-  imports: [IonicModule, CommonModule, FormsModule]
+  imports: [CopCurrencyPipe, IonicModule, CommonModule, FormsModule]
 })
 export class ComidaSeleccionModalComponent implements OnInit {
   @Input() orden!: Orden;

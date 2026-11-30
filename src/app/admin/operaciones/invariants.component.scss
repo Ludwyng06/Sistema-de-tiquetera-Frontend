@@ -1,0 +1,6 @@
+section { color:var(--rt-text); background:var(--rt-surface); border:1px solid var(--rt-border); border-radius:var(--rt-radius); padding:24px; box-shadow:var(--rt-shadow); }
+    h2 { margin-top:0; font:700 1.5rem 'Playfair Display',serif; } p { line-height:1.6; font-size:.85rem; color:var(--rt-muted); }
+    ul { list-style:none; padding:0; margin-top:24px; }
+    li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; padding:16px 0; border-top:1px solid var(--rt-border); font-size:.85rem; }
+    .good { color:var(--rt-success); } .bad { color:var(--rt-danger); } .loading { height:64px; margin-top:16px; }
+    @media(max-width:480px) { section { padding:16px; } }

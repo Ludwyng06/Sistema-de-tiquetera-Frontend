@@ -1,23 +1,23 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="rt-header">
+  <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-button aria-label="Volver" (click)="volver()">
+      <ion-button aria-label="Volver" (click)="volver()" class="rt-btn rt-btn--ghost">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Crear Orden</ion-title>
+  <app-restaurant-session slot="end" roleName="Mesero"></app-restaurant-session>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
+<ion-content>
+
+  <div class="rt-page">
   <div *ngIf="loadingError" class="ion-text-center ion-padding">
     <ion-icon name="alert-circle-outline" color="danger" style="font-size: 3em;"></ion-icon>
-    <p style="color: #ff5252;">{{ loadingError }}</p>
+    <p class="text-danger">{{ loadingError }}</p>
   </div>
-  <div *ngIf="loading && !loadingError" class="ion-text-center ion-padding">
-    <ion-spinner name="crescent"></ion-spinner>
-    <p>Cargando datos...</p>
-  </div>
+  <div *ngIf="loading && !loadingError" class="ion-text-center ion-padding workspace-loading" role="status" aria-label="Cargando información"><div class="rt-skeleton"></div><div class="rt-skeleton"></div></div>
   <div *ngIf="!loading && !loadingError">
     <div *ngIf="mesa">
       <h2>Mesa {{ mesa.numero }} - {{ mesa.zona }}</h2>
@@ -45,12 +45,12 @@
           </ion-label>
           
           <!-- Botón para buscar/asignar cliente -->
-          <ion-button *ngIf="!cliente" slot="end" (click)="abrirBusquedaCliente(i)" fill="outline">
+          <ion-button *ngIf="!cliente" slot="end" (click)="abrirBusquedaCliente(i)" fill="outline" class="rt-btn rt-btn--secondary">
             Asignar
           </ion-button>
 
           <!-- Botón para quitar asignación de cliente -->
-          <ion-button *ngIf="cliente" slot="end" fill="clear" color="danger" (click)="limpiarCliente(i)">
+          <ion-button *ngIf="cliente" slot="end" fill="clear" color="danger" aria-label="Quitar cliente de la orden" (click)="limpiarCliente(i)" class="rt-btn rt-btn--ghost">
             <ion-icon name="close-circle" slot="icon-only"></ion-icon>
           </ion-button>
         </ion-item>
@@ -77,7 +77,7 @@
             <p class="ion-text-center ion-padding-top">Aún no se ha agregado comida.</p>
           </ng-template>
 
-          <ion-button expand="block" fill="outline" (click)="abrirModalSeleccionComida(i)">
+          <ion-button expand="block" fill="outline" (click)="abrirModalSeleccionComida(i)" class="rt-btn rt-btn--secondary">
             <ion-icon name="add-circle-outline" slot="start"></ion-icon>
             {{ cliente.resumenComida ? 'Editar Comida' : 'Agregar Comida' }}
           </ion-button>
@@ -88,12 +88,15 @@
     <!-- SECCIONES DE TIPO DE ORDEN Y PRODUCTOS GLOBALES ELIMINADAS -->
 
   </div>
+
+  </div>
+
 </ion-content>
 
 <ion-footer>
   <ion-toolbar>
     <p *ngIf="submitting" role="status">Enviando orden y procesando el pago...</p>
-    <ion-button expand="block" color="success" (click)="createOrden()" [disabled]="submitting || !puedeCrearOrden()" [attr.aria-busy]="submitting">
+    <ion-button expand="block" color="success" (click)="createOrden()" [disabled]="submitting || !puedeCrearOrden()" [attr.aria-busy]="submitting" class="rt-btn rt-btn--primary">
       <ion-icon name="save-outline" slot="start"></ion-icon>
       CREAR ORDEN
     </ion-button>

@@ -1,15 +1,16 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="rt-header">
+  <ion-toolbar>
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/admin/estados"></ion-back-button>
     </ion-buttons>
     <ion-title>{{ estado?.nombre ? (estado?.nombre | titlecase) : 'Detalle de Estado' }}</ion-title>
+    <app-admin-session slot="end"></app-admin-session>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <div class="container" *ngIf="estado">
-    <ion-card>
+    <ion-card class="rt-card">
       <ion-card-header>
         <ion-card-title>Editar Estado</ion-card-title>
       </ion-card-header>
@@ -45,7 +46,7 @@
             expand="block" 
             color="primary" 
             [disabled]="!estado.nombre.trim() || loading"
-            class="update-button">
+            class="update-button rt-btn rt-btn--primary">
             <ion-icon name="save" slot="start"></ion-icon>
             {{ loading ? 'ACTUALIZANDO...' : 'ACTUALIZAR ESTADO' }}
           </ion-button>
@@ -60,7 +61,7 @@
         fill="solid" 
         expand="block"
         (click)="confirmarEliminacion()"
-        [disabled]="loading">
+        [disabled]="loading" class="rt-btn rt-btn--danger">
         <ion-icon name="trash" slot="start"></ion-icon>
         ELIMINAR ESTADO
       </ion-button>
@@ -68,7 +69,9 @@
   </div>
 
   <!-- Loading -->
-  <div *ngIf="!estado && loading" class="loading-container">
+  <div *ngIf="!estado && loading" class="loading-container rt-admin-loading">
+    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
+    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
     <ion-spinner></ion-spinner>
     <p>Cargando estado...</p>
   </div>

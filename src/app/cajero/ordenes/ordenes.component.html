@@ -1,30 +1,32 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="rt-header">
+  <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-button (click)="volver()">
+      <ion-button (click)="volver()" class="rt-btn rt-btn--ghost" aria-label="Volver">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Órdenes</ion-title>
+  <app-restaurant-session slot="end" roleName="Cajero"></app-restaurant-session>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  <div *ngIf="isLoading" class="ion-text-center ion-padding-top">
-    <ion-spinner name="crescent"></ion-spinner>
-  </div>
+<ion-content>
 
-  <div *ngIf="!isLoading && ordenes.length === 0" class="ion-text-center ion-padding">
+  <div class="rt-page">
+  <div class="workspace-error" *ngIf="errorMessage && !isLoading" role="alert"><p>{{ errorMessage }}</p><ion-button class="rt-btn rt-btn--primary" (click)="cargarOrdenes()">Reintentar</ion-button></div>
+  <div *ngIf="isLoading" class="ion-text-center ion-padding-top workspace-loading" role="status" aria-label="Cargando información"><div class="rt-skeleton"></div><div class="rt-skeleton"></div></div>
+
+  <div *ngIf="!isLoading && !errorMessage && ordenes.length === 0" class="ion-text-center ion-padding rt-empty">
     <ion-icon name="receipt-outline" class="empty-icon"></ion-icon>
     <p>No hay órdenes activas en este momento.</p>
   </div>
 
-  <ion-list *ngIf="!isLoading && ordenes.length > 0">
-    <ion-card *ngFor="let orden of ordenes" (click)="verDetalle(orden.id)" button>
+  <ion-list *ngIf="!isLoading && !errorMessage && ordenes.length > 0" class="rt-table">
+    <ion-card *ngFor="let orden of ordenes" (click)="verDetalle(orden.id)" button class="rt-card order-row">
       <ion-card-header>
         <ion-card-title>
           Mesa {{ orden.mesa.numero }} - {{ orden.mesa.zona }}
-          <ion-chip color="primary" slot="end">
+          <ion-chip slot="end" class="rt-chip" [ngClass]="'rt-chip--' + (orden.estado.nombre === 'abierta' ? 'pendiente' : orden.estado.nombre === 'cerrada' ? 'entregado' : orden.estado.nombre === 'servida' ? 'listo' : orden.estado.nombre === 'en preparacion' ? 'preparacion' : orden.estado.nombre.toLowerCase())">
             {{ orden.estado.nombre | titlecase }}
           </ion-chip>
         </ion-card-title>
@@ -34,15 +36,18 @@
       </ion-card-header>
       <ion-card-content>
         <p>
-          <strong>Total:</strong> {{ orden.total | currency:'COP':'symbol':'1.0-0' }}
+          <strong>Total:</strong> {{ orden.total | copCurrency }}
         </p>
         <p>
           <strong>Clientes:</strong> {{ orden.clientes.length }}
         </p>
-        <ion-button fill="clear" size="small" slot="end" class="view-detail-button" (click)="$event.stopPropagation(); verDetalle(orden.id)">
+        <ion-button fill="clear" size="small" slot="end" class="view-detail-button rt-btn rt-btn--ghost" (click)="$event.stopPropagation(); verDetalle(orden.id)">
           Ver Detalle <ion-icon name="eye-outline" slot="end"></ion-icon>
         </ion-button>
       </ion-card-content>
     </ion-card>
   </ion-list>
+
+  </div>
+
 </ion-content> 

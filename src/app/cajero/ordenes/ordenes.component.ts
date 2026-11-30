@@ -1,3 +1,6 @@
+import { CopCurrencyPipe } from '../../mesero/cop-currency.pipe';
+import { apiErrorMessage } from '../../services/api-feedback';
+import { RestaurantSessionComponent } from '../../mesero/restaurant-session.component';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
@@ -11,11 +14,12 @@ import { Orden } from 'src/app/interfaces/orden.interface';
   templateUrl: './ordenes.component.html',
   styleUrls: ['./ordenes.component.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule]
+  imports: [CopCurrencyPipe, RestaurantSessionComponent, CommonModule, IonicModule]
 })
 export class OrdenesComponent implements OnInit {
   ordenes: Orden[] = [];
   isLoading = true;
+  errorMessage = '';
 
   constructor(private router: Router, private ordenesService: OrdenesService) { }
 
@@ -24,6 +28,7 @@ export class OrdenesComponent implements OnInit {
   }
 
   cargarOrdenes() {
+    this.errorMessage = '';
     this.isLoading = true;
     this.ordenesService.getOrdenes().subscribe({
       next: (data) => {
@@ -31,6 +36,7 @@ export class OrdenesComponent implements OnInit {
         this.isLoading = false;
       },
       error: (err) => {
+        this.errorMessage = apiErrorMessage(err, 'No se pudieron cargar las órdenes. Intenta de nuevo.');
         this.isLoading = false;
         // Opcional: mostrar toast de error
       }

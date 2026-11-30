@@ -3,7 +3,6 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { Estado } from '../interfaces/estado.interface';
-import { of } from 'rxjs';
 
 export interface Mesa {
   id: string;
@@ -60,58 +59,6 @@ export class MesaService {
   // Eliminar mesa
   deleteMesa(id: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
-  }
-
-  // Para pruebas: Datos simulados
-  getMesasMock(): Mesa[] {
-    const mockEstado = (nombre: string): Estado => ({ id: Math.random().toString(), nombre });
-    return [
-      {
-        id: 'mesa-1',
-        numero: 1,
-        estado: mockEstado('disponible'),
-        capacidad: 4,
-        activa: true,
-        zona: 'Terraza'
-      },
-      {
-        id: 'mesa-2',
-        numero: 2,
-        estado: mockEstado('ocupada'),
-        capacidad: 2,
-        activa: true,
-        zona: 'Interior',
-        mesero_id: 'mesero-id',
-        mesero: {
-          id: 'mesero-id',
-          nombre: 'Mesero Prueba'
-        }
-      },
-      {
-        id: 'mesa-3',
-        numero: 3,
-        estado: mockEstado('reservada'),
-        capacidad: 6,
-        activa: true,
-        zona: 'Terraza'
-      },
-      {
-        id: 'mesa-4',
-        numero: 4,
-        estado: mockEstado('disponible'),
-        capacidad: 4,
-        activa: true,
-        zona: 'Interior'
-      },
-      {
-        id: 'mesa-5',
-        numero: 5,
-        estado: mockEstado('mantenimiento'),
-        capacidad: 8,
-        activa: false,
-        zona: 'VIP'
-      }
-    ];
   }
 
   getMesasByMesero(meseroId: string): Observable<Mesa[]> {

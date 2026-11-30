@@ -1,3 +1,6 @@
-ion-card {
-  margin-bottom: 1rem;
-} 
+@use '../../mesero/restaurant-ui';
+
+.order-row ion-card-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.order-row ion-card-content { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+.order-row ion-card-content p { margin: 0; }
+.view-detail-button { margin-left: auto; }

@@ -1,3 +1,5 @@
+import { AdminCopPipe, formatAdminCop } from '../admin-cop.pipe';
+import { AdminSessionComponent } from '../admin-session.component';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule, ToastController, AlertController, LoadingController } from '@ionic/angular';
@@ -22,7 +24,7 @@ import {
   templateUrl: './producto-detalle.component.html',
   styleUrls: ['./producto-detalle.component.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule, FormsModule, ReactiveFormsModule]
+  imports: [AdminCopPipe, AdminSessionComponent, CommonModule, IonicModule, FormsModule, ReactiveFormsModule]
 })
 export class ProductoDetalleComponent implements OnInit {
   producto: Producto | null = null;
@@ -185,7 +187,7 @@ export class ProductoDetalleComponent implements OnInit {
   }
 
   formatPrice(price: number) {
-    this.formattedPrice = price > 0 ? `$ ${price.toLocaleString('es-CO')}` : '';
+    this.formattedPrice = price > 0 ? formatAdminCop(price) : '';
   }
 
   async guardarCambios() {

@@ -1,28 +1,31 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="rt-header">
+  <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-button (click)="volver()">
+      <ion-button (click)="volver()" class="rt-btn rt-btn--primary" aria-label="Volver">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Editar Tiquetera</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="verDetalle()" [disabled]="loading || !tiquetera">
+      <ion-button (click)="verDetalle()" [disabled]="loading || !tiquetera" class="rt-btn rt-btn--primary" aria-label="Acción">
         <ion-icon slot="icon-only" name="eye"></ion-icon>
       </ion-button>
     </ion-buttons>
+    <app-admin-session slot="end"></app-admin-session>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
   <!-- Loading indicator -->
-  <div *ngIf="loading" class="ion-text-center ion-padding">
+  <div *ngIf="loading" class="ion-text-center ion-padding rt-admin-loading">
+    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
+    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
     <ion-spinner></ion-spinner>
     <p>Cargando tiquetera...</p>
   </div>
 
   <!-- Error message -->
-  <ion-card *ngIf="error && !loading" color="danger">
+  <ion-card *ngIf="error && !loading" color="danger" class="rt-card">
     <ion-card-content>
       <ion-icon name="alert-circle" class="ion-margin-end"></ion-icon>
       {{ error }}
@@ -30,7 +33,7 @@
   </ion-card>
 
   <!-- Success message -->
-  <ion-card *ngIf="success && !loading" color="success">
+  <ion-card *ngIf="success && !loading" color="success" class="rt-card">
     <ion-card-content>
       <ion-icon name="checkmark-circle" class="ion-margin-end"></ion-icon>
       {{ success }}
@@ -41,7 +44,7 @@
   <div *ngIf="!loading && tiquetera">
     
     <!-- Información de la tiquetera (solo lectura) -->
-    <ion-card>
+    <ion-card class="rt-card">
       <ion-card-header>
         <ion-card-title>
           <ion-icon name="information-circle" class="ion-margin-end"></ion-icon>
@@ -63,7 +66,7 @@
               <ion-item lines="none">
                 <ion-label>
                   <h3>Estado Actual</h3>
-                  <ion-badge [color]="getColorEstado()">{{ tiquetera.estado | titlecase }}</ion-badge>
+                  <ion-badge [color]="getColorEstado()" class="rt-chip">{{ tiquetera.estado | titlecase }}</ion-badge>
                 </ion-label>
               </ion-item>
             </ion-col>
@@ -91,7 +94,7 @@
     </ion-card>
 
     <!-- Formulario de edición -->
-    <ion-card>
+    <ion-card class="rt-card">
       <ion-card-header>
         <ion-card-title>
           <ion-icon name="create" class="ion-margin-end"></ion-icon>
@@ -163,7 +166,7 @@
             fill="clear" 
             size="small"
             (click)="clearFechaVencimiento()"
-            class="ion-margin-start">
+            class="ion-margin-start rt-btn rt-btn--ghost">
             <ion-icon name="close-circle" slot="start"></ion-icon>
             Quitar fecha de vencimiento
           </ion-button>
@@ -174,7 +177,7 @@
               expand="block" 
               type="submit" 
               [disabled]="isFormDisabled()"
-              color="primary">
+              color="primary" class="rt-btn rt-btn--primary">
               <ion-spinner *ngIf="saving" class="ion-margin-end"></ion-spinner>
               <ion-icon *ngIf="!saving" name="save" slot="start"></ion-icon>
               {{ getSaveButtonText() }}
@@ -185,7 +188,7 @@
               fill="outline" 
               (click)="volver()"
               [disabled]="isSaveButtonDisabled()"
-              class="ion-margin-top">
+              class="ion-margin-top rt-btn rt-btn--ghost">
               <ion-icon name="list" slot="start"></ion-icon>
               Volver a la Lista
             </ion-button>
@@ -196,7 +199,7 @@
     </ion-card>
 
     <!-- Información adicional -->
-    <ion-card>
+    <ion-card class="rt-card">
       <ion-card-header>
         <ion-card-title>
           <ion-icon name="help-circle" class="ion-margin-end"></ion-icon>
@@ -204,7 +207,7 @@
         </ion-card-title>
       </ion-card-header>
       <ion-card-content>
-        <ion-list>
+        <ion-list class="rt-table">
           <ion-item>
             <ion-icon name="warning" slot="start" color="warning"></ion-icon>
             <ion-label>

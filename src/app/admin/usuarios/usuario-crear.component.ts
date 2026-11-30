@@ -1,3 +1,4 @@
+import { AdminSessionComponent } from '../admin-session.component';
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -14,7 +15,7 @@ import { personAdd } from 'ionicons/icons';
   templateUrl: './usuario-crear.component.html',
   styleUrls: ['./usuario-crear.component.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, IonicModule]
+  imports: [AdminSessionComponent, CommonModule, FormsModule, IonicModule]
 })
 export class UsuarioCrearComponent {
   nuevoUsuario: CreateUsuarioDto = {

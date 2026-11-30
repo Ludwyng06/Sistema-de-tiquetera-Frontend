@@ -1,3 +1,4 @@
+import { AdminSessionComponent } from '../admin-session.component';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule, NavController } from '@ionic/angular';
@@ -11,7 +12,7 @@ import { Router } from '@angular/router';
   templateUrl: './admin-tipos-comida.component.html',
   styleUrls: ['./admin-tipos-comida.component.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule]
+  imports: [AdminSessionComponent, CommonModule, IonicModule]
 })
 export class AdminTiposComidaComponent implements OnInit {
   tiposComida: TipoComida[] = [];

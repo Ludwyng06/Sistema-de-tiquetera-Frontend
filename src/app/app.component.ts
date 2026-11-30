@@ -36,6 +36,7 @@ import {
   list,
   addCircle,
   eyeOutline,
+  eyeOffOutline,
   settingsOutline,
   logOutOutline,
   closeOutline
@@ -88,6 +89,7 @@ export class AppComponent implements OnInit {
       list,
       addCircle,
       eyeOutline,
+      eyeOffOutline,
       settingsOutline,
       logOutOutline,
       closeOutline

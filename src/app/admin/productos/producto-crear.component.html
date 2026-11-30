@@ -1,17 +1,18 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="rt-header">
+  <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-button (click)="volver()">
+      <ion-button (click)="volver()" class="rt-btn rt-btn--primary" aria-label="Volver">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Crear Nuevo Producto</ion-title>
+    <app-admin-session slot="end"></app-admin-session>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
   <form [formGroup]="productoForm" (ngSubmit)="submitForm()">
-    <ion-card>
+    <ion-card class="rt-card">
       <ion-card-header>
         <ion-card-title>Información del Producto</ion-card-title>
       </ion-card-header>
@@ -52,7 +53,7 @@
           <ion-textarea formControlName="descripcion" [autoGrow]="true" rows="2" required></ion-textarea>
         </ion-item>
         
-        <ion-button expand="block" type="submit" [disabled]="productoForm.invalid || isSaving" class="ion-margin-top">
+        <ion-button expand="block" type="submit" [disabled]="productoForm.invalid || isSaving" class="ion-margin-top rt-btn rt-btn--primary">
           <ion-spinner *ngIf="isSaving"></ion-spinner>
           <span *ngIf="!isSaving">Guardar Producto</span>
         </ion-button>

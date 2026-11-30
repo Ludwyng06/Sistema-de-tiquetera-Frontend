@@ -1,28 +1,31 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="rt-header">
+  <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-button (click)="volver()">
+      <ion-button (click)="volver()" class="rt-btn rt-btn--primary" aria-label="Volver">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Gestión de Comidas</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="refresh()" fill="clear">
+      <ion-button (click)="refresh()" fill="clear" class="rt-btn rt-btn--ghost" aria-label="Actualizar datos">
         <ion-icon name="refresh-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
+    <app-admin-session slot="end"></app-admin-session>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
   <ion-searchbar [(ngModel)]="busqueda" (ionInput)="filtrarComidas()" placeholder="Buscar comida por nombre"></ion-searchbar>
-  <div *ngIf="loading" class="ion-text-center ion-padding">
+  <div *ngIf="loading" class="ion-text-center ion-padding rt-admin-loading">
+    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
+    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
     <ion-spinner></ion-spinner>
     <p>Cargando comidas...</p>
   </div>
 
-  <ion-list *ngIf="!loading">
-    <ion-item *ngFor="let comida of comidasFiltradas" (click)="verComida(comida)">
+  <ion-list *ngIf="!loading" class="rt-table">
+    <ion-item *ngFor="let comida of comidasFiltradas" (click)="verComida(comida)" button detail="true">
       <ion-label>
         <div class="comida-row">
           <div class="comida-info">
@@ -30,7 +33,7 @@
             <p>{{ comida.descripcion }}</p>
           </div>
           <div class="comida-precio">
-            {{ '$' + (comida.precio | number:'1.0-0') }}
+            {{ comida.precio | adminCop }}
           </div>
         </div>
       </ion-label>
@@ -40,14 +43,14 @@
     </ion-item>
   </ion-list>
 
-  <ion-card class="footer-card-boton card-gestion-tipos" (click)="irAGestionTiposComida()">
+  <ion-card button class="footer-card-boton card-gestion-tipos rt-card" (click)="irAGestionTiposComida()">
     <ion-card-content class="ion-text-start">
       <h2 class="gestion-title">Gestionar Tipos de Comida</h2>
       <p class="gestion-desc">Ver, crear, editar y eliminar tipos de comida</p>
     </ion-card-content>
   </ion-card>
   <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-    <ion-fab-button (click)="crearComida()">
+    <ion-fab-button (click)="crearComida()" aria-label="Crear registro">
       <ion-icon name="add"></ion-icon>
     </ion-fab-button>
   </ion-fab>

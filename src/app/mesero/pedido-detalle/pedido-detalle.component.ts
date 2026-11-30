@@ -1,3 +1,5 @@
+import { CopCurrencyPipe } from '../cop-currency.pipe';
+import { RestaurantSessionComponent } from '../restaurant-session.component';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -20,7 +22,7 @@ import { ConfigPreciosComidasService, ConfigPreciosComidas } from '../../service
   templateUrl: './pedido-detalle.component.html',
   styleUrls: ['./pedido-detalle.component.scss'],
   standalone: true,
-  imports: [IonicModule, CommonModule, FormsModule]
+  imports: [CopCurrencyPipe, RestaurantSessionComponent, IonicModule, CommonModule, FormsModule]
 })
 export class PedidoDetalleComponent implements OnInit {
   orden: Orden | null = null;

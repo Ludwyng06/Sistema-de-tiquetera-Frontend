@@ -1,0 +1,6 @@
+section { background:var(--rt-surface); border:1px solid var(--rt-border); border-radius:var(--rt-radius); padding:24px; color:var(--rt-text); box-shadow:var(--rt-shadow); }
+    h2 { margin-top:0; font:700 1.5rem 'Playfair Display',serif; } p { color:var(--rt-muted); font-size:.85rem; line-height:1.6; }
+    ol { list-style:none; padding:0; margin-bottom:0; max-height:480px; overflow:auto; }
+    li { display:flex; gap:16px; padding:16px 0; border-top:1px solid var(--rt-border); line-height:1.6; font-size:.85rem; overflow-wrap:anywhere; }
+    time { color:var(--rt-primary); font-weight:700; font-variant-numeric:tabular-nums; flex-shrink:0; }
+    @media(max-width:480px) { section { padding:16px; } li { flex-direction:column; gap:4px; } }

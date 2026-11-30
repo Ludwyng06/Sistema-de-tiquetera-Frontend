@@ -1,3 +1,6 @@
+import { CopCurrencyPipe } from '../../mesero/cop-currency.pipe';
+import { apiErrorMessage } from '../../services/api-feedback';
+import { RestaurantSessionComponent } from '../../mesero/restaurant-session.component';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -13,7 +16,7 @@ import { eyeOutline, receiptOutline } from 'ionicons/icons';
   templateUrl: './lista-ordenes.page.html',
   styleUrls: ['./lista-ordenes.page.scss'],
   standalone: true,
-  imports: [IonicModule, CommonModule, FormsModule]
+  imports: [CopCurrencyPipe, RestaurantSessionComponent, IonicModule, CommonModule, FormsModule]
 })
 export class ListaOrdenesPage implements OnInit {
 
@@ -22,6 +25,7 @@ export class ListaOrdenesPage implements OnInit {
 
   ordenes: Orden[] = [];
   isLoading = true;
+  errorMessage = '';
 
   constructor() {
     addIcons({ eyeOutline, receiptOutline });
@@ -36,6 +40,7 @@ export class ListaOrdenesPage implements OnInit {
   }
 
   cargarOrdenes(event?: any) {
+    this.errorMessage = '';
     if (!event) {
       this.isLoading = true;
     }
@@ -49,6 +54,7 @@ export class ListaOrdenesPage implements OnInit {
         }
       },
       error: (err) => {
+        this.errorMessage = apiErrorMessage(err, 'No se pudieron cargar las órdenes. Intenta de nuevo.');
         console.error('❌ Error al cargar órdenes:', err);
         this.isLoading = false;
         if (event) {

@@ -1,3 +1,6 @@
+import { CopCurrencyPipe } from '../cop-currency.pipe';
+import { apiErrorMessage } from '../../services/api-feedback';
+import { RestaurantSessionComponent } from '../restaurant-session.component';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
@@ -13,11 +16,12 @@ import { arrowBack, receiptOutline, eyeOutline, timeOutline, calendarOutline, ca
   templateUrl: './pedidos-activos.component.html',
   styleUrls: ['./pedidos-activos.component.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule]
+  imports: [CopCurrencyPipe, RestaurantSessionComponent, CommonModule, IonicModule]
 })
 export class PedidosActivosComponent implements OnInit {
   ordenes: Orden[] = [];
   isLoading = true;
+  errorMessage = '';
   currentUser: User | null = null;
 
   constructor(
@@ -39,6 +43,7 @@ export class PedidosActivosComponent implements OnInit {
   }
 
   cargarOrdenes() {
+    this.errorMessage = '';
     this.isLoading = true;
     if (this.currentUser) {
       this.ordenesService.getOrdenes().subscribe({
@@ -55,6 +60,7 @@ export class PedidosActivosComponent implements OnInit {
           console.log(`Órdenes activas del mesero ${this.currentUser!.nombre}:`, this.ordenes.length);
         },
         error: (err) => {
+          this.errorMessage = apiErrorMessage(err, 'No se pudieron cargar las órdenes. Intenta de nuevo.');
           console.error('Error al cargar órdenes:', err);
           this.isLoading = false;
         }

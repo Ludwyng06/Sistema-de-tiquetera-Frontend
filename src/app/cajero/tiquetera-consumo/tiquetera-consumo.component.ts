@@ -1,3 +1,4 @@
+import { RestaurantSessionComponent } from '../../mesero/restaurant-session.component';
 import { apiErrorMessage, PendingMutation } from '../../services/api-feedback';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -12,7 +13,7 @@ import { TiqueteraService, Tiquetera, MovimientoTiquetera } from '../../services
   templateUrl: './tiquetera-consumo.component.html',
   styleUrls: ['./tiquetera-consumo.component.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule, ReactiveFormsModule, FormsModule]
+  imports: [RestaurantSessionComponent, CommonModule, IonicModule, ReactiveFormsModule, FormsModule]
 })
 export class TiqueteraConsumoComponent implements OnInit {
   tiquetera: Tiquetera | null = null;

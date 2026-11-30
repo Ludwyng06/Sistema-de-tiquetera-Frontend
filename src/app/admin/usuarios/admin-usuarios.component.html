@@ -1,14 +1,15 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="rt-header">
+  <ion-toolbar>
     <ion-buttons slot="start">
       <ion-back-button></ion-back-button>
     </ion-buttons>
     <ion-title>Gestión de Usuarios</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="cargarUsuarios()">
+      <ion-button (click)="cargarUsuarios()" class="rt-btn rt-btn--primary" aria-label="Actualizar datos">
         <ion-icon slot="icon-only" name="refresh"></ion-icon>
       </ion-button>
     </ion-buttons>
+    <app-admin-session slot="end"></app-admin-session>
   </ion-toolbar>
 </ion-header>
 
@@ -27,7 +28,7 @@
 
   <div class="container">
     <!-- Lista de Usuarios -->
-    <div *ngIf="usuariosFiltrados.length > 0">
+    <div class="rt-table" *ngIf="usuariosFiltrados.length > 0">
       <ion-item 
         *ngFor="let usuario of usuariosFiltrados" 
         button 
@@ -36,7 +37,7 @@
         <div class="usuario-content">
           <h3>{{ usuario.nombre }}</h3>
           <p>{{ usuario.usuario }}</p>
-          <ion-badge [color]="getRolColor(usuario.rol)" class="rol-badge">
+          <ion-badge [color]="getRolColor(usuario.rol)" class="rol-badge rt-chip">
             {{ usuario.rol | titlecase }}
           </ion-badge>
         </div>
@@ -45,24 +46,26 @@
     </div>
 
     <!-- Estado vacío -->
-    <div *ngIf="usuariosFiltrados.length === 0 && !loading" class="empty-state">
+    <div *ngIf="usuariosFiltrados.length === 0 && !loading && !error" class="empty-state rt-empty">
       <ion-icon name="people-outline" size="large"></ion-icon>
       <h3>{{ searchTerm ? 'No se encontraron usuarios' : 'No hay usuarios registrados' }}</h3>
       <p>{{ searchTerm ? 'Intenta con otros términos de búsqueda' : 'Agrega el primer usuario para comenzar' }}</p>
     </div>
 
     <!-- Loading -->
-    <div *ngIf="loading" class="loading-container">
+    <div *ngIf="loading" class="loading-container rt-admin-loading">
+    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
+    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
       <ion-spinner></ion-spinner>
       <p>Cargando usuarios...</p>
     </div>
 
     <!-- Error -->
-    <div *ngIf="error && !loading" class="error-container">
+    <div *ngIf="error && !loading" class="error-container" role="alert">
       <ion-icon name="alert-circle" color="danger" size="large"></ion-icon>
       <h3>Error al cargar usuarios</h3>
       <p>{{ error }}</p>
-      <ion-button fill="outline" (click)="cargarUsuarios()">
+      <ion-button fill="outline" (click)="cargarUsuarios()" class="rt-btn rt-btn--ghost">
         <ion-icon name="refresh" slot="start"></ion-icon>
         Reintentar
       </ion-button>
@@ -71,7 +74,7 @@
 
   <!-- FAB -->
   <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-    <ion-fab-button color="primary" (click)="crearUsuario()">
+    <ion-fab-button color="primary" (click)="crearUsuario()" aria-label="Crear registro">
       <ion-icon name="person-add"></ion-icon>
     </ion-fab-button>
   </ion-fab>

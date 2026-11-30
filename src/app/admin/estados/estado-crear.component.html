@@ -1,15 +1,16 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="rt-header">
+  <ion-toolbar>
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/admin/estados"></ion-back-button>
     </ion-buttons>
     <ion-title>Crear Estado</ion-title>
+    <app-admin-session slot="end"></app-admin-session>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <div class="container">
-    <ion-card>
+    <ion-card class="rt-card">
       <ion-card-header>
         <ion-card-title>Nuevo Estado de Mesa</ion-card-title>
       </ion-card-header>
@@ -45,7 +46,7 @@
             expand="block" 
             color="primary" 
             [disabled]="!nuevoEstado.nombre.trim() || loading"
-            class="create-button">
+            class="create-button rt-btn rt-btn--primary">
             <ion-icon name="add" slot="start"></ion-icon>
             {{ loading ? 'CREANDO...' : 'CREAR ESTADO' }}
           </ion-button>
@@ -53,7 +54,7 @@
       </ion-card-content>
     </ion-card>
 
-    <ion-card>
+    <ion-card class="rt-card">
       <ion-card-header>
         <ion-card-title>Información</ion-card-title>
       </ion-card-header>

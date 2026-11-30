@@ -1,11 +1,12 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="rt-header">
+  <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-button (click)="volver()">
+      <ion-button (click)="volver()" class="rt-btn rt-btn--primary" aria-label="Volver">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Gestión de Mesas</ion-title>
+    <app-admin-session slot="end"></app-admin-session>
   </ion-toolbar>
 </ion-header>
 
@@ -38,7 +39,7 @@
     </ion-row>
     <ion-row>
       <ion-col>
-        <ion-button expand="block" fill="clear" (click)="resetFilters()">
+        <ion-button expand="block" fill="clear" (click)="resetFilters()" class="rt-btn rt-btn--ghost">
           Limpiar filtros
         </ion-button>
       </ion-col>
@@ -46,7 +47,9 @@
   </ion-grid>
 
   <!-- Loading indicator -->
-  <div *ngIf="loading" class="ion-text-center ion-padding">
+  <div *ngIf="loading" class="ion-text-center ion-padding rt-admin-loading">
+    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
+    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
     <ion-spinner></ion-spinner>
     <p>Cargando mesas...</p>
   </div>
@@ -55,11 +58,11 @@
   <ion-grid *ngIf="!loading">
     <ion-row>
       <ion-col size="12" size-md="6" size-lg="4" *ngFor="let mesa of filteredMesas">
-        <ion-card>
+        <ion-card class="rt-card">
           <ion-card-header>
             <ion-card-subtitle>
               Mesa {{ mesa.numero }}
-              <ion-badge [color]="getEstadoColor(mesa.estado)" class="ion-float-right">
+              <ion-badge [color]="getEstadoColor(mesa.estado)" class="ion-float-right rt-chip">
                 {{ mesa.estado.nombre | titlecase }}
               </ion-badge>
             </ion-card-subtitle>
@@ -91,7 +94,7 @@
                     expand="block" 
                     fill="clear" 
                     size="small"
-                    (click)="presentMesaForm(mesa)">
+                    (click)="presentMesaForm(mesa)" class="rt-btn rt-btn--ghost">
                     Editar
                   </ion-button>
                 </ion-col>
@@ -101,7 +104,7 @@
                     fill="clear" 
                     color="danger" 
                     size="small"
-                    (click)="confirmDeleteMesa(mesa)">
+                    (click)="confirmDeleteMesa(mesa)" class="rt-btn rt-btn--danger">
                     Eliminar
                   </ion-button>
                 </ion-col>
@@ -130,7 +133,7 @@
       fill="outline" 
       color="secondary" 
       (click)="goToGestionEstados()"
-      class="gestion-estados-button">
+      class="gestion-estados-button rt-btn rt-btn--ghost">
       <ion-icon name="settings-outline" slot="start"></ion-icon>
       Gestión de Estados
     </ion-button>
@@ -138,7 +141,7 @@
 
   <!-- Botón flotante para agregar mesa -->
   <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-    <ion-fab-button (click)="presentMesaForm()">
+    <ion-fab-button (click)="presentMesaForm()" aria-label="Crear registro">
       <ion-icon name="add"></ion-icon>
     </ion-fab-button>
   </ion-fab>
@@ -147,10 +150,10 @@
   <ion-modal [isOpen]="showForm" (didDismiss)="cancelarForm()">
     <ng-template>
       <ion-header>
-        <ion-toolbar>
+        <ion-toolbar class="rt-header">
           <ion-title>{{ editMode ? 'Editar Mesa' : 'Nueva Mesa' }}</ion-title>
           <ion-buttons slot="end">
-            <ion-button (click)="cancelarForm()">Cerrar</ion-button>
+            <ion-button (click)="cancelarForm()" class="rt-btn rt-btn--primary">Cerrar</ion-button>
           </ion-buttons>
         </ion-toolbar>
       </ion-header>
@@ -175,8 +178,8 @@
             </ion-select>
           </ion-item>
           <div class="ion-text-end ion-margin-top">
-            <ion-button fill="clear" color="medium" type="button" (click)="cancelarForm()">Cancelar</ion-button>
-            <ion-button fill="solid" color="primary" type="submit" [disabled]="mesaForm.invalid">Guardar</ion-button>
+            <ion-button fill="clear" color="medium" type="button" (click)="cancelarForm()" class="rt-btn rt-btn--ghost">Cancelar</ion-button>
+            <ion-button fill="solid" color="primary" type="submit" [disabled]="mesaForm.invalid" class="rt-btn rt-btn--primary">Guardar</ion-button>
           </div>
         </form>
       </ion-content>

@@ -1,21 +1,30 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="rt-header">
+  <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-button (click)="volver()">
+      <ion-button (click)="volver()" class="rt-btn rt-btn--ghost" aria-label="Volver">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Pagos</ion-title>
+  <app-restaurant-session slot="end" roleName="Cajero"></app-restaurant-session>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  <ion-card>
+<ion-content>
+
+  <div class="rt-page">
+  <ion-card class="rt-card">
     <ion-card-header>
       <ion-card-title>Gestión de Pagos</ion-card-title>
     </ion-card-header>
-    <ion-card-content>
-      <p>Esta sección está en desarrollo. Próximamente tendrás acceso a todas las funcionalidades de pagos.</p>
+    <ion-card-content class="rt-empty">
+      <ion-icon name="cash-outline" aria-hidden="true"></ion-icon>
+      <h3>Panel de pagos en preparación</h3>
+      <p>Esta sección todavía no está disponible. Puedes volver a caja para consultar las órdenes.</p>
+      <ion-button class="rt-btn rt-btn--primary" (click)="volver()">Volver a caja</ion-button>
     </ion-card-content>
   </ion-card>
+
+  </div>
+
 </ion-content> 

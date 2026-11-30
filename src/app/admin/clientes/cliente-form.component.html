@@ -1,23 +1,26 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="rt-header">
+  <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-button aria-label="Volver" (click)="volver()">
+      <ion-button aria-label="Volver" (click)="volver()" class="rt-btn rt-btn--primary">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>{{ isEditing ? 'Editar Cliente' : 'Nuevo Cliente' }}</ion-title>
+    <app-admin-session slot="end"></app-admin-session>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
   <!-- Loading indicator -->
-  <div *ngIf="loading" class="ion-text-center ion-padding">
+  <div *ngIf="loading" class="ion-text-center ion-padding rt-admin-loading">
+    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
+    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
     <ion-spinner></ion-spinner>
     <p>{{ isEditing ? 'Cargando cliente...' : 'Preparando formulario...' }}</p>
   </div>
 
   <!-- Error message -->
-  <ion-card *ngIf="error && !loading" color="danger" role="alert">
+  <ion-card *ngIf="error && !loading" color="danger" role="alert" class="rt-card">
     <ion-card-content>
       <ion-icon name="alert-circle" class="ion-margin-end"></ion-icon>
       {{ error }}
@@ -25,7 +28,7 @@
   </ion-card>
 
   <!-- Success message -->
-  <ion-card *ngIf="success && !loading" color="success" role="status">
+  <ion-card *ngIf="success && !loading" color="success" role="status" class="rt-card">
     <ion-card-content>
       <ion-icon name="checkmark-circle" class="ion-margin-end"></ion-icon>
       {{ success }}
@@ -36,7 +39,7 @@
   <form *ngIf="!loading" [formGroup]="clienteForm" (ngSubmit)="onSubmit()">
     
     <!-- Información básica -->
-    <ion-card>
+    <ion-card class="rt-card">
       <ion-card-header>
         <ion-card-title>
           <ion-icon name="person" class="ion-margin-end"></ion-icon>
@@ -117,7 +120,7 @@
     </ion-card>
 
     <!-- Estado del cliente -->
-    <ion-card *ngIf="isEditing">
+    <ion-card *ngIf="isEditing" class="rt-card">
       <ion-card-header>
         <ion-card-title>
           <ion-icon name="settings" class="ion-margin-end"></ion-icon>
@@ -148,7 +151,7 @@
     </ion-card>
 
     <!-- Información adicional para edición -->
-    <ion-card *ngIf="isEditing && cliente">
+    <ion-card *ngIf="isEditing && cliente" class="rt-card">
       <ion-card-header>
         <ion-card-title>
           <ion-icon name="information-circle" class="ion-margin-end"></ion-icon>
@@ -203,7 +206,7 @@
         expand="block" 
         type="submit" 
         [disabled]="clienteForm.invalid || clienteForm.pending || saving || !!success"
-        color="primary">
+        color="primary" class="rt-btn rt-btn--primary">
         <ion-spinner *ngIf="saving" class="ion-margin-end"></ion-spinner>
         <ion-icon *ngIf="!saving" [name]="isEditing ? 'save' : 'add'" slot="start"></ion-icon>
         <span *ngIf="saving">{{ isEditing ? 'Actualizando...' : 'Creando...' }}</span>
@@ -215,7 +218,7 @@
         fill="outline" 
         (click)="volver()"
         [disabled]="saving"
-        class="ion-margin-top">
+        class="ion-margin-top rt-btn rt-btn--ghost">
         <ion-icon name="arrow-back" slot="start"></ion-icon>
         Cancelar
       </ion-button>

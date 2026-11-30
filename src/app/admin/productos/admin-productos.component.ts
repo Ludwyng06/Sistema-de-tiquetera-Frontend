@@ -1,3 +1,5 @@
+import { AdminCopPipe } from '../admin-cop.pipe';
+import { AdminSessionComponent } from '../admin-session.component';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule, IonModal, ToastController, AlertController } from '@ionic/angular';
@@ -13,7 +15,7 @@ import { addCircleOutline, trashOutline, createOutline, closeCircleOutline, eyeO
   templateUrl: './admin-productos.component.html',
   styleUrls: ['./admin-productos.component.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule, FormsModule]
+  imports: [AdminCopPipe, AdminSessionComponent, CommonModule, IonicModule, FormsModule]
 })
 export class AdminProductosComponent implements OnInit {
   @ViewChild('editModal') editModal!: IonModal;
