@@ -1,5 +1,3 @@
-import { formatCopCurrency } from '../../mesero/cop-currency.pipe';
-import { RestaurantSessionComponent } from '../../mesero/restaurant-session.component';
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -37,7 +35,7 @@ interface ResumenDiario {
   templateUrl: './reporte-diario.component.html',
   styleUrls: ['./reporte-diario.component.scss'],
   standalone: true,
-  imports: [RestaurantSessionComponent, CommonModule, IonicModule, FormsModule]
+  imports: [CommonModule, IonicModule, FormsModule]
 })
 export class ReporteDiarioComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
@@ -338,7 +336,11 @@ export class ReporteDiarioComponent implements OnInit {
   }
 
   formatCurrency(amount: number): string {
-    return formatCopCurrency(amount);
+    return amount.toLocaleString('es-CO', {
+      style: 'currency',
+      currency: 'COP',
+      minimumFractionDigits: 0
+    });
   }
 
   volver() {

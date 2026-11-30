@@ -1,35 +1,32 @@
-<ion-header class="rt-header">
-  <ion-toolbar>
+<ion-header>
+  <ion-toolbar color="primary">
     <ion-buttons slot="start">
-      <ion-button aria-label="Volver" (click)="volver()" class="rt-btn rt-btn--primary">
+      <ion-button aria-label="Volver" (click)="volver()">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Gestión de Clientes</ion-title>
     <ion-buttons slot="end">
-      <ion-button aria-label="Actualizar datos" (click)="recargar()" [disabled]="loading || !!savingClienteId" class="rt-btn rt-btn--primary">
+      <ion-button aria-label="Actualizar datos" (click)="recargar()" [disabled]="loading || !!savingClienteId">
         <ion-icon slot="icon-only" name="refresh"></ion-icon>
       </ion-button>
     </ion-buttons>
-    <app-admin-session slot="end"></app-admin-session>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
   <!-- Loading indicator -->
-  <div *ngIf="loading" class="ion-text-center ion-padding rt-admin-loading">
-    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
-    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
+  <div *ngIf="loading" class="ion-text-center ion-padding">
     <ion-spinner></ion-spinner>
     <p>Cargando clientes...</p>
   </div>
 
   <!-- Error message -->
-  <ion-card *ngIf="error && !loading" color="danger" role="alert" class="rt-card">
+  <ion-card *ngIf="error && !loading" color="danger" role="alert">
     <ion-card-content>
       <ion-icon name="alert-circle" class="ion-margin-end"></ion-icon>
       <p>{{ error }}</p>
-      <ion-button fill="outline" color="light" (click)="recargar()" [disabled]="loading || !!savingClienteId" class="rt-btn rt-btn--ghost">Reintentar</ion-button>
+      <ion-button fill="outline" color="light" (click)="recargar()" [disabled]="loading || !!savingClienteId">Reintentar</ion-button>
     </ion-card-content>
   </ion-card>
 
@@ -37,7 +34,7 @@
     <ion-spinner slot="start" aria-label="Guardando cliente"></ion-spinner>
     <ion-label>Guardando cambios...</ion-label>
   </ion-item>
-  <ion-card *ngIf="actionError" color="danger" role="alert" class="rt-card"><ion-card-content>{{ actionError }}</ion-card-content></ion-card>
+  <ion-card *ngIf="actionError" color="danger" role="alert"><ion-card-content>{{ actionError }}</ion-card-content></ion-card>
 
   <!-- Barra de búsqueda -->
   <ion-searchbar 
@@ -51,12 +48,12 @@
   </ion-searchbar>
 
   <!-- Mensaje si no hay resultados de búsqueda -->
-  <ion-card *ngIf="!loading && !error && clientes.length > 0 && clientesFiltrados.length === 0 && searchTerm" class="rt-card">
+  <ion-card *ngIf="!loading && !error && clientes.length > 0 && clientesFiltrados.length === 0 && searchTerm">
     <ion-card-content class="ion-text-center">
       <ion-icon name="search" size="large" color="medium"></ion-icon>
       <h3>No se encontraron resultados</h3>
       <p>No hay clientes que coincidan con "{{ searchTerm }}"</p>
-      <ion-button fill="clear" (click)="clearSearch()" class="rt-btn rt-btn--ghost">
+      <ion-button fill="clear" (click)="clearSearch()">
         <ion-icon name="close" slot="start"></ion-icon>
         Limpiar búsqueda
       </ion-button>
@@ -64,7 +61,7 @@
   </ion-card>
 
   <!-- Lista de clientes -->
-  <ion-list *ngIf="!loading && !error" class="rt-table">
+  <ion-list class="desktop-card-grid" *ngIf="!loading && !error">
     <ion-item-sliding *ngFor="let cliente of clientesFiltrados">
       <!-- Contenido principal del item -->
       <ion-item [disabled]="!!savingClienteId" (click)="verDetalle(cliente.id)" button detail="false">
@@ -81,8 +78,8 @@
           </p>
         </ion-label>
         <div slot="end" class="ion-text-end">
-          <ion-badge color="success" *ngIf="cliente.activo" class="rt-chip rt-chip--confirmada">Activo</ion-badge>
-          <ion-badge color="danger" *ngIf="!cliente.activo" class="rt-chip rt-chip--cancelada">Inactivo</ion-badge>
+          <ion-badge color="success" *ngIf="cliente.activo">Activo</ion-badge>
+          <ion-badge color="danger" *ngIf="!cliente.activo">Inactivo</ion-badge>
           <br>
           <small class="ion-margin-top" *ngIf="cliente.totalTiqueteras">
             {{ cliente.totalTiqueteras }} tiquetera(s)
@@ -101,7 +98,7 @@
   </ion-list>
 
   <!-- Estadísticas rápidas -->
-  <ion-card *ngIf="!loading && !error && clientesFiltrados.length > 0" class="rt-card">
+  <ion-card *ngIf="!loading && !error && clientesFiltrados.length > 0">
     <ion-card-header>
       <ion-card-title>
         {{ searchTerm ? 'Resumen (Filtrado)' : 'Resumen' }}
@@ -111,27 +108,27 @@
       <ion-grid>
         <ion-row>
           <ion-col size="6" size-md="3">
-            <div class="stat-item rt-kpi">
-              <h3 class="rt-kpi__value">{{ getTotalClientes() }}</h3>
-              <p class="rt-kpi__label">{{ searchTerm ? 'Encontrados' : 'Total Clientes' }}</p>
+            <div class="stat-item">
+              <h3>{{ getTotalClientes() }}</h3>
+              <p>{{ searchTerm ? 'Encontrados' : 'Total Clientes' }}</p>
             </div>
           </ion-col>
           <ion-col size="6" size-md="3">
-            <div class="stat-item rt-kpi">
-              <h3 class="rt-kpi__value">{{ getClientesActivos() }}</h3>
-              <p class="rt-kpi__label">Activos</p>
+            <div class="stat-item">
+              <h3>{{ getClientesActivos() }}</h3>
+              <p>Activos</p>
             </div>
           </ion-col>
           <ion-col size="6" size-md="3">
-            <div class="stat-item rt-kpi">
-              <h3 class="rt-kpi__value">{{ getClientesConTiqueteras() }}</h3>
-              <p class="rt-kpi__label">Con Tiqueteras</p>
+            <div class="stat-item">
+              <h3>{{ getClientesConTiqueteras() }}</h3>
+              <p>Con Tiqueteras</p>
             </div>
           </ion-col>
           <ion-col size="6" size-md="3">
-            <div class="stat-item rt-kpi">
-              <h3 class="rt-kpi__value">{{ getTotalTiqueteras() }}</h3>
-              <p class="rt-kpi__label">Total Tiqueteras</p>
+            <div class="stat-item">
+              <h3>{{ getTotalTiqueteras() }}</h3>
+              <p>Total Tiqueteras</p>
             </div>
           </ion-col>
         </ion-row>
@@ -141,8 +138,8 @@
 
   <!-- Botón flotante para agregar cliente -->
   <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-    <ion-fab-button (click)="crearCliente()" aria-label="Crear registro">
+    <ion-fab-button (click)="crearCliente()">
       <ion-icon name="add"></ion-icon>
     </ion-fab-button>
   </ion-fab>
-</ion-content> 
+</ion-content>

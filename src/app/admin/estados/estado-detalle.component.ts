@@ -1,4 +1,3 @@
-import { AdminSessionComponent } from '../admin-session.component';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -20,7 +19,7 @@ import {
   templateUrl: './estado-detalle.component.html',
   styleUrls: ['./estado-detalle.component.scss'],
   standalone: true,
-  imports: [AdminSessionComponent, CommonModule, FormsModule, IonicModule]
+  imports: [CommonModule, FormsModule, IonicModule]
 })
 export class EstadoDetalleComponent implements OnInit {
   estado: Estado | null = null;

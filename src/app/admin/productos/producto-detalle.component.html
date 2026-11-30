@@ -1,20 +1,17 @@
-<ion-header class="rt-header">
-  <ion-toolbar>
+<ion-header>
+  <ion-toolbar color="primary">
     <ion-buttons slot="start">
-      <ion-button (click)="volver()" class="rt-btn rt-btn--primary" aria-label="Volver">
+      <ion-button (click)="volver()">
         <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>{{ isEditing ? 'Editar Producto' : 'Detalle del Producto' }}</ion-title>
-    <app-admin-session slot="end"></app-admin-session>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
   <!-- Loading -->
-  <div *ngIf="loading" class="loading-container rt-admin-loading">
-    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
-    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
+  <div *ngIf="loading" class="loading-container">
     <ion-spinner name="crescent" color="primary"></ion-spinner>
     <p>Cargando producto...</p>
   </div>
@@ -22,7 +19,7 @@
   <!-- Contenido del producto -->
   <div *ngIf="!loading && producto">
     <!-- Información principal -->
-    <ion-card class="product-info-card rt-card">
+    <ion-card class="product-info-card">
       <ion-card-header>
         <ion-card-title>Información del Producto</ion-card-title>
       </ion-card-header>
@@ -69,7 +66,7 @@
               placeholder="$ 0">
             </ion-input>
             <div *ngIf="!isEditing" class="readonly-field price-display">
-              <h3>{{ producto.precio | adminCop }}</h3>
+              <h3>{{ producto.precio | currency:'COP':'symbol':'1.0-0':'es-CO' }}</h3>
             </div>
           </ion-item>
 
@@ -115,12 +112,12 @@
 
     <!-- Acciones -->
     <div class="action-buttons" *ngIf="!isEditing">
-      <ion-button expand="block" color="primary" (click)="toggleEdit()" class="rt-btn rt-btn--primary">
+      <ion-button expand="block" color="primary" (click)="toggleEdit()">
         <ion-icon slot="start" name="create-outline"></ion-icon>
         Editar Producto
       </ion-button>
       
-      <ion-button expand="block" color="danger" fill="outline" (click)="confirmarEliminar()" class="rt-btn rt-btn--danger">
+      <ion-button expand="block" color="danger" fill="outline" (click)="confirmarEliminar()">
         <ion-icon slot="start" name="trash-outline"></ion-icon>
         Eliminar Producto
       </ion-button>
@@ -132,12 +129,12 @@
         expand="block" 
         color="success" 
         (click)="guardarCambios()"
-        [disabled]="!productoForm.valid" class="rt-btn rt-btn--primary">
+        [disabled]="!productoForm.valid">
         <ion-icon slot="start" name="save-outline"></ion-icon>
         Guardar Cambios
       </ion-button>
       
-      <ion-button expand="block" color="medium" fill="outline" (click)="toggleEdit()" class="rt-btn rt-btn--ghost">
+      <ion-button expand="block" color="medium" fill="outline" (click)="toggleEdit()">
         <ion-icon slot="start" name="close-circle-outline"></ion-icon>
         Cancelar
       </ion-button>
@@ -149,7 +146,7 @@
     <ion-icon name="alert-circle-outline" class="error-icon"></ion-icon>
     <h2>Producto no encontrado</h2>
     <p>El producto que busca no existe o ha sido eliminado.</p>
-    <ion-button color="primary" (click)="volver()" class="rt-btn rt-btn--primary">
+    <ion-button color="primary" (click)="volver()">
       Volver a la lista
     </ion-button>
   </div>

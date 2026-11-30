@@ -1,5 +1,3 @@
-import { AdminCopPipe, formatAdminCop } from '../admin-cop.pipe';
-import { AdminSessionComponent } from '../admin-session.component';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -12,7 +10,7 @@ import { ConfigPreciosComidasService, ConfigPreciosComidas } from '../../service
   templateUrl: './admin-config-precios-comidas.component.html',
   styleUrls: ['./admin-config-precios-comidas.component.scss'],
   standalone: true,
-  imports: [AdminCopPipe, AdminSessionComponent, CommonModule, FormsModule, IonicModule]
+  imports: [CommonModule, FormsModule, IonicModule]
 })
 export class AdminConfigPreciosComidasComponent implements OnInit {
   config: ConfigPreciosComidas = {
@@ -36,7 +34,7 @@ export class AdminConfigPreciosComidasComponent implements OnInit {
   ngOnInit() {
     this.configService.getConfig().subscribe(cfg => {
       this.config = cfg;
-      this.precioCompletoFormateado = formatAdminCop(cfg.precio_completo);
+      this.precioCompletoFormateado = '$ ' + (cfg.precio_completo ? Number(cfg.precio_completo).toLocaleString('es-CO') : '0');
       this.porcentajeBandejaFormateado = '% ' + (cfg.porcentaje_bandeja ? Math.round(cfg.porcentaje_bandeja).toString() : '0');
       this.porcentajeSopaFormateado = '% ' + (cfg.porcentaje_sopa ? Math.round(cfg.porcentaje_sopa).toString() : '0');
       this.calcularPrecios();
@@ -65,7 +63,8 @@ export class AdminConfigPreciosComidasComponent implements OnInit {
   }
 
   formatCurrency(valor: number): string {
-    return formatAdminCop(valor);
+    if (!valor) return '$0';
+    return valor.toLocaleString('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 });
   }
 
   formatNumber(valor: number): string {
@@ -76,7 +75,7 @@ export class AdminConfigPreciosComidasComponent implements OnInit {
   onPrecioCompletoInput(event: any) {
     const raw = event.target.value.replace(/[^\d]/g, '');
     this.config.precio_completo = Number(raw);
-    this.precioCompletoFormateado = formatAdminCop(raw);
+    this.precioCompletoFormateado = '$ ' + (raw ? Number(raw).toLocaleString('es-CO') : '0');
     this.calcularPrecios();
   }
 

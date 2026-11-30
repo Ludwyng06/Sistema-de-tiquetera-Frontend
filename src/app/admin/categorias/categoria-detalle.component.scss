@@ -1,1 +1,96 @@
-@use '../admin-ui';
+/* Estilos para el detalle de categoría */
+
+ion-card {
+  margin-bottom: 20px;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+ion-card-title {
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+ion-item {
+  --border-radius: 8px;
+  --background: #f8f9fa;
+  margin-bottom: 16px;
+}
+
+ion-label {
+  font-weight: 500;
+}
+
+.error-message {
+  color: var(--ion-color-danger);
+  font-size: 0.875rem;
+  margin-top: 4px;
+  margin-left: 16px;
+  margin-bottom: 8px;
+}
+
+.button-container {
+  margin-top: 24px;
+}
+
+.update-button {
+  --border-radius: 8px;
+  height: 48px;
+  font-weight: 600;
+}
+
+/* Botón de eliminar sin card */
+.delete-button {
+  --border-radius: 8px;
+  height: 48px;
+  font-weight: 700;
+  font-size: 1rem;
+  margin-top: 20px;
+}
+
+/* Estado de error */
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+  color: #6c757d;
+}
+
+.error-state ion-icon {
+  margin-bottom: 16px;
+  opacity: 0.6;
+  color: var(--ion-color-warning);
+}
+
+.error-state h3 {
+  margin: 0 0 8px 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.error-state p {
+  margin: 0 0 24px 0;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+/* Estados de carga y botones */
+ion-button[disabled] {
+  opacity: 0.6;
+}
+
+ion-spinner {
+  margin: 20px auto;
+}
+
+/* Mejoras responsive */
+@media (max-width: 768px) {
+  ion-content {
+    --padding-start: 12px;
+    --padding-end: 12px;
+  }
+} 

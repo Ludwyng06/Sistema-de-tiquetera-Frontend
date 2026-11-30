@@ -1,15 +1,14 @@
-<ion-header class="rt-header">
-  <ion-toolbar>
+<ion-header>
+  <ion-toolbar color="primary">
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/admin/mesas"></ion-back-button>
     </ion-buttons>
     <ion-title>Gestión de Estados</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="cargarEstados()" class="rt-btn rt-btn--primary" aria-label="Actualizar datos">
+      <ion-button (click)="cargarEstados()">
         <ion-icon slot="icon-only" name="refresh"></ion-icon>
       </ion-button>
     </ion-buttons>
-    <app-admin-session slot="end"></app-admin-session>
   </ion-toolbar>
 </ion-header>
 
@@ -28,7 +27,7 @@
 
   <div class="container">
     <!-- Lista de Estados -->
-    <div class="rt-table" *ngIf="estadosFiltrados.length > 0">
+    <div class="desktop-card-grid" *ngIf="estadosFiltrados.length > 0">
       <ion-item 
         *ngFor="let estado of estadosFiltrados" 
         button 
@@ -43,26 +42,24 @@
     </div>
 
     <!-- Estado vacío -->
-    <div *ngIf="estadosFiltrados.length === 0 && !loading && !error" class="empty-state rt-empty">
+    <div *ngIf="estadosFiltrados.length === 0 && !loading" class="empty-state">
       <ion-icon name="list-outline" size="large"></ion-icon>
       <h3>{{ searchTerm ? 'No se encontraron estados' : 'No hay estados registrados' }}</h3>
       <p>{{ searchTerm ? 'Intenta con otros términos de búsqueda' : 'Agrega el primer estado para comenzar' }}</p>
     </div>
 
     <!-- Loading -->
-    <div *ngIf="loading" class="loading-container rt-admin-loading">
-    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
-    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
+    <div *ngIf="loading" class="loading-container">
       <ion-spinner></ion-spinner>
       <p>Cargando estados...</p>
     </div>
 
     <!-- Error -->
-    <div *ngIf="error && !loading" class="error-container" role="alert">
+    <div *ngIf="error && !loading" class="error-container">
       <ion-icon name="alert-circle" color="danger" size="large"></ion-icon>
       <h3>Error al cargar estados</h3>
       <p>{{ error }}</p>
-      <ion-button fill="outline" (click)="cargarEstados()" class="rt-btn rt-btn--ghost">
+      <ion-button fill="outline" (click)="cargarEstados()">
         <ion-icon name="refresh" slot="start"></ion-icon>
         Reintentar
       </ion-button>
@@ -71,8 +68,8 @@
 
   <!-- FAB -->
   <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-    <ion-fab-button color="primary" (click)="crearEstado()" aria-label="Crear registro">
+    <ion-fab-button color="primary" (click)="crearEstado()">
       <ion-icon name="add"></ion-icon>
     </ion-fab-button>
   </ion-fab>
-</ion-content> 
+</ion-content>

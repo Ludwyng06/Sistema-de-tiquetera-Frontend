@@ -1,4 +1,3 @@
-import { AdminSessionComponent } from '../admin-session.component';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
@@ -11,7 +10,7 @@ import { TiqueteraService, Tiquetera } from '../../services/tiquetera.service';
   templateUrl: './tiquetera-editar.component.html',
   styleUrls: ['./tiquetera-editar.component.scss'],
   standalone: true,
-  imports: [AdminSessionComponent, CommonModule, IonicModule, ReactiveFormsModule]
+  imports: [CommonModule, IonicModule, ReactiveFormsModule]
 })
 export class TiqueteraEditarComponent implements OnInit {
   editForm: FormGroup;

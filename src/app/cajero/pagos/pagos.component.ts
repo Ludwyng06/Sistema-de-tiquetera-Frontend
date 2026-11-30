@@ -1,4 +1,3 @@
-import { RestaurantSessionComponent } from '../../mesero/restaurant-session.component';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
@@ -10,7 +9,7 @@ import { Router } from '@angular/router';
   templateUrl: './pagos.component.html',
   styleUrls: ['./pagos.component.scss'],
   standalone: true,
-  imports: [RestaurantSessionComponent, CommonModule, IonicModule]
+  imports: [CommonModule, IonicModule]
 })
 export class PagosComponent {
   constructor(private router: Router) { }

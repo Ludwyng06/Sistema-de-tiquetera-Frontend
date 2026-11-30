@@ -1,4 +1,3 @@
-import { RestaurantSessionComponent } from '../restaurant-session.component';
 import { apiErrorMessage, PendingMutation } from '../../services/api-feedback';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -13,7 +12,7 @@ import { UserService, UserDTO } from '../../services/users.service';
 import { AuthService, User } from '../../services/auth.service';
 import { TiqueteraService, Tiquetera } from '../../services/tiquetera.service';
 import { addIcons } from 'ionicons';
-import { personCircleOutline, closeCircle, search, addCircleOutline } from 'ionicons/icons';
+import { personCircleOutline, closeCircle, search, addCircleOutline, restaurantOutline, cafeOutline } from 'ionicons/icons';
 import { ClienteBusquedaModalComponent } from './cliente-busqueda.modal';
 import { ComidaSeleccionModalComponent } from './comida-seleccion-modal/comida-seleccion-modal.component';
 import { OrdenesService } from 'src/app/services/ordenes.service';
@@ -46,7 +45,7 @@ type ClienteParaOrden = Partial<ClienteOrdenDto> & {
   templateUrl: './orden.page.html',
   styleUrls: ['./orden.page.scss'],
   standalone: true,
-  imports: [RestaurantSessionComponent, IonicModule, CommonModule, FormsModule]
+  imports: [IonicModule, CommonModule, FormsModule]
 })
 export class OrdenPage implements OnInit {
   mesaId: string = '';
@@ -72,6 +71,7 @@ export class OrdenPage implements OnInit {
   cantidadClientes: number = 1;
   clientesSeleccionados: (ClienteParaOrden | null)[] = [];
   private estadoInicialId: string | undefined;
+  private productosLoaded = false;
   loadingError: string | null = null;
 
   constructor(
@@ -93,8 +93,8 @@ export class OrdenPage implements OnInit {
       'close-circle': closeCircle,
       'search': search,
       'add-circle-outline': addCircleOutline,
-      'restaurant-outline': 'restaurant-outline',
-      'cafe-outline': 'cafe-outline'
+      'restaurant-outline': restaurantOutline,
+      'cafe-outline': cafeOutline
     });
   }
 
@@ -102,6 +102,9 @@ export class OrdenPage implements OnInit {
     this.mesaId = this.route.snapshot.paramMap.get('id') || '';
     this.loading = true;
     this.loadingError = null;
+    this.mesa = null;
+    this.estadoInicialId = undefined;
+    this.productosLoaded = false;
 
     // 1. Cargar mesero (usuario autenticado)
     this.mesero = this.authService.getCurrentUser();
@@ -121,7 +124,7 @@ export class OrdenPage implements OnInit {
     this.cargarProductos();
     // 4. Cargar estado inicial
     this.estadoService.getEstados().subscribe(estados => {
-      const estadoDisponible = estados.find(e => e.nombre.toLowerCase() === 'disponible');
+      const estadoDisponible = estados.find(e => e.nombre.trim().toLowerCase() === 'disponible');
       if (estadoDisponible) {
         this.estadoInicialId = String(estadoDisponible.id);
       } else {
@@ -130,7 +133,7 @@ export class OrdenPage implements OnInit {
       }
       this.checkLoadingDone();
     }, err => {
-      this.loadingError = 'Error al cargar los estados. Intenta recargar la página.';
+      this.loadingError = apiErrorMessage(err, 'Error al cargar los estados. Intenta recargar la página.');
       this.loading = false;
     });
     this.actualizarClientesSeleccionados();
@@ -147,9 +150,9 @@ export class OrdenPage implements OnInit {
   cargarMesa() {
     this.mesaService.getMesaById(this.mesaId).subscribe({
       next: (mesa) => { this.mesa = mesa; this.checkLoadingDone(); },
-      error: () => {
+      error: error => {
         this.mesa = null;
-        this.loadingError = 'No se pudo cargar la información de la mesa. Intenta recargar la página.';
+        this.loadingError = apiErrorMessage(error, 'No se pudo cargar la información de la mesa. Intenta recargar la página.');
         this.loading = false;
         this.checkLoadingDone();
       }
@@ -158,11 +161,15 @@ export class OrdenPage implements OnInit {
 
   cargarProductos() {
     this.productoService.getProductos().subscribe({
-      next: (productos) => { this.productos = productos; },
+      next: (productos) => {
+        this.productos = productos;
+        this.productosLoaded = true;
+        this.checkLoadingDone();
+      },
       error: (error) => { 
-        console.error('Error al cargar productos:', error);
         this.productos = [];
-        this.loadingError = 'Error al cargar los productos. Intenta recargar la página.';
+        this.loadingError = apiErrorMessage(error, 'Error al cargar los productos. Intenta recargar la página.');
+        this.loading = false;
       }
     });
   }
@@ -339,28 +346,33 @@ export class OrdenPage implements OnInit {
     const { data } = await modal.onDidDismiss();
   
     if (data) {
-      const clienteParaOrden = this.clientesSeleccionados[indice]!;
-      
-      clienteParaOrden.tipo_comida_seleccion = data.tipoComida === 'completo' ? 'completo' : data.tipoComida === 'bandeja' ? 'bandeja' : 'sopa';
-      clienteParaOrden.comida_bandeja_id = data.bandejaId;
-      clienteParaOrden.comida_sopa_id = data.sopaId;
-      clienteParaOrden.productosAdicionales = data.adicionales.map((p: any) => ({
-        producto_id: String(p.producto_id),
-        cantidad: p.cantidad
-      }));
+      try {
+        const clienteParaOrden = { ...this.clientesSeleccionados[indice]! };
 
-      const bandeja = data.bandejaId ? (await this.ordenesService.getComidaById(data.bandejaId).toPromise())?.nombre : null;
-      const sopa = data.sopaId ? (await this.ordenesService.getComidaById(data.sopaId).toPromise())?.nombre : null;
-      const adicionales = await Promise.all(data.adicionales.map(async (p: any) => {
-        const prod = await this.productoService.getProductoById(p.producto_id).toPromise();
-        return { nombre: prod?.nombre, cantidad: p.cantidad };
-      }));
+        clienteParaOrden.tipo_comida_seleccion = data.tipoComida === 'completo' ? 'completo' : data.tipoComida === 'bandeja' ? 'bandeja' : 'sopa';
+        clienteParaOrden.comida_bandeja_id = data.bandejaId;
+        clienteParaOrden.comida_sopa_id = data.sopaId;
+        clienteParaOrden.productosAdicionales = data.adicionales.map((p: any) => ({
+          producto_id: String(p.producto_id),
+          cantidad: p.cantidad
+        }));
 
-      clienteParaOrden.resumenComida = {
-        bandeja: bandeja || null,
-        sopa: sopa || null,
-        adicionales: adicionales
-      };
+        const bandeja = data.bandejaId ? (await this.ordenesService.getComidaById(data.bandejaId).toPromise())?.nombre : null;
+        const sopa = data.sopaId ? (await this.ordenesService.getComidaById(data.sopaId).toPromise())?.nombre : null;
+        const adicionales = await Promise.all(data.adicionales.map(async (p: any) => {
+          const prod = await this.productoService.getProductoById(p.producto_id).toPromise();
+          return { nombre: prod?.nombre, cantidad: p.cantidad };
+        }));
+
+        clienteParaOrden.resumenComida = {
+          bandeja: bandeja || null,
+          sopa: sopa || null,
+          adicionales: adicionales
+        };
+        this.clientesSeleccionados[indice] = clienteParaOrden;
+      } catch (error) {
+        await this.mostrarToast(apiErrorMessage(error, 'No se pudo cargar el detalle de la comida. Intente seleccionarla nuevamente.'), 'danger');
+      }
     }
   }
 
@@ -396,7 +408,7 @@ export class OrdenPage implements OnInit {
 
   puedeCrearOrden(): boolean {
     // Validar que mesa, mesero y estado estén cargados
-    if (!this.mesa || !this.mesero || !this.estadoInicialId) {
+    if (this.loading || this.loadingError || !this.productosLoaded || !this.mesa || !this.mesero || !this.estadoInicialId) {
       return false;
     }
     const clientesAsignados = this.clientesSeleccionados.filter(c => c !== null);
@@ -468,6 +480,9 @@ export class OrdenPage implements OnInit {
         await this.mostrarToast(ordenCreada.estadoSaga && ordenCreada.estadoSaga !== 'CONFIRMADA'
           ? `Orden #${ordenCreada.id} pendiente de confirmacion. Consulte pedidos antes de crear otra.`
           : `Orden #${ordenCreada.id} confirmada con pago registrado.`, 'success');
+        this.submitting = false;
+        this.cantidadClientes = 1;
+        this.clientesSeleccionados = [null];
         this.router.navigate(['/mesero/mesas']);
       },
       error: (err) => {
@@ -501,11 +516,8 @@ export class OrdenPage implements OnInit {
 
   private checkLoadingDone() {
     // Solo desactivar el loader cuando los tres datos estén listos o haya error
-    if ((this.mesa && this.mesero && this.estadoInicialId) || this.loadingError) {
+    if ((this.mesa && this.mesero && this.estadoInicialId && this.productosLoaded) || this.loadingError) {
       this.loading = false;
-      if (!this.mesa) console.error('Mesa no cargada');
-      if (!this.mesero) console.error('Mesero no cargado');
-      if (!this.estadoInicialId) console.error('Estado inicial no cargado');
     }
   }
 }

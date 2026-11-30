@@ -1,24 +1,24 @@
-<ion-header class="rt-header">
-  <ion-toolbar>
+<ion-header>
+  <ion-toolbar color="primary">
     <ion-buttons slot="start">
-      <ion-button aria-label="Volver" (click)="volver()" class="rt-btn rt-btn--ghost">
+      <ion-button aria-label="Volver" (click)="volver()">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Mis Mesas</ion-title>
-  <app-restaurant-session slot="end" roleName="Mesero"></app-restaurant-session>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
-
-  <div class="rt-page">
-  <div class="ion-padding workspace-loading" *ngIf="loading" role="status" aria-label="Cargando información"><div class="rt-skeleton"></div><div class="rt-skeleton"></div></div>
-  <ion-item *ngIf="errorMessage" color="danger" role="alert"><ion-label>{{ errorMessage }}</ion-label><ion-button (click)="loadMesasAsignadas()" class="rt-btn rt-btn--primary">Reintentar</ion-button></ion-item>
+  <div class="ion-padding" *ngIf="loading">
+    <ion-spinner></ion-spinner>
+    <p>Cargando mesas...</p>
+  </div>
+  <ion-item *ngIf="errorMessage" color="danger" role="alert"><ion-label>{{ errorMessage }}</ion-label><ion-button (click)="loadMesasAsignadas()">Reintentar</ion-button></ion-item>
   <ion-grid *ngIf="!loading && !errorMessage">
     <ion-row>
       <ion-col size="12" size-md="4" *ngFor="let mesa of mesas">
-        <ion-card role="button" tabindex="0" [attr.aria-label]="'Abrir mesa ' + mesa.numero" (keydown.enter)="seleccionarMesa(mesa)" (keydown.space)="$event.preventDefault(); seleccionarMesa(mesa)" (click)="seleccionarMesa(mesa)" class="mesa-card rt-card">
+        <ion-card role="button" tabindex="0" [attr.aria-label]="'Abrir mesa ' + mesa.numero" (keydown.enter)="seleccionarMesa(mesa)" (keydown.space)="$event.preventDefault(); seleccionarMesa(mesa)" (click)="seleccionarMesa(mesa)" class="mesa-card" [ngClass]="mesa.estado.nombre.trim().toLowerCase()">
           <ion-card-header>
             <ion-card-title>Mesa {{ mesa.numero }}</ion-card-title>
             <ion-card-subtitle>{{ mesa.zona }}</ion-card-subtitle>
@@ -33,14 +33,9 @@
       </ion-col>
     </ion-row>
     <ion-row *ngIf="mesas.length === 0">
-      <ion-col class="rt-empty">
-        <ion-icon name="restaurant-outline" aria-hidden="true"></ion-icon>
-        <h3>Sin mesas asignadas</h3>
+      <ion-col class="ion-text-center">
         <p>No hay mesas disponibles.</p>
       </ion-col>
     </ion-row>
   </ion-grid>
-
-  </div>
-
 </ion-content>

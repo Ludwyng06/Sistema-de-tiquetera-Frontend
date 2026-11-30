@@ -1,5 +1,3 @@
-import { formatAdminCop } from '../admin-cop.pipe';
-import { AdminSessionComponent } from '../admin-session.component';
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -37,7 +35,7 @@ interface ResumenDiario {
   templateUrl: './admin-reportes.component.html',
   styleUrls: ['./admin-reportes.component.scss'],
   standalone: true,
-  imports: [AdminSessionComponent, CommonModule, IonicModule, FormsModule]
+  imports: [CommonModule, IonicModule, FormsModule]
 })
 export class AdminReportesComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
@@ -429,7 +427,15 @@ export class AdminReportesComponent implements OnInit {
   }
 
   formatCurrency(amount: number): string {
-    return formatAdminCop(amount);
+    // Asegurar que sea un número válido
+    const numericAmount = Number(amount) || 0;
+    
+    return numericAmount.toLocaleString('es-CO', {
+      style: 'currency',
+      currency: 'COP',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    });
   }
 
   getEstadoString(estado: unknown): string {

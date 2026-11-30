@@ -1,4 +1,11 @@
-@use '../mesero/restaurant-ui';
+.text-success {
+  color: var(--ion-color-success);
+}
 
-.balance-card { border-top: 4px solid var(--rt-accent); }
-.balance-card ion-card-title { font-family: 'Inter', sans-serif; font-size: clamp(36px, 6vw, 56px); font-weight: 700; margin-top: 16px; }
+.text-danger {
+  color: var(--ion-color-danger);
+}
+
+ion-card {
+  margin-bottom: 1rem;
+} 

@@ -1,5 +1,3 @@
-import { CopCurrencyPipe } from '../../mesero/cop-currency.pipe';
-import { RestaurantSessionComponent } from '../../mesero/restaurant-session.component';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -34,7 +32,7 @@ interface CalendarDay {
   templateUrl: './historial-tickets.component.html',
   styleUrls: ['./historial-tickets.component.scss'],
   standalone: true,
-  imports: [CopCurrencyPipe, RestaurantSessionComponent, CommonModule, IonicModule, FormsModule]
+  imports: [CommonModule, IonicModule, FormsModule]
 })
 export class HistorialTicketsComponent implements OnInit {
   currentUser: User | null = null;

@@ -1,12 +1,10 @@
-import { CopCurrencyPipe } from '../../mesero/cop-currency.pipe';
-import { apiErrorMessage } from '../../services/api-feedback';
-import { RestaurantSessionComponent } from '../../mesero/restaurant-session.component';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { OrdenesService } from 'src/app/services/ordenes.service';
 import { Orden } from 'src/app/interfaces/orden.interface';
+import { apiErrorMessage } from '../../services/api-feedback';
 
 // Componente para gestión de órdenes en el módulo de cajero
 @Component({
@@ -14,7 +12,7 @@ import { Orden } from 'src/app/interfaces/orden.interface';
   templateUrl: './ordenes.component.html',
   styleUrls: ['./ordenes.component.scss'],
   standalone: true,
-  imports: [CopCurrencyPipe, RestaurantSessionComponent, CommonModule, IonicModule]
+  imports: [CommonModule, IonicModule]
 })
 export class OrdenesComponent implements OnInit {
   ordenes: Orden[] = [];
@@ -28,15 +26,15 @@ export class OrdenesComponent implements OnInit {
   }
 
   cargarOrdenes() {
-    this.errorMessage = '';
     this.isLoading = true;
+    this.errorMessage = '';
     this.ordenesService.getOrdenes().subscribe({
       next: (data) => {
         this.ordenes = data.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
         this.isLoading = false;
       },
       error: (err) => {
-        this.errorMessage = apiErrorMessage(err, 'No se pudieron cargar las órdenes. Intenta de nuevo.');
+        this.errorMessage = apiErrorMessage(err, 'No se pudieron cargar las órdenes.');
         this.isLoading = false;
         // Opcional: mostrar toast de error
       }
@@ -50,4 +48,4 @@ export class OrdenesComponent implements OnInit {
   volver() {
     this.router.navigate(['/cajero']);
   }
-} 
+}

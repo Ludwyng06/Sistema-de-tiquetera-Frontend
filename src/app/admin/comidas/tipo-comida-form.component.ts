@@ -1,4 +1,3 @@
-import { AdminSessionComponent } from '../admin-session.component';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule, ToastController } from '@ionic/angular';
@@ -11,7 +10,7 @@ import { ComidasService } from 'src/app/services/comidas.service';
   templateUrl: './tipo-comida-form.component.html',
   styleUrls: ['./tipo-comida-form.component.scss'],
   standalone: true,
-  imports: [AdminSessionComponent, CommonModule, IonicModule, FormsModule]
+  imports: [CommonModule, IonicModule, FormsModule]
 })
 export class TipoComidaFormComponent {
   nombre = '';

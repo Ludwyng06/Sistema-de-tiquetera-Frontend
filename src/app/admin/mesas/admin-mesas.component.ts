@@ -1,4 +1,3 @@
-import { AdminSessionComponent } from '../admin-session.component';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule, AlertController, ToastController, ModalController } from '@ionic/angular';
@@ -16,7 +15,7 @@ import { settingsOutline } from 'ionicons/icons';
   templateUrl: './admin-mesas.component.html',
   styleUrls: ['./admin-mesas.component.scss'],
   standalone: true,
-  imports: [AdminSessionComponent, CommonModule, IonicModule, FormsModule, ReactiveFormsModule]
+  imports: [CommonModule, IonicModule, FormsModule, ReactiveFormsModule]
 })
 export class AdminMesasComponent implements OnInit {
   mesas: Mesa[] = [];

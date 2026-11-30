@@ -1,21 +1,17 @@
-<ion-header class="rt-header">
-  <ion-toolbar>
+<ion-header>
+  <ion-toolbar color="primary">
     <ion-buttons slot="start">
-      <ion-button (click)="volver()" class="rt-btn rt-btn--ghost" aria-label="Volver">
+      <ion-button (click)="volver()">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Buscar Tiquetera</ion-title>
-  <app-restaurant-session slot="end" roleName="Cajero"></app-restaurant-session>
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
-
-  <div class="rt-page">
-  <div class="workspace-error" *ngIf="errorMessage && !buscando" role="alert"><p>{{ errorMessage }}</p></div>
+<ion-content class="ion-padding">
   <!-- Contenido principal -->
-  <ion-card class="search-card rt-card">
+  <ion-card class="search-card">
     <ion-card-header>
       <ion-card-title>Buscar Tiquetera</ion-card-title>
       <ion-card-subtitle>Busca por nombre o PIN del cliente</ion-card-subtitle>
@@ -35,10 +31,12 @@
   </ion-card>
 
   <!-- Estado de carga -->
-  <div *ngIf="buscando" class="ion-text-center ion-padding workspace-loading" role="status" aria-label="Cargando información"><div class="rt-skeleton"></div><div class="rt-skeleton"></div></div>
+  <div *ngIf="buscando" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
 
   <!-- Lista de resultados -->
-  <ion-list *ngIf="resultados.length > 0 && !buscando && !errorMessage" class="results-list rt-table">
+  <ion-list *ngIf="resultados.length > 0 && !buscando" class="results-list">
     <ion-item-divider>
       <ion-label>Resultados</ion-label>
     </ion-item-divider>
@@ -48,14 +46,12 @@
         <h2>{{ tiquetera.cliente?.nombre || 'Cliente no asignado' }}</h2>
         <p><strong>Saldo:</strong> {{ tiquetera.saldoDisponible }} / {{ tiquetera.total_asignado }}</p>
       </ion-label>
-      <ion-chip class="rt-chip" [class.rt-chip--confirmada]="tiquetera.estado === 'activa'" [class.rt-chip--cancelada]="tiquetera.estado === 'cancelada' || tiquetera.estado === 'vencida'">
+      <ion-chip [color]="tiquetera.estado === 'activa' ? 'success' : 'danger'">
         {{ tiquetera.estado | titlecase }}
       </ion-chip>
     </ion-item>
   </ion-list>
 
-
-  <div class="rt-empty" *ngIf="busquedaRealizada && !buscando && !errorMessage && resultados.length === 0"><ion-icon name="search-outline" aria-hidden="true"></ion-icon><h3>Sin resultados</h3><p>Revisa el nombre o PIN e intenta otra búsqueda.</p></div>
-  <div class="rt-empty" *ngIf="!busqueda.trim() && !buscando && !errorMessage"><ion-icon name="search-outline" aria-hidden="true"></ion-icon><h3>Encuentra una tiquetera</h3><p>Escribe el nombre o PIN del cliente para consultar su saldo.</p></div>
-  </div>
+  <!-- Mensaje de error o sin resultados -->
+  <!-- El mensaje de error ahora se muestra como un Toast -->
 </ion-content> 

@@ -1,4 +1,3 @@
-import { AdminSessionComponent } from '../admin-session.component';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -14,7 +13,7 @@ import { refresh, listOutline, add, chevronForward, alertCircle } from 'ionicons
   templateUrl: './admin-estados.component.html',
   styleUrls: ['./admin-estados.component.scss'],
   standalone: true,
-  imports: [AdminSessionComponent, CommonModule, FormsModule, IonicModule]
+  imports: [CommonModule, FormsModule, IonicModule]
 })
 export class AdminEstadosComponent implements OnInit {
   estados: Estado[] = [];

@@ -1,29 +1,26 @@
-<ion-header class="rt-header">
-  <ion-toolbar>
+<ion-header>
+  <ion-toolbar color="primary">
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/admin/clientes"></ion-back-button>
     </ion-buttons>
     <ion-title>Detalle del Cliente</ion-title>
-    <app-admin-session slot="end"></app-admin-session>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
-  <div *ngIf="loading" class="ion-text-center ion-padding rt-admin-loading">
-    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
-    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
+  <div *ngIf="loading" class="ion-text-center ion-padding">
     <ion-spinner></ion-spinner>
     <p>Cargando cliente...</p>
   </div>
 
-  <ion-card *ngIf="error && !loading" color="danger" class="rt-card">
+  <ion-card *ngIf="error && !loading" color="danger">
     <ion-card-content>
       <ion-icon name="alert-circle" class="ion-margin-end"></ion-icon>
       {{ error }}
     </ion-card-content>
   </ion-card>
 
-  <ion-card *ngIf="!loading && cliente" class="unified-card rt-card">
+  <ion-card *ngIf="!loading && cliente" class="unified-card">
     <ion-card-header class="unified-header">
       <div class="cliente-info">
         <ion-avatar class="cliente-avatar">
@@ -31,7 +28,7 @@
         </ion-avatar>
         <div class="cliente-details">
           <h2>{{ cliente.nombre }}</h2>
-          <ion-badge [color]="cliente.activo ? 'success' : 'danger'" class="rt-chip">
+          <ion-badge [color]="cliente.activo ? 'success' : 'danger'">
             {{ cliente.activo ? 'Activo' : 'Inactivo' }}
           </ion-badge>
         </div>
@@ -40,7 +37,7 @@
 
     <ion-card-content>
       <form (ngSubmit)="guardarCambios()">
-        <ion-list lines="none" class="rt-table">
+        <ion-list lines="none">
           <ion-item>
             <ion-label position="stacked">Nombre</ion-label>
             <ion-input [(ngModel)]="formCliente.nombre" name="nombre" [readonly]="!editMode" required></ion-input>
@@ -65,21 +62,21 @@
           <ion-grid>
             <ion-row>
               <ion-col size="12" size-md="6">
-                <ion-button expand="block" color="primary" *ngIf="!editMode" (click)="activarEdicion()" class="rt-btn rt-btn--primary">
+                <ion-button expand="block" color="primary" *ngIf="!editMode" (click)="activarEdicion()">
                   <ion-icon name="create" slot="start"></ion-icon>
                   Editar Cliente
                 </ion-button>
-                <ion-button expand="block" color="success" type="submit" *ngIf="editMode" [disabled]="loading" class="rt-btn rt-btn--primary">
+                <ion-button expand="block" color="success" type="submit" *ngIf="editMode" [disabled]="loading">
                   <ion-icon name="save" slot="start"></ion-icon>
                   Guardar Cambios
                 </ion-button>
-                <ion-button expand="block" color="medium" *ngIf="editMode" (click)="cancelarEdicion()" [disabled]="loading" class="rt-btn rt-btn--primary">
+                <ion-button expand="block" color="medium" *ngIf="editMode" (click)="cancelarEdicion()" [disabled]="loading">
                   <ion-icon name="close" slot="start"></ion-icon>
                   Cancelar
                 </ion-button>
               </ion-col>
               <ion-col size="12" size-md="6">
-                <ion-button expand="block" color="danger" (click)="confirmarEliminacion()" [disabled]="loading" class="rt-btn rt-btn--danger">
+                <ion-button expand="block" color="danger" (click)="confirmarEliminacion()" [disabled]="loading">
                   <ion-icon name="trash" slot="start"></ion-icon>
                   Eliminar Cliente
                 </ion-button>

@@ -1,5 +1,3 @@
-import { formatAdminCop } from '../admin-cop.pipe';
-import { AdminSessionComponent } from '../admin-session.component';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -12,7 +10,7 @@ import { ComidasService } from 'src/app/services/comidas.service';
   templateUrl: './admin-comida-detalle.component.html',
   styleUrls: ['./admin-comida-detalle.component.scss'],
   standalone: true,
-  imports: [AdminSessionComponent, CommonModule, IonicModule, FormsModule]
+  imports: [CommonModule, IonicModule, FormsModule]
 })
 export class AdminComidaDetalleComponent implements OnInit {
   id!: number;
@@ -44,7 +42,7 @@ export class AdminComidaDetalleComponent implements OnInit {
       next: (comida) => {
         this.nombre = comida.nombre;
         this.precio = comida.precio;
-        this.precioFormateado = this.precio ? formatAdminCop(this.precio) : '';
+        this.precioFormateado = this.precio ? this.precio.toLocaleString('es-CO') : '';
         this.tipo_comida_id = comida.tipoComida?.id || null;
         this.descripcion = comida.descripcion || '';
         this.loading = false;
@@ -66,7 +64,7 @@ export class AdminComidaDetalleComponent implements OnInit {
   onPrecioInput(event: any) {
     let value = event.target.value.replace(/[^\d]/g, '');
     this.precio = value ? parseInt(value, 10) : 0;
-    this.precioFormateado = this.precio ? formatAdminCop(this.precio) : '';
+    this.precioFormateado = this.precio ? this.precio.toLocaleString('es-CO') : '';
   }
 
   guardar() {

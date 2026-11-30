@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AlertController, IonicModule } from '@ionic/angular';
+import { AlertController, LoadingController, IonicModule } from '@ionic/angular';
 import { AuthService } from '../services/auth.service';
 import { CommonModule } from '@angular/common';
 import { apiErrorMessage } from '../services/api-feedback';
@@ -21,13 +21,13 @@ import { apiErrorMessage } from '../services/api-feedback';
 export class LoginPage implements OnInit {
   loginForm!: FormGroup;
   loading = false;
-  errorMessage = '';
-  showPassword = false;
+  loginError = false;
 
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
     private router: Router,
+    private loadingCtrl: LoadingController,
     private alertCtrl: AlertController
   ) {
     this.createForms();
@@ -80,17 +80,28 @@ export class LoginPage implements OnInit {
 
     // Esperar a que el storage esté listo antes de continuar
     this.loading = true;
-    this.errorMessage = '';
     await this.authService.whenReady();
+    const loading = await this.loadingCtrl.create({
+      message: 'Iniciando sesión...',
+      spinner: 'circles'
+    });
+    await loading.present();
 
     this.authService.login({ usuario, contrasena }).subscribe({
       next: () => {
+        loading.dismiss();
         this.loading = false;
         this.redirectBasedOnRole();
       },
-      error: (error) => {
+      error: async (error) => {
+        loading.dismiss();
         this.loading = false;
-        this.errorMessage = apiErrorMessage(error);
+        const alert = await this.alertCtrl.create({
+          header: 'Error',
+          message: apiErrorMessage(error),
+          buttons: ['OK']
+        });
+        await alert.present();
       }
     });
   }

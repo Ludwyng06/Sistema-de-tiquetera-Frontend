@@ -1,12 +1,11 @@
-<ion-header class="rt-header">
-  <ion-toolbar>
+<ion-header>
+  <ion-toolbar color="primary">
     <ion-buttons slot="start">
-      <ion-button aria-label="Volver" (click)="volver()" class="rt-btn rt-btn--primary">
+      <ion-button aria-label="Volver" (click)="volver()">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Nueva Tiquetera</ion-title>
-    <app-admin-session slot="end"></app-admin-session>
   </ion-toolbar>
 </ion-header>
 
@@ -16,10 +15,10 @@
     <ion-label>{{ errorMessage }}</ion-label>
   </ion-item>
 
-  <ion-button type="button" fill="outline" (click)="toggleUserForm()" [disabled]="loading" [attr.aria-expanded]="showUserForm" class="rt-btn rt-btn--ghost">
+  <ion-button type="button" fill="outline" (click)="toggleUserForm()" [disabled]="loading" [attr.aria-expanded]="showUserForm">
     {{ showUserForm ? 'Usar cliente existente' : 'Crear cliente nuevo' }}
   </ion-button>
-  <ion-card *ngIf="showUserForm" class="rt-card">
+  <ion-card *ngIf="showUserForm">
     <ion-card-header><ion-card-title>Nuevo cliente</ion-card-title></ion-card-header>
     <ion-card-content>
       <form [formGroup]="userForm" (ngSubmit)="createUser()" [attr.aria-busy]="loading">
@@ -28,11 +27,11 @@
         <ion-input label="Clave (al menos 6 caracteres)" labelPlacement="stacked" formControlName="contrasena" type="password" autocomplete="new-password" [readonly]="loading"></ion-input>
         <ion-input label="Cedula" labelPlacement="stacked" formControlName="cedula" inputmode="numeric" [readonly]="loading"></ion-input>
         <ion-input label="PIN (4 digitos)" labelPlacement="stacked" formControlName="pin" type="password" inputmode="numeric" maxlength="4" [readonly]="loading"></ion-input>
-        <ion-button expand="block" type="submit" [disabled]="userForm.invalid || loading" class="rt-btn rt-btn--primary">{{ loading ? 'Creando...' : 'Crear cliente' }}</ion-button>
+        <ion-button expand="block" type="submit" [disabled]="userForm.invalid || loading">{{ loading ? 'Creando...' : 'Crear cliente' }}</ion-button>
       </form>
     </ion-card-content>
   </ion-card>
-  <ion-card class="rt-card">
+  <ion-card>
     <ion-card-header>
       <ion-card-title>Crear Nueva Tiquetera</ion-card-title>
       <ion-card-subtitle>Ingrese los datos para la tiquetera</ion-card-subtitle>
@@ -53,7 +52,7 @@
         </ion-item>
 
         <!-- Resultados de búsqueda -->
-        <ion-list *ngIf="searchControl.value && filteredUsuarios.length > 0" class="rt-table">
+        <ion-list *ngIf="searchControl.value && filteredUsuarios.length > 0">
           <ion-item *ngFor="let user of filteredUsuarios" button (click)="selectUser(user)">
             <ion-label>
               <h2>{{ user.nombre }}</h2>
@@ -71,8 +70,8 @@
 
         <!-- Selección de usuario existente -->
         <ng-container *ngIf="!showUserForm">
-          <div *ngIf="tiqueteraForm.get('cliente_id')?.value">
-            <span>Cliente seleccionado</span>
+          <div *ngIf="tiqueteraForm.get('cliente_id')?.value" style="margin-bottom: 2px; margin-top: 8px;">
+            <span style="font-size: 0.95em; color: #bdbdbd; font-weight: 500;">Cliente seleccionado</span>
           </div>
           <ion-select aria-label="Cliente" formControlName="cliente_id" placeholder="Seleccione un cliente">
             <ion-select-option *ngFor="let usuario of usuarios" [value]="usuario.id">
@@ -132,7 +131,7 @@
           expand="block" 
           type="submit" 
           [disabled]="tiqueteraForm.invalid || loading || created || showUserForm"
-          class="ion-margin-top rt-btn rt-btn--primary">
+          class="ion-margin-top">
           <ion-spinner *ngIf="loading"></ion-spinner>
           <span *ngIf="!loading">Crear Tiquetera</span>
         </ion-button>

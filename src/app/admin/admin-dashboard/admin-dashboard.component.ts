@@ -1,5 +1,3 @@
-import { AdminCopPipe } from '../admin-cop.pipe';
-import { AdminSessionComponent } from '../admin-session.component';
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -33,7 +31,7 @@ interface DashboardMetrics {
   templateUrl: './admin-dashboard.component.html',
   styleUrls: ['./admin-dashboard.component.scss'],
   standalone: true,
-  imports: [AdminCopPipe, AdminSessionComponent, CommonModule, IonicModule]
+  imports: [CommonModule, IonicModule]
 })
 export class AdminDashboardComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
@@ -99,30 +97,31 @@ export class AdminDashboardComponent implements OnInit {
 
   ngOnInit() {
     this.currentUser = this.authService.getCurrentUser();
-    this.loadDashboardData();
-    this.configPreciosComidasService.getConfig().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: config => {
-        this.configPrecios = config;
-        void this.cargarResumenDiario();
-      },
-      error: error => { console.error('Error al cargar precios:', error); }
-    });
+    void this.loadDashboardData();
   }
 
-  loadDashboardData() {
+  async loadDashboardData() {
     this.loading = true;
-    this.mesaService.getMesas().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: mesas => {
-      this.mesas = mesas;
-      this.totalMesas = this.mesas.length;
-      this.mesasOcupadas = this.mesas.filter(m => m.estado?.nombre === 'ocupada').length;
-      this.mesasDisponibles = this.mesas.filter(m => m.estado?.nombre === 'disponible').length;
-      this.calculateMetrics();
+    try {
+      if (!this.configPrecios) {
+        this.configPrecios = await firstValueFrom(this.configPreciosComidasService.getConfig().pipe(takeUntilDestroyed(this.destroyRef)));
+      }
+      // Igual que cajero, esperar el resumen antes de presentar las cifras del día.
+      await Promise.all([
+        firstValueFrom(this.mesaService.getMesas().pipe(takeUntilDestroyed(this.destroyRef))).then(mesas => {
+          this.mesas = mesas;
+          this.totalMesas = mesas.length;
+          this.mesasOcupadas = mesas.filter(m => m.estado?.nombre === 'ocupada').length;
+          this.mesasDisponibles = mesas.filter(m => m.estado?.nombre === 'disponible').length;
+          this.calculateMetrics();
+        }),
+        this.cargarResumenDiario()
+      ]);
+    } catch (error) {
+      console.error('Error al cargar el dashboard:', error);
+    } finally {
       this.loading = false;
-    }, error: error => {
-      console.error('Error al cargar mesas:', error);
-      this.loading = false;
-    } });
-    if (this.configPrecios) void this.cargarResumenDiario();
+    }
     void this.cargarProductosMasVendidos();
   }
 
@@ -177,11 +176,12 @@ export class AdminDashboardComponent implements OnInit {
     return nombre.charAt(0).toUpperCase() + nombre.slice(1).toLowerCase();
   }
 
-  doRefresh(event: any) {
-    this.loadDashboardData();
-    setTimeout(() => {
-      event.target.complete();
-    }, 800);
+  async doRefresh(event: any) {
+    try {
+      await this.loadDashboardData();
+    } finally {
+      await event.target.complete();
+    }
   }
 
   async cargarTiqueterasClientes(ordenes: Orden[]) {
@@ -208,20 +208,12 @@ export class AdminDashboardComponent implements OnInit {
     try {
       const ordenes = await firstValueFrom(this.ordenesService.getOrdenes().pipe(takeUntilDestroyed(this.destroyRef)));
       const hoy = new Date();
-      const esHoy = (fecha: Date | string) => {
-        const d = new Date(fecha);
-        return d.getFullYear() === hoy.getFullYear() &&
-               d.getMonth() === hoy.getMonth() &&
-               d.getDate() === hoy.getDate();
-      };
+      const fechaFormateada = this.getFechaLocal(hoy);
       // Filtrar órdenes del día y solo cerradas/pagadas
       const ordenesHoy = ordenes.filter(o => {
         const estado = typeof o.estado === 'string' ? o.estado : o.estado?.nombre;
-        return (estado === 'pagada' || estado === 'cerrada') && esHoy(o.created_at);
+        return (estado === 'pagada' || estado === 'cerrada') && this.getFechaLocal(o.created_at) === fechaFormateada;
       });
-      // Log para depuración
-      console.log('ORDENES HOY (ADMIN):', ordenesHoy);
-      ordenesHoy.forEach(o => console.log('CLIENTES EN ORDEN (ADMIN):', o.clientes));
       // Enriquecer clientes con tiquetera activa igual que en reporte diario
       await this.cargarTiqueterasClientes(ordenesHoy);
       let ingresosEfectivo = 0;
@@ -231,20 +223,16 @@ export class AdminDashboardComponent implements OnInit {
       let sumaTotalOrdenes = 0;
       let totalClientes = 0;
       // === PRIMERO: sumar ventas de tiqueteras creadas en el día ===
-      const fechaFormateada = this.getFechaLocal(hoy);
       let totalVentas = 0;
       const tiqueterasCreadas = await firstValueFrom(this.tiqueteraService.getTiqueterasPorFecha(fechaFormateada));
       if (tiqueterasCreadas && tiqueterasCreadas.length > 0) {
         tiqueterasCreadas.forEach(tiquetera => {
           const precio = Number(tiquetera.price) || 0;
           totalVentas += precio;
-          console.log(`💰 Tiquetera creada: ${tiquetera.cliente?.nombre} - $${precio.toLocaleString()}`);
         });
-        console.log(`🎫 Total ventas de tiqueteras creadas: $${totalVentas.toLocaleString()}`);
-      } else {
-        console.log('❌ No se encontraron tiqueteras creadas en esta fecha');
       }
       ingresosTiqueteras = totalVentas;
+      const preciosEfectivo = this.preciosComidaService.getPrecios(this.configPrecios, { esTiquetera: false });
       // Valorar las órdenes y sumar solo los cobros adicionales en efectivo.
       ordenesHoy.forEach((orden) => {
         totalOrdenes++;
@@ -274,10 +262,10 @@ export class AdminDashboardComponent implements OnInit {
               ingresosEfectivo += adicionales;
             } else {
               if (cliente.comidaBandeja) {
-                principal += Number(this.preciosComidaService.getPrecios(this.configPrecios!, { esTiquetera: false })?.bandeja);
+                principal += Number(preciosEfectivo.bandeja);
               }
               if (cliente.comidaSopa) {
-                principal += Number(this.preciosComidaService.getPrecios(this.configPrecios!, { esTiquetera: false })?.sopa);
+                principal += Number(preciosEfectivo.sopa);
               }
               if (cliente.productosAdicionales) {
                 cliente.productosAdicionales.forEach((item) => {
@@ -331,4 +319,4 @@ export class AdminDashboardComponent implements OnInit {
       console.error('Dashboard: Error:', error);
     }
   }
-} 
+}

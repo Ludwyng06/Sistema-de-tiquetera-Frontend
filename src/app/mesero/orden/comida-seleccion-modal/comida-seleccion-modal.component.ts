@@ -1,4 +1,3 @@
-import { CopCurrencyPipe } from '../../cop-currency.pipe';
 import { Component, Input, OnInit } from '@angular/core';
 import { IonicModule, ModalController } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
@@ -12,13 +11,14 @@ import { OrdenesService } from '../../../services/ordenes.service';
 import { Comida } from '../../../interfaces/comida.interface';
 import { ProductoService } from '../../../services/producto.service';
 import { Producto } from '../../../interfaces/producto.interface';
+import { apiErrorMessage } from '../../../services/api-feedback';
 
 @Component({
   selector: 'app-comida-seleccion-modal',
   templateUrl: './comida-seleccion-modal.component.html',
   styleUrls: ['./comida-seleccion-modal.component.scss'],
   standalone: true,
-  imports: [CopCurrencyPipe, IonicModule, CommonModule, FormsModule]
+  imports: [IonicModule, CommonModule, FormsModule]
 })
 export class ComidaSeleccionModalComponent implements OnInit {
   @Input() orden!: Orden;
@@ -39,6 +39,7 @@ export class ComidaSeleccionModalComponent implements OnInit {
   productosSeleccionadosArray: { producto: Producto, cantidad: number }[] = [];
   busquedaAdicional = '';
   loading = true;
+  errorMessage = '';
 
   constructor(
     private modalCtrl: ModalController,
@@ -61,23 +62,29 @@ export class ComidaSeleccionModalComponent implements OnInit {
 
   loadInitialData() {
     this.loading = true;
+    this.errorMessage = '';
     forkJoin({
       bandejas: this.ordenService.getComidas('Bandeja'),
-      sopas: this.ordenService.getComidas('Sopa')
-    }).subscribe(({ bandejas, sopas }) => {
-      this.bandejas = bandejas;
-      this.sopas = sopas;
-      this.poblarSeleccion();
-      this.loading = false;
+      sopas: this.ordenService.getComidas('Sopa'),
+      productos: this.productoService.getProductos()
+    }).subscribe({
+      next: ({ bandejas, sopas, productos }) => {
+        this.bandejas = bandejas;
+        this.sopas = sopas;
+        this.productosAdicionales = productos;
+        this.productosAdicionalesFiltrados = productos;
+        this.poblarSeleccion();
+        this.loading = false;
+      },
+      error: error => {
+        this.errorMessage = apiErrorMessage(error, 'No se pudo cargar el menú.');
+        this.loading = false;
+      }
     });
   }
 
   poblarAdicionales() {
-    this.productoService.getProductos().subscribe((productos) => {
-      this.productosAdicionales = productos;
-      this.productosAdicionalesFiltrados = productos;
-      this.loadInitialData();
-    });
+    this.loadInitialData();
   }
 
   poblarSeleccion() {
@@ -140,15 +147,22 @@ export class ComidaSeleccionModalComponent implements OnInit {
   }
 
   guardar() {
+    if (!this.puedeGuardar()) return;
     const adicionales = Array.from(this.productosSeleccionados.entries()).map(([productoId, cantidad]) => ({ producto_id: productoId, cantidad }));
 
     const resultado = {
       tipoComida: this.tipoComidaSeleccion,
-      bandejaId: this.bandejaSeleccionadaId,
-      sopaId: this.sopaSeleccionadaId,
+      bandejaId: this.tipoComidaSeleccion === 'sopa' ? null : this.bandejaSeleccionadaId,
+      sopaId: this.tipoComidaSeleccion === 'bandeja' ? null : this.sopaSeleccionadaId,
       adicionales: adicionales
     };
 
     this.modalCtrl.dismiss(resultado);
+  }
+
+  puedeGuardar(): boolean {
+    return !this.loading && !this.errorMessage
+      && (this.tipoComidaSeleccion === 'sopa' || !!this.bandejaSeleccionadaId)
+      && (this.tipoComidaSeleccion === 'bandeja' || !!this.sopaSeleccionadaId);
   }
 }

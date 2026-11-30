@@ -1,4 +1,3 @@
-import { AdminSessionComponent } from '../admin-session.component';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -15,7 +14,7 @@ import { save, trash } from 'ionicons/icons';
   templateUrl: './usuario-detalle.component.html',
   styleUrls: ['./usuario-detalle.component.scss'],
   standalone: true,
-  imports: [AdminSessionComponent, CommonModule, FormsModule, IonicModule]
+  imports: [CommonModule, FormsModule, IonicModule]
 })
 export class UsuarioDetalleComponent implements OnInit {
   usuario: Usuario | null = null;

@@ -1,5 +1,3 @@
-import { AdminCopPipe } from '../admin-cop.pipe';
-import { AdminSessionComponent } from '../admin-session.component';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule, NavController } from '@ionic/angular';
@@ -14,7 +12,7 @@ import { FormsModule } from '@angular/forms';
   templateUrl: './admin-comidas.component.html',
   styleUrls: ['./admin-comidas.component.scss'],
   standalone: true,
-  imports: [AdminCopPipe, AdminSessionComponent, CommonModule, IonicModule, FormsModule]
+  imports: [CommonModule, IonicModule, FormsModule]
 })
 export class AdminComidasComponent implements OnInit {
   comidas: Comida[] = [];

@@ -1,4 +1,3 @@
-import { AdminSessionComponent } from '../admin-session.component';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -11,7 +10,7 @@ import { ComidasService } from 'src/app/services/comidas.service';
   templateUrl: './tipo-comida-detalle.component.html',
   styleUrls: ['./tipo-comida-detalle.component.scss'],
   standalone: true,
-  imports: [AdminSessionComponent, CommonModule, IonicModule, FormsModule]
+  imports: [CommonModule, IonicModule, FormsModule]
 })
 export class TipoComidaDetalleComponent implements OnInit {
   id!: number;

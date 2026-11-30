@@ -1,1 +1,37 @@
-@use '../admin-ui';
+.config-precios-card {
+  margin: 1.5rem 0;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+}
+
+ion-card-title {
+  display: flex;
+  align-items: center;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--ion-color-primary);
+}
+
+ion-card-content form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+ion-item {
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+}
+
+ion-input, ion-note {
+  font-size: 1.1rem;
+}
+
+ion-button {
+  margin-top: 1.5rem;
+  font-weight: 600;
+}
+
+ion-note[slot="end"] {
+  font-weight: bold;
+  color: var(--ion-color-success);
+} 

@@ -1,5 +1,3 @@
-import { AdminCopPipe } from '../admin-cop.pipe';
-import { AdminSessionComponent } from '../admin-session.component';
 import { apiErrorMessage } from '../../services/api-feedback';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -15,7 +13,7 @@ import { eye, create, add, search, close } from 'ionicons/icons';
   templateUrl: './admin-tiqueteras.component.html',
   styleUrls: ['./admin-tiqueteras.component.scss'],
   standalone: true,
-  imports: [AdminCopPipe, AdminSessionComponent, CommonModule, IonicModule, FormsModule]
+  imports: [CommonModule, IonicModule, FormsModule]
 })
 export class AdminTiqueterasComponent implements OnInit {
   tiqueteras: Tiquetera[] = [];

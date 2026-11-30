@@ -1,61 +1,309 @@
-:host { display: block; }
-.login-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100%; }
-.login-hero {
-  display: flex; flex-direction: column; justify-content: space-between;
-  padding: clamp(32px, 5vw, 72px); background: var(--rt-primary); color: #FAF6EF; position: relative; overflow: hidden;
-  &::after { content: ''; position: absolute; width: 440px; height: 440px; right: -280px; top: -200px; border: 1px solid rgba(201,162,39,.25); border-radius: 50%; pointer-events: none; }
+:host {
+  ion-content {
+    --background: #1a1a1a;
+  }
 }
-.brand { display: inline-flex; align-items: center; align-self: flex-start; gap: 12px; color: #FAF6EF; text-decoration: none; font-family: 'Playfair Display', Georgia, serif; font-size: 32px; font-weight: 600; }
-.brand-mark { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgba(201,162,39,.65); border-radius: 12px; color: #E7C970; font-size: 24px; }
-.brand-dot { color: #E7C970; }
-.hero-copy { max-width: 490px; padding-top: 48px; }
-.eyebrow, .form-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .16em; }
-.eyebrow { color: #E7C970; margin-bottom: 20px; }
-.hero-copy h1 { font-size: clamp(2.4rem, 4.2vw, 4rem); line-height: 1.14; margin: 0 0 24px; font-weight: 500; }
-.hero-copy > p:not(.eyebrow) { max-width: 340px; color: #E8CBCB; font-size: 15px; }
-.plate-art { display: block; width: min(100%, 400px); margin: 12px auto; }
-.hero-footer { margin: 16px 0 0; color: #E8CBCB; font-size: 12px; }
-.login-form-panel { background: var(--rt-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 32px 24px; gap: 32px; min-width: 0; }
-.login-card { width: 100%; max-width: 440px; padding: 32px; background: var(--rt-surface); border: 1px solid var(--rt-border); border-radius: 20px; box-shadow: var(--rt-shadow); }
-.welcome-icon { display: grid; place-items: center; width: 48px; height: 48px; background: var(--rt-bg); border: 1px solid var(--rt-border); border-radius: 14px; color: var(--rt-text); font-size: 24px; margin-bottom: 24px; }
-.form-eyebrow { color: var(--rt-muted); margin: 0 0 12px; }
-.login-card h2 { font-size: 32px; font-weight: 500; margin: 0 0 8px; }
-.form-intro { font-size: 14px; color: var(--rt-muted); margin: 0 0 32px; }
-.field-container { margin-bottom: 20px; }
-.field-container label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
-.input-shell { display: flex; align-items: center; min-height: 50px; border: 1px solid var(--rt-border); border-radius: var(--rt-radius-sm); background: var(--rt-bg); padding-left: 14px; gap: 10px; transition: border-color .15s; }
-.input-shell:focus-within { border-color: var(--rt-muted); box-shadow: 0 0 0 3px var(--rt-border); }
-.input-shell > ion-icon { color: var(--rt-muted); font-size: 19px; flex-shrink: 0; }
-.input-shell input { min-width: 0; width: 100%; background: transparent; color: var(--rt-text); border: 0; padding: 14px 8px 14px 0; font-size: 14px; outline: none; border-radius: 4px; }
-.input-shell input::placeholder { color: var(--rt-muted); opacity: 1; }
-.input-shell input:focus-visible { outline: 2px solid var(--rt-accent); outline-offset: -3px; }
-.password-toggle { display: grid; place-items: center; min-width: 44px; min-height: 48px; background: transparent; color: var(--rt-muted); border: 0; border-radius: var(--rt-radius-sm); cursor: pointer; }
-.password-toggle:hover { background: var(--rt-border); color: var(--rt-text); }
-.password-toggle ion-icon { font-size: 20px; }
-.input-shell--invalid { border-color: var(--rt-danger); }
-.field-error { margin: 6px 0 0; color: var(--rt-danger); font-size: 12px; }
-.forgot-password { display: block; margin: -8px 0 16px auto; min-height: 44px; background: transparent; border: 0; padding: 8px 0; color: var(--rt-text); font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
-.forgot-password:hover { text-decoration-thickness: 2px; }
-.login-submit { width: 100%; min-height: 50px; }
-.login-submit ion-spinner { width: 20px; height: 20px; color: #fff; }
-.login-help { margin: 24px 0 0; font-size: 12px; text-align: center; color: var(--rt-muted); }
-.form-footer { margin: 0; font-size: 11px; color: var(--rt-muted); text-align: center; }
-.login-error { display: flex; gap: 8px; align-items: flex-start; padding: 12px; margin-bottom: 20px; border: 1px solid var(--rt-danger); border-radius: 8px; color: var(--rt-danger); font-size: 13px; line-height: 1.5; }
-.login-error ion-icon { flex-shrink: 0; font-size: 20px; }
-@media (max-width: 767px) {
-  .login-layout { grid-template-columns: 1fr; }
-  .login-hero { padding: 24px; }
-  .brand { font-size: 28px; }
-  .hero-copy { padding-top: 24px; }
-  .hero-copy h1 { font-size: 32px; margin-bottom: 12px; }
-  .hero-copy h1 br { display: none; }
-  .hero-copy > p:not(.eyebrow) { margin-bottom: 0; max-width: 100%; font-size: 13px; }
-  .eyebrow { margin: 0 0 12px; }
-  .plate-art, .hero-footer { display: none; }
-  .login-form-panel { padding: 24px 16px; gap: 24px; }
-  .login-card { padding: 24px; }
-  .welcome-icon { display: none; }
-  .form-intro { margin-bottom: 24px; }
+
+ion-toolbar {
+  --background: #1f1f1f;
+  --min-height: 70px;
+  --padding-top: 5px;
+  --padding-bottom: 5px;
+  --border-width: 0 0 1px 0;
+  --border-color: rgba(255, 255, 255, 0.1);
+  ion-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
 }
-@media (max-height: 600px) and (min-width: 768px) { .plate-art { max-height: 180px; } .hero-copy { padding-top: 24px; } }
-@media (prefers-reduced-motion: reduce) { .input-shell { transition: none; } }
+
+.login-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh; /* Altura fija del viewport */
+  max-height: 100vh; /* Evita que crezca */
+  padding: 20px;
+  justify-content: flex-start;
+  padding-top: 4vh;
+  background: linear-gradient(145deg, #2b2b2b 0%, #1a1a1a 100%);
+  overflow: hidden; /* Evita scroll interno */
+}
+
+.logo-container {
+  text-align: center;
+  margin-bottom: 35px;
+  .logo-icon {
+    font-size: 5rem;
+    color: var(--ion-color-primary);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 2.1rem;
+    color: #ffffff;
+    font-weight: 700;
+    margin: 0;
+  }
+  p {
+    color: var(--ion-color-medium-tint);
+    font-size: 1.1rem;
+    margin-top: 8px;
+  }
+}
+
+ion-card {
+  width: 100%;
+  max-width: 420px;
+  height: 380px; /* Aumentado para mejor proporción */
+  max-height: 380px; /* Evita que crezca */
+  background: rgba(35, 35, 35, 0.6);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+  padding: 15px 10px;
+  overflow: hidden; /* Evita que el contenido se desborde */
+}
+
+ion-card-header.ion-text-center {
+  padding-bottom: 10px;
+  ion-card-title {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: #ffffff;
+  }
+  ion-card-subtitle {
+    font-size: 1.05rem;
+    color: #e0e0e0; /* Color de texto más claro y visible */
+    margin-top: 5px;
+  }
+}
+
+.form-container {
+  height: 240px; /* Aumentado para mejor espaciado */
+  max-height: 240px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.field-container {
+  position: relative;
+  height: 80px; /* Restaurado al tamaño original */
+  margin-bottom: 8px;
+}
+
+.form-container ion-item {
+  --background: rgba(255, 255, 255, 0.08);
+  --border-radius: 10px;
+  --padding-start: 12px;
+  --inner-padding-bottom: 4px;
+  --min-height: 60px;
+  height: 60px; /* Aumentado para mejor proporción */
+  margin-bottom: 0;
+
+  ion-icon[slot="start"] {
+    margin-right: 18px;
+    align-self: center;
+    font-size: 1.6rem;
+    color: var(--ion-color-primary-tint);
+  }
+
+  ion-label[position="stacked"] {
+    margin-bottom: 4px;
+    font-size: 1rem;
+    font-weight: 500;
+    color: #e0e0e0;
+  }
+  
+  ion-input {
+    --color: #ffffff;
+    --placeholder-color: #b0b0b0;
+    font-size: 1.1rem;
+  }
+}
+
+.custom-error {
+  position: absolute;
+  bottom: 0;
+  left: 16px;
+  color: var(--ion-color-danger);
+  font-size: 0.8rem;
+  height: 20px; /* Altura fija para el error */
+  line-height: 20px;
+  width: calc(100% - 32px);
+}
+
+ion-button[expand="block"] {
+  height: 50px;
+  font-size: 1.15rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  --box-shadow: 0 4px 15px rgba(0, 122, 255, 0.3);
+}
+
+.forgot-password ion-button {
+  --color: var(--ion-color-primary-tint);
+  font-size: 0.95rem;
+  text-transform: none;
+}
+
+.validation-error {
+  display: none;
+}
+
+.test-accounts {
+  width: 100%;
+  
+  ion-card-title {
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    
+    ion-icon {
+      margin-right: 8px;
+      font-size: 1.2rem;
+    }
+  }
+  
+  ion-grid {
+    padding: 0;
+  }
+  
+  ion-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  ion-badge {
+    margin-bottom: 8px;
+    padding: 4px 8px;
+  }
+  
+  p {
+    margin: 0.2rem 0;
+    font-size: 0.85rem;
+    color: var(--ion-color-medium);
+    text-align: center;
+  }
+}
+
+.version-info {
+  margin-top: 2rem;
+  text-align: center;
+  
+  p {
+    font-size: 0.8rem;
+    color: var(--ion-color-medium);
+    margin: 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .login-container {
+    padding: 1rem 0;
+  }
+  
+  .logo-container {
+    margin-bottom: 1rem;
+    
+    h1 {
+      font-size: 1.5rem;
+    }
+    
+    .logo-icon {
+      font-size: 3.5rem;
+    }
+  }
+  
+  .test-accounts {
+    ion-col {
+      padding: 0.3rem;
+    }
+    
+    p {
+      font-size: 0.75rem;
+    }
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .form-container ion-item {
+    --background: var(--ion-color-step-100);
+  }
+}
+
+@media (max-width: 480px) {
+  .form-container ion-item {
+    margin-bottom: 14px;
+  }
+}
+
+.form-container ion-item .input-wrapper.sc-ion-input-md {
+  margin-top: 8px;
+}
+
+.form-container ion-label[slot="floating"] {
+  margin-bottom: 8px;
+}
+
+/*
+  Media query para pantallas de baja altura (típicamente cuando el teclado está abierto en móviles).
+  Oculta elementos no esenciales para evitar el scroll y mantener el foco en el formulario.
+*/
+@media (max-height: 550px) {
+  .logo-container,
+  .version-info {
+    display: none;
+  }
+
+  .login-container {
+    /* Al ocultar el logo, se centra el card en el espacio restante */
+    justify-content: center; 
+    padding-top: 0;
+  }
+
+  /* Reduce el espaciado vertical dentro de la tarjeta para que quepa en pantallas más pequeñas */
+  ion-card {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .form-container ion-item {
+    margin-bottom: 15px; /* Reducido de 25px */
+  }
+
+  ion-card-header {
+    padding-bottom: 0;
+  }
+  
+  ion-card-header ion-card-title {
+    font-size: 1.6rem; /* Un poco más pequeño */
+  }
+}
+
+@media (min-width: 992px) {
+  .login-container {
+    min-height: 100%;
+    max-height: none;
+    overflow: visible;
+    padding: 32px;
+  }
+
+  ion-card {
+    max-width: 460px;
+    height: auto;
+    max-height: none;
+  }
+
+  .form-container {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+}

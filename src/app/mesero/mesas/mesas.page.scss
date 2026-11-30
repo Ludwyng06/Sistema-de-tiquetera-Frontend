@@ -1,7 +1,1 @@
-@use '../../mesero/restaurant-ui';
-
-.mesa-card { height: calc(100% - 16px); cursor: pointer; transition: border-color .2s; }
-.mesa-card:hover { border-color: var(--rt-accent); }
-.mesa-card ion-card-title { font-size: 26px; }
-.mesa-card ion-card-content { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
-.mesa-card p { color: var(--rt-muted); }
+ 

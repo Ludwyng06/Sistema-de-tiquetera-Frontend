@@ -1,19 +1,335 @@
-@use '../../mesero/restaurant-ui';
+// Error state styles
+.error-state {
+  margin-top: 60px;
+  
+  .error-icon {
+    font-size: 4rem;
+    color: var(--ion-color-danger);
+    margin-bottom: 1rem;
+  }
+  
+  h3 {
+    color: var(--ion-color-danger);
+    margin-bottom: 0.5rem;
+  }
+  
+  p {
+    color: var(--ion-color-medium);
+    margin-bottom: 1.5rem;
+  }
+}
 
-.header-info, .mesa-info, .fecha-info, .fecha-item, .total-info, .cliente-header, .producto-info { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
-.header-info, .cliente-header { justify-content: space-between; }
-.mesa-icon, .total-icon { color: var(--rt-primary); font-size: 32px; }
-.mesa-info h2 { margin: 0 0 8px; }
-.mesa-info p, .fecha-info { color: var(--rt-muted); font-size: 13px; }
-.fecha-info { margin-top: 16px; gap: 24px; }
-.total-card { border-left: 4px solid var(--rt-accent); }
-.total-content h3 { font-family: 'Inter', sans-serif; font-size: 13px; color: var(--rt-muted); margin: 0 0 8px; }
-.total-amount { font-size: 36px; font-weight: 700; }
-.cliente-item { padding-block: 16px; }
-.cliente-header h4 { margin: 0; font-size: 16px; }
-.subtotal-cliente { font-size: 14px; }
-.comida-item, .producto-item { padding: 12px 0; }
-.comida-item { display: flex; gap: 12px; }
-.comida-descripcion { font-size: 13px; color: var(--rt-muted); margin-top: 4px; }
-.producto-nombre { flex: 1; min-width: 100px; }
-.comidas-section h5, .productos-section h5 { color: var(--rt-muted); font-size: 13px; }
+// Order header styles
+.orden-header {
+  margin-bottom: 1rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.header-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.mesa-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  
+  .mesa-icon {
+    font-size: 2rem;
+    color: var(--ion-color-primary);
+  }
+  
+  h2 {
+    margin: 0;
+    color: var(--ion-color-dark);
+    font-weight: 600;
+  }
+  
+  p {
+    margin: 0;
+    color: var(--ion-color-medium);
+    font-size: 0.9rem;
+  }
+}
+
+.estado-chip {
+  font-weight: 500;
+  
+  ion-icon {
+    margin-right: 4px;
+  }
+}
+
+.fecha-info {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.fecha-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+  
+  ion-icon {
+    font-size: 1rem;
+  }
+}
+
+// Total card styles
+.total-card {
+  margin-bottom: 1rem;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--ion-color-success-tint), var(--ion-color-success));
+  color: white;
+}
+
+.total-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  
+  .total-icon {
+    font-size: 2.5rem;
+    opacity: 0.9;
+  }
+  
+  .total-content {
+    h3 {
+      margin: 0 0 4px 0;
+      font-size: 1rem;
+      opacity: 0.9;
+      font-weight: 500;
+    }
+    
+    .total-amount {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0;
+    }
+  }
+}
+
+// Clientes card styles
+.clientes-card {
+  margin-bottom: 1rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  
+  ion-card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    
+    ion-icon {
+      color: var(--ion-color-primary);
+    }
+  }
+}
+
+.cliente-item {
+  margin-bottom: 1.5rem;
+  
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.cliente-header {
+  margin-bottom: 1rem;
+  
+  h4 {
+    color: var(--ion-color-dark);
+    font-weight: 600;
+    margin: 0 0 8px 0;
+    padding: 8px 12px;
+    background: var(--ion-color-light);
+    border-radius: 8px;
+    border-left: 4px solid var(--ion-color-primary);
+  }
+  
+  .subtotal-cliente {
+    padding: 6px 12px;
+    background: linear-gradient(135deg, var(--ion-color-success-tint), var(--ion-color-success));
+    color: white;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 0.95rem;
+    
+    strong {
+      font-weight: 600;
+    }
+  }
+}
+
+// Comidas section styles
+.comidas-section {
+  margin-bottom: 1rem;
+  
+  h5 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ion-color-dark);
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+    
+    ion-icon {
+      color: var(--ion-color-tertiary);
+    }
+  }
+}
+
+.comida-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 8px;
+  background: var(--ion-color-light);
+  border-radius: 8px;
+  
+  .comida-icon {
+    font-size: 1.2rem;
+    color: var(--ion-color-tertiary);
+    margin-top: 2px;
+  }
+  
+  .comida-info {
+    flex: 1;
+    
+    strong {
+      color: var(--ion-color-dark);
+    }
+    
+    .comida-descripcion {
+      font-size: 0.85rem;
+      color: var(--ion-color-medium);
+      margin-top: 2px;
+      font-style: italic;
+    }
+  }
+}
+
+// Productos section styles
+.productos-section {
+  h5 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ion-color-dark);
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+    
+    ion-icon {
+      color: var(--ion-color-secondary);
+    }
+  }
+}
+
+.producto-item {
+  margin-bottom: 6px;
+  padding: 8px;
+  background: var(--ion-color-light);
+  border-radius: 6px;
+}
+
+.producto-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  
+  .producto-nombre {
+    flex: 1;
+    color: var(--ion-color-dark);
+    font-weight: 500;
+  }
+  
+  .producto-cantidad {
+    color: var(--ion-color-medium);
+    margin: 0 8px;
+    font-size: 0.9rem;
+  }
+  
+  .producto-precio {
+    color: var(--ion-color-success);
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+}
+
+// Cliente divider
+.cliente-divider {
+  margin: 1rem 0;
+  --background: var(--ion-color-light);
+  --color: var(--ion-color-medium);
+}
+
+// Acciones card styles
+.acciones-card {
+  margin-bottom: 1rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.acciones-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  
+  ion-button {
+    --border-radius: 8px;
+    font-weight: 500;
+    
+    ion-icon {
+      margin-right: 8px;
+    }
+  }
+}
+
+// Loading styles
+ion-spinner {
+  --color: var(--ion-color-primary);
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  .header-info {
+    flex-direction: column;
+    gap: 12px;
+    
+    .estado-chip {
+      align-self: flex-start;
+    }
+  }
+  
+  .fecha-info {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .total-info {
+    flex-direction: column;
+    text-align: center;
+    gap: 8px;
+  }
+  
+  .producto-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    
+    .producto-cantidad,
+    .producto-precio {
+      margin: 0;
+    }
+  }
+} 

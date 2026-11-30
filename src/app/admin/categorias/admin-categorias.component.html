@@ -1,15 +1,14 @@
-<ion-header class="rt-header">
-  <ion-toolbar>
+<ion-header>
+  <ion-toolbar color="primary">
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/admin/productos"></ion-back-button>
     </ion-buttons>
     <ion-title>Gestión de Categorías</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="loadCategorias($event)" class="rt-btn rt-btn--primary" aria-label="Actualizar datos">
+      <ion-button (click)="loadCategorias($event)">
         <ion-icon slot="icon-only" name="refresh"></ion-icon>
       </ion-button>
     </ion-buttons>
-    <app-admin-session slot="end"></app-admin-session>
   </ion-toolbar>
 </ion-header>
 
@@ -30,15 +29,13 @@
     </ion-searchbar>
   </div>
 
-  <div *ngIf="loading" class="ion-text-center rt-admin-loading">
-    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
-    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
+  <div *ngIf="loading" class="ion-text-center">
     <ion-spinner></ion-spinner>
     <p>Cargando categorías...</p>
   </div>
 
   <!-- Lista de categorías filtradas -->
-  <ion-list *ngIf="!loading && filteredCategorias.length > 0" class="rt-table">
+  <ion-list class="desktop-card-grid" *ngIf="!loading && filteredCategorias.length > 0">
     <ion-item-sliding *ngFor="let categoria of filteredCategorias">
       <ion-item button (click)="goToDetalle(categoria.id)">
         <ion-label>
@@ -59,11 +56,11 @@
   </ion-list>
 
   <!-- Mensaje cuando no hay resultados de búsqueda -->
-  <div *ngIf="!loading && searchTerm && filteredCategorias.length === 0" class="no-results rt-empty">
+  <div *ngIf="!loading && searchTerm && filteredCategorias.length === 0" class="no-results">
     <ion-icon name="search-outline" size="large"></ion-icon>
     <h3>Sin resultados</h3>
     <p>No se encontraron categorías que coincidan con "{{ searchTerm }}"</p>
-    <ion-button fill="clear" (click)="clearSearch()" class="rt-btn rt-btn--ghost">
+    <ion-button fill="clear" (click)="clearSearch()">
       <ion-icon name="close-circle-outline" slot="start"></ion-icon>
       Limpiar búsqueda
     </ion-button>
@@ -76,8 +73,8 @@
   </div>
 
   <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-    <ion-fab-button (click)="goToCreateCategoria()" aria-label="Crear registro">
+    <ion-fab-button (click)="goToCreateCategoria()">
       <ion-icon name="add"></ion-icon>
     </ion-fab-button>
   </ion-fab>
-</ion-content> 
+</ion-content>

@@ -6,8 +6,6 @@ import { AuthService, User } from '../../services/auth.service';
 import { MesaService, Mesa } from '../../services/mesa.service';
 import { OrdenesService } from '../../services/ordenes.service';
 import { Orden } from '../../interfaces/orden.interface';
-import { apiErrorMessage } from '../../services/api-feedback';
-import { finalize } from 'rxjs/operators';
 import { addIcons } from 'ionicons';
 import { logOutOutline, restaurantOutline, listOutline, addCircleOutline, personOutline, searchOutline, timeOutline, chevronDownCircleOutline } from 'ionicons/icons';
 
@@ -24,9 +22,6 @@ export class MeseroDashboardComponent implements OnInit {
   mesasDisponibles = 0;
   totalMesas = 0;
   pedidosActivos = 0;
-  loadingMesas = true;
-  loadingPedidos = true;
-  errorMessage = '';
 
   constructor(
     private authService: AuthService,
@@ -43,16 +38,14 @@ export class MeseroDashboardComponent implements OnInit {
   }
 
   loadDashboardData() {
-    this.errorMessage = '';
     this.loadMesasData();
     this.loadPedidosActivos();
   }
 
   loadMesasData() {
-    this.loadingMesas = true;
     if (this.currentUser) {
       // Cargar mesas asignadas al mesero (igual que en /mesero/mesas)
-      this.mesaService.getMesasByMesero(this.currentUser.id).pipe(finalize(() => this.loadingMesas = false)).subscribe({
+      this.mesaService.getMesasByMesero(this.currentUser.id).subscribe({
         next: (mesasAsignadas: Mesa[]) => {
           // Total de mesas asignadas al mesero
           this.totalMesas = mesasAsignadas.length;
@@ -72,14 +65,12 @@ export class MeseroDashboardComponent implements OnInit {
         },
         error: (error) => {
           console.error('Error al cargar mesas:', error);
-          this.errorMessage = apiErrorMessage(error, 'No se pudo cargar el resumen de mesas. Intenta de nuevo.');
           this.totalMesas = 0;
           this.mesasDisponibles = 0;
           this.mesasAsignadas = 0;
         }
       });
     } else {
-      this.loadingMesas = false;
       this.totalMesas = 0;
       this.mesasDisponibles = 0;
       this.mesasAsignadas = 0;
@@ -87,10 +78,9 @@ export class MeseroDashboardComponent implements OnInit {
   }
 
   loadPedidosActivos() {
-    this.loadingPedidos = true;
     // Cargar pedidos activos del mesero usando OrdenesService (igual que otros componentes)
     if (this.currentUser) {
-      this.ordenesService.getOrdenes().pipe(finalize(() => this.loadingPedidos = false)).subscribe({
+      this.ordenesService.getOrdenes().subscribe({
         next: (ordenes: Orden[]) => {
           // Filtrar órdenes del mesero actual que están abiertas
           this.pedidosActivos = ordenes.filter(orden => 
@@ -101,12 +91,10 @@ export class MeseroDashboardComponent implements OnInit {
         },
         error: (error) => {
           console.error('Error al cargar órdenes:', error);
-          this.errorMessage = apiErrorMessage(error, 'No se pudo cargar el resumen de pedidos. Intenta de nuevo.');
           this.pedidosActivos = 0;
         }
       });
     } else {
-      this.loadingPedidos = false;
       this.pedidosActivos = 0;
     }
   }

@@ -1,27 +1,106 @@
-<ion-header class="rt-header">
-  <ion-toolbar>
-    <ion-title>Caja</ion-title>
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Panel de Cajero</ion-title>
     <ion-buttons slot="end">
-      <div class="header-user"><strong>{{ currentUser?.nombre || 'Mi sesión' }}</strong><span>Cajero</span></div>
-      <button type="button" class="rt-btn rt-btn--primary rt-exit" (click)="logout()" aria-label="Cerrar sesión">Salir</button>
+      <ion-button (click)="logout()">
+        <ion-icon name="log-out" slot="start"></ion-icon>
+        Cerrar sesión
+      </ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
-<ion-content>
-  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)"><ion-refresher-content pullingText="Desliza para actualizar" refreshingSpinner="circles" refreshingText="Actualizando caja..."></ion-refresher-content></ion-refresher>
-  <main class="rt-page">
-    <div class="workspace-intro"><div class="eyebrow">Restaurante · Caja</div><h1 class="rt-title">Cada cuenta, en orden.</h1><p>Hola, {{ capitalizeName(currentUser?.nombre) || 'Cajero' }}. Este es el resumen de tu jornada.</p></div>
-    <div *ngIf="loading" class="workspace-loading" role="status" aria-label="Cargando resumen de caja"><div class="rt-skeleton"></div><div class="rt-skeleton"></div></div>
-    <div *ngIf="errorMessage && !loading" class="workspace-error" role="alert"><p>{{ errorMessage }}</p><ion-button class="rt-btn rt-btn--primary" (click)="loadDashboardData()">Reintentar</ion-button></div>
-    <section class="kpi-grid" *ngIf="!loading && !errorMessage" aria-label="Resumen del día">
-      <div class="rt-card rt-kpi"><div class="rt-kpi__label">Ventas del día en efectivo</div><div class="rt-kpi__value">{{ ventasHoy | copCurrency }}</div><p>Órdenes pagadas y cerradas de hoy</p></div>
-      <div class="rt-card rt-kpi"><div class="rt-kpi__label">Operaciones del día</div><div class="rt-kpi__value">{{ operacionesHoy }}</div><p>Cuentas pagadas o cerradas</p></div>
-    </section>
-    <h2 class="rt-title">Operaciones de caja</h2>
-    <div class="action-grid">
-      <ion-card class="rt-card action-card" button (click)="navigateTo('buscar-tiquetera')"><ion-card-content><ion-icon name="search-outline" aria-hidden="true"></ion-icon><h3>Consultar tiquetera</h3><p>Encuentra un cliente y consulta su saldo disponible.</p><span class="action-link">Buscar tiquetera →</span></ion-card-content></ion-card>
-      <ion-card class="rt-card action-card" button (click)="navigateTo('lista-ordenes')"><ion-card-content><ion-icon name="receipt-outline" aria-hidden="true"></ion-icon><h3>Gestionar órdenes</h3><p>Revisa los consumos y el detalle de cada cuenta.</p><span class="action-link">Ver órdenes →</span></ion-card-content></ion-card>
-      <ion-card class="rt-card action-card" button (click)="navigateTo('reporte-diario')"><ion-card-content><ion-icon name="document-text-outline" aria-hidden="true"></ion-icon><h3>Reporte diario</h3><p>Consulta las ventas y los movimientos de la jornada.</p><span class="action-link">Consultar reporte →</span></ion-card-content></ion-card>
-    </div>
-  </main>
-</ion-content>
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content
+      pullingIcon="arrow-down"
+      refreshingSpinner="circles"
+      pullingText="Desliza para refrescar"
+      refreshingText="Actualizando...">
+    </ion-refresher-content>
+  </ion-refresher>
+
+  <div class="user-greeting">
+    <h2>¡Te damos la bienvenida, {{ capitalizeName(currentUser?.nombre) || 'Cajero' }}!</h2>
+  </div>
+
+  <!-- Skeleton loader mientras carga -->
+  <div *ngIf="loading">
+    <ion-skeleton-text animated style="width: 100%; height: 120px; margin-bottom: 16px;"></ion-skeleton-text>
+    <ion-skeleton-text animated style="width: 100%; height: 120px;"></ion-skeleton-text>
+  </div>
+
+  <!-- Métricas del día -->
+  <ion-grid *ngIf="!loading">
+    <ion-row>
+      <ion-col size="12" size-md="6">
+        <ion-card class="metric-card">
+          <ion-card-header>
+            <ion-card-subtitle class="ion-text-center card-subtitle">Ventas del día en Efectivo</ion-card-subtitle>
+          </ion-card-header>
+          <ion-card-content class="ion-text-center">
+            <div class="metric-value success-value">${{ ventasHoy | number:'1.0-0' }}</div>
+            <ion-icon name="cash-outline" size="large" color="success"></ion-icon>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+
+      <ion-col size="12" size-md="6">
+        <ion-card class="metric-card">
+          <ion-card-header>
+            <ion-card-subtitle class="ion-text-center card-subtitle">Operaciones del día</ion-card-subtitle>
+          </ion-card-header>
+          <ion-card-content class="ion-text-center">
+            <div class="metric-value primary-value">{{ operacionesHoy }}</div>
+            <ion-icon name="receipt-outline" size="large" color="primary"></ion-icon>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <!-- Funciones principales -->
+  <ion-card *ngIf="!loading">
+    <ion-card-header>
+      <ion-card-title>Operaciones de Caja</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-grid>
+        <ion-row>
+          <ion-col size="6">
+            <ion-button 
+              expand="block" 
+              color="primary" 
+              (click)="navigateTo('buscar-tiquetera')" 
+              class="feature-button">
+              <ion-icon name="search-outline" slot="start"></ion-icon>
+              Buscar Tiquetera
+            </ion-button>
+          </ion-col>
+          <ion-col size="6">
+            <ion-button 
+              expand="block" 
+              color="secondary" 
+              (click)="navigateTo('lista-ordenes')" 
+              class="feature-button">
+              <ion-icon name="receipt-outline" slot="start"></ion-icon>
+              Órdenes
+            </ion-button>
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col size="12">
+            <ion-button 
+              expand="block" 
+              color="warning" 
+              (click)="navigateTo('reporte-diario')" 
+              class="feature-button">
+              <ion-icon name="document-text-outline" slot="start"></ion-icon>
+              Reporte diario
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card-content>
+  </ion-card>
+</ion-content> 

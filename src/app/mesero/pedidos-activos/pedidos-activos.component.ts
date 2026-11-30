@@ -1,6 +1,3 @@
-import { CopCurrencyPipe } from '../cop-currency.pipe';
-import { apiErrorMessage } from '../../services/api-feedback';
-import { RestaurantSessionComponent } from '../restaurant-session.component';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
@@ -8,6 +5,7 @@ import { Router } from '@angular/router';
 import { OrdenesService } from '../../services/ordenes.service';
 import { AuthService, User } from '../../services/auth.service';
 import { Orden } from '../../interfaces/orden.interface';
+import { apiErrorMessage } from '../../services/api-feedback';
 import { addIcons } from 'ionicons';
 import { arrowBack, receiptOutline, eyeOutline, timeOutline, calendarOutline, cashOutline, peopleOutline, listOutline, chevronDownCircleOutline } from 'ionicons/icons';
 
@@ -16,7 +14,7 @@ import { arrowBack, receiptOutline, eyeOutline, timeOutline, calendarOutline, ca
   templateUrl: './pedidos-activos.component.html',
   styleUrls: ['./pedidos-activos.component.scss'],
   standalone: true,
-  imports: [CopCurrencyPipe, RestaurantSessionComponent, CommonModule, IonicModule]
+  imports: [CommonModule, IonicModule]
 })
 export class PedidosActivosComponent implements OnInit {
   ordenes: Orden[] = [];
@@ -43,8 +41,8 @@ export class PedidosActivosComponent implements OnInit {
   }
 
   cargarOrdenes() {
-    this.errorMessage = '';
     this.isLoading = true;
+    this.errorMessage = '';
     if (this.currentUser) {
       this.ordenesService.getOrdenes().subscribe({
         next: (data) => {
@@ -52,7 +50,7 @@ export class PedidosActivosComponent implements OnInit {
           this.ordenes = data
             .filter(orden => 
               orden.mesero?.id === this.currentUser!.id && 
-              orden.estado?.nombre === 'abierta'
+              orden.estado?.nombre.trim().toLowerCase() === 'abierta'
             )
             .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
           
@@ -60,12 +58,12 @@ export class PedidosActivosComponent implements OnInit {
           console.log(`Órdenes activas del mesero ${this.currentUser!.nombre}:`, this.ordenes.length);
         },
         error: (err) => {
-          this.errorMessage = apiErrorMessage(err, 'No se pudieron cargar las órdenes. Intenta de nuevo.');
-          console.error('Error al cargar órdenes:', err);
+          this.errorMessage = apiErrorMessage(err, 'No se pudieron cargar los pedidos.');
           this.isLoading = false;
         }
       });
     } else {
+      this.errorMessage = 'No se pudo obtener la sesión. Inicie sesión nuevamente.';
       this.isLoading = false;
     }
   }
@@ -84,4 +82,4 @@ export class PedidosActivosComponent implements OnInit {
       event.target.complete();
     }, 800);
   }
-} 
+}

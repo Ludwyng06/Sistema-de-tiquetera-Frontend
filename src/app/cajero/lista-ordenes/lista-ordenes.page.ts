@@ -1,6 +1,3 @@
-import { CopCurrencyPipe } from '../../mesero/cop-currency.pipe';
-import { apiErrorMessage } from '../../services/api-feedback';
-import { RestaurantSessionComponent } from '../../mesero/restaurant-session.component';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -10,13 +7,14 @@ import { Orden } from 'src/app/interfaces/orden.interface';
 import { OrdenesService } from 'src/app/services/ordenes.service';
 import { addIcons } from 'ionicons';
 import { eyeOutline, receiptOutline } from 'ionicons/icons';
+import { apiErrorMessage } from '../../services/api-feedback';
 
 @Component({
   selector: 'app-lista-ordenes',
   templateUrl: './lista-ordenes.page.html',
   styleUrls: ['./lista-ordenes.page.scss'],
   standalone: true,
-  imports: [CopCurrencyPipe, RestaurantSessionComponent, IonicModule, CommonModule, FormsModule]
+  imports: [IonicModule, CommonModule, FormsModule]
 })
 export class ListaOrdenesPage implements OnInit {
 
@@ -54,8 +52,7 @@ export class ListaOrdenesPage implements OnInit {
         }
       },
       error: (err) => {
-        this.errorMessage = apiErrorMessage(err, 'No se pudieron cargar las órdenes. Intenta de nuevo.');
-        console.error('❌ Error al cargar órdenes:', err);
+        this.errorMessage = apiErrorMessage(err, 'No se pudieron cargar las órdenes.');
         this.isLoading = false;
         if (event) {
           event.target.complete();

@@ -1,5 +1,3 @@
-import { formatAdminCop } from '../admin-cop.pipe';
-import { AdminSessionComponent } from '../admin-session.component';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule, ToastController } from '@ionic/angular';
@@ -12,7 +10,7 @@ import { ComidasService, TipoComida } from 'src/app/services/comidas.service';
   templateUrl: './admin-comida-form.component.html',
   styleUrls: ['./admin-comida-form.component.scss'],
   standalone: true,
-  imports: [AdminSessionComponent, CommonModule, IonicModule, FormsModule]
+  imports: [CommonModule, IonicModule, FormsModule]
 })
 export class AdminComidaFormComponent implements OnInit {
   nombre = '';
@@ -38,7 +36,7 @@ export class AdminComidaFormComponent implements OnInit {
   onPrecioInput(event: any) {
     let value = event.target.value.replace(/[^\d]/g, '');
     this.precio = value ? parseInt(value, 10) : 0;
-    this.precioFormateado = this.precio ? formatAdminCop(this.precio) : '';
+    this.precioFormateado = this.precio ? this.precio.toLocaleString('es-CO') : '';
   }
 
   async guardar() {

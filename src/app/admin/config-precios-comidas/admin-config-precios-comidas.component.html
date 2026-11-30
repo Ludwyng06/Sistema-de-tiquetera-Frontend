@@ -1,15 +1,14 @@
-<ion-header class="rt-header">
-  <ion-toolbar>
+<ion-header>
+  <ion-toolbar color="primary">
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/admin" (click)="regresar()"></ion-back-button>
     </ion-buttons>
     <ion-title>Configuración de Precios de Comidas</ion-title>
-    <app-admin-session slot="end"></app-admin-session>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
-  <ion-card class="config-precios-card rt-card">
+  <ion-card class="config-precios-card">
     <ion-card-header>
       <ion-card-title>Configuración de Precios de Comidas</ion-card-title>
     </ion-card-header>
@@ -62,13 +61,13 @@
         </ion-item>
         <ion-item>
           <ion-label>Precio Bandeja</ion-label>
-          <ion-note slot="end">{{ precioBandeja | adminCop }}</ion-note>
+          <ion-note slot="end">${{ precioBandeja }}</ion-note>
         </ion-item>
         <ion-item>
           <ion-label>Precio Sopa</ion-label>
-          <ion-note slot="end">{{ precioSopa | adminCop }}</ion-note>
+          <ion-note slot="end" style="color: #22c55e; font-weight: bold;">${{ precioSopa }}</ion-note>
         </ion-item>
-        <ion-button expand="block" type="submit" color="primary" class="rt-btn rt-btn--primary">Guardar</ion-button>
+        <ion-button expand="block" type="submit" color="primary">Guardar</ion-button>
       </form>
     </ion-card-content>
   </ion-card>

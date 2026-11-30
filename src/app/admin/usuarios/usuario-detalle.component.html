@@ -1,16 +1,15 @@
-<ion-header class="rt-header">
-  <ion-toolbar>
+<ion-header>
+  <ion-toolbar color="primary">
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/admin/usuarios"></ion-back-button>
     </ion-buttons>
     <ion-title>{{ usuario?.nombre || 'Detalle de Usuario' }}</ion-title>
-    <app-admin-session slot="end"></app-admin-session>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <div class="container" *ngIf="usuario">
-    <ion-card class="rt-card">
+    <ion-card>
       <ion-card-header>
         <ion-card-title>Editar Usuario</ion-card-title>
       </ion-card-header>
@@ -73,7 +72,7 @@
             expand="block" 
             color="primary" 
             [disabled]="!usuario.nombre.trim() || !usuario.usuario.trim() || loading"
-            class="update-button rt-btn rt-btn--primary">
+            class="update-button">
             <ion-icon name="save" slot="start"></ion-icon>
             {{ loading ? 'ACTUALIZANDO...' : 'ACTUALIZAR USUARIO' }}
           </ion-button>
@@ -88,7 +87,7 @@
         fill="solid" 
         expand="block"
         (click)="confirmarEliminacion()"
-        [disabled]="loading" class="rt-btn rt-btn--danger">
+        [disabled]="loading">
         <ion-icon name="trash" slot="start"></ion-icon>
         ELIMINAR USUARIO
       </ion-button>
@@ -96,9 +95,7 @@
   </div>
 
   <!-- Loading -->
-  <div *ngIf="!usuario && loading" class="loading-container rt-admin-loading">
-    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
-    <ion-skeleton-text animated class="rt-skeleton" aria-hidden="true"></ion-skeleton-text>
+  <div *ngIf="!usuario && loading" class="loading-container">
     <ion-spinner></ion-spinner>
     <p>Cargando usuario...</p>
   </div>

@@ -1,5 +1,3 @@
-import { formatAdminCop } from '../admin-cop.pipe';
-import { AdminSessionComponent } from '../admin-session.component';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
@@ -15,7 +13,7 @@ import { arrowBack } from 'ionicons/icons';
   templateUrl: './producto-crear.component.html',
   styleUrls: ['./producto-crear.component.scss'],
   standalone: true,
-  imports: [AdminSessionComponent, CommonModule, IonicModule, ReactiveFormsModule]
+  imports: [CommonModule, IonicModule, ReactiveFormsModule]
 })
 export class ProductoCrearComponent implements OnInit {
   productoForm: FormGroup;
@@ -71,7 +69,7 @@ export class ProductoCrearComponent implements OnInit {
 
   private formatPrice(value: number): string {
     if (value === null || value === undefined) return '';
-    return formatAdminCop(value);
+    return '$ ' + new Intl.NumberFormat('es-CO').format(value);
   }
 
   async submitForm() {

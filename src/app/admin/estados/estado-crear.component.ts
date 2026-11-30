@@ -1,4 +1,3 @@
-import { AdminSessionComponent } from '../admin-session.component';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -13,7 +12,7 @@ import { addOutline } from 'ionicons/icons';
   templateUrl: './estado-crear.component.html',
   styleUrls: ['./estado-crear.component.scss'],
   standalone: true,
-  imports: [AdminSessionComponent, CommonModule, FormsModule, IonicModule]
+  imports: [CommonModule, FormsModule, IonicModule]
 })
 export class EstadoCrearComponent {
   nuevoEstado = {

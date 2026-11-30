@@ -1,37 +1,141 @@
-﻿<ion-header class="rt-header">
-  <ion-toolbar>
-    <ion-title>Mi cuenta</ion-title>
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Mi Cuenta</ion-title>
     <ion-buttons slot="end">
-      <div class="header-user"><strong>{{ currentUser?.nombre || 'Mi sesión' }}</strong><span>Cliente</span></div>
-      <button type="button" class="rt-btn rt-btn--primary rt-exit" (click)="logout()" aria-label="Cerrar sesión">Salir</button>
+      <ion-button (click)="logout()">
+        <ion-icon name="log-out" slot="start"></ion-icon>
+        Cerrar sesión
+      </ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
+
 <ion-content>
-  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)"><ion-refresher-content pullingText="Desliza para actualizar" refreshingSpinner="circles" refreshingText="Actualizando tu cuenta..."></ion-refresher-content></ion-refresher>
-  <main class="rt-page">
-    <div class="workspace-intro"><div class="eyebrow">Tu mesa siempre está lista</div><h1 class="rt-title">Hola, {{ formatUserName(currentUser?.nombre) || 'bienvenido' }}.</h1><p>Disfruta cada visita. Aquí puedes consultar tus tickets y consumos.</p></div>
-    <div *ngIf="loading" class="workspace-loading" role="status" aria-label="Cargando tus tiqueteras"><div class="rt-skeleton"></div><div class="rt-skeleton"></div></div>
-    <div *ngIf="errorMessage && !loading" class="workspace-error" role="alert"><p>{{ errorMessage }}</p><ion-button class="rt-btn rt-btn--primary" (click)="loadDashboardData()">Reintentar</ion-button></div>
-    <div *ngIf="!loading && !errorMessage">
-      <section aria-labelledby="tiqueteras-title">
-        <div class="section-heading"><h2 class="rt-title" id="tiqueteras-title">Mis tiqueteras</h2><span>{{ tiqueteras.length }} registradas</span></div>
-        <div class="rt-empty" *ngIf="tiqueteras.length === 0"><ion-icon name="wallet-outline" aria-hidden="true"></ion-icon><h3>Aún no tienes tiqueteras</h3><p>Consulta en caja cómo adquirir una para tu próxima visita.</p></div>
-        <div class="wallet-grid">
-          <button type="button" class="rt-card wallet-card" *ngFor="let tiquetera of tiqueteras; let i = index" (click)="verDetalleTiquetera(tiquetera.id)">
-            <div class="wallet-heading"><span>{{ getNombreTiquetera(tiquetera, i) }}</span><span class="rt-chip" [class.rt-chip--confirmada]="tiquetera.estado === 'activa'" [class.rt-chip--cancelada]="tiquetera.estado === 'cancelada' || tiquetera.estado === 'vencida'" [class.rt-chip--pendiente]="tiquetera.estado === 'en_espera'">{{ tiquetera.estado | titlecase }}</span></div>
-            <div class="rt-kpi wallet-balance"><div class="rt-kpi__label">Saldo disponible</div><div class="rt-kpi__value">{{ tiquetera.saldoDisponible }} <small>tickets</small></div></div>
-            <div class="wallet-dates"><span>Creada el {{ tiquetera.fechaCreacion | date:'dd/MM/yyyy' }}</span><span *ngIf="tiquetera.fechaVencimiento">Vence el {{ tiquetera.fechaVencimiento | date:'dd/MM/yyyy' }}</span></div>
-            <div class="wallet-link">Ver movimientos <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon></div>
-          </button>
-        </div>
-      </section>
-      <h2 class="rt-title">Acompañamos tu visita</h2>
-      <div class="action-grid">
-        <button type="button" class="rt-card account-action" (click)="verHistorialTickets()"><ion-icon name="calendar-outline" aria-hidden="true"></ion-icon><span><strong>Mi historial</strong><small>Revisa los tickets consumidos en cada visita.</small></span><ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon></button>
-        <button type="button" class="rt-card account-action" (click)="verRecomendacion()"><ion-icon name="bulb-outline" aria-hidden="true"></ion-icon><span><strong>Planea tu próxima visita</strong><small *ngIf="proximaExpiracion">Próximo vencimiento: {{ proximaExpiracion | date:'dd/MM/yyyy' }}</small><small *ngIf="!proximaExpiracion">Consulta una recomendación para tu tiquetera.</small></span><ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon></button>
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content
+      pullingIcon="chevron-down-circle-outline"
+      pullingText="Desliza para actualizar"
+      refreshingSpinner="circular"
+      refreshingText="Actualizando...">
+    </ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-container">
+    <ion-spinner name="circular"></ion-spinner>
+    <p>Cargando información...</p>
+  </div>
+
+  <ion-card *ngIf="errorMessage && !loading" color="danger" role="alert">
+    <ion-card-content>
+      <p>{{ errorMessage }}</p>
+      <ion-button fill="outline" color="light" (click)="loadDashboardData()" [disabled]="loading">Reintentar</ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Content -->
+  <div *ngIf="!loading && !errorMessage" class="content-container">
+    
+    <!-- User Greeting -->
+    <div class="user-greeting">
+      <div class="greeting-icon">
+        <ion-icon name="person-circle-outline"></ion-icon>
       </div>
-      <p class="last-purchase" *ngIf="ultimaCompra">Última compra registrada: {{ ultimaCompra | date:'dd/MM/yyyy' }}</p>
+      <div class="greeting-info">
+        <h1>¡Hola, {{ currentUser?.nombre }}!</h1>
+        <p>Gestiona tus tiqueteras y revisa tu historial</p>
+        <div class="context-info">
+          <span *ngIf="ultimaCompra">Última compra: {{ ultimaCompra | date:'dd/MM/yyyy' }}</span>
+          <span *ngIf="proximaExpiracion"> | Próxima expiración: {{ proximaExpiracion | date:'dd/MM/yyyy' }}</span>
+        </div>
+      </div>
     </div>
-  </main>
-</ion-content>
+
+    <!-- Quick Actions -->
+    <div class="actions-section">
+      <h2>
+        <ion-icon name="options-outline"></ion-icon>
+        Acciones Rápidas
+      </h2>
+      
+      <div class="actions-grid">
+        <div class="action-card historial" (click)="verHistorialTickets()">
+          <div class="action-icon">
+            <ion-icon name="calendar-outline"></ion-icon>
+          </div>
+          <div class="action-info">
+            <div class="action-title">Mi Historial</div>
+            <div class="action-subtitle">Ver tickets consumidos</div>
+          </div>
+          <div class="action-arrow">
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </div>
+        </div>
+        <!-- Acciones recomendadas -->
+        <div class="action-card recomendada" (click)="verRecomendacion()">
+          <div class="action-icon">
+            <ion-icon name="bulb-outline"></ion-icon>
+          </div>
+          <div class="action-info">
+            <div class="action-title">Acción Recomendada</div>
+            <div class="action-subtitle">Recarga tu tiquetera antes de que expire</div>
+          </div>
+          <div class="action-arrow">
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tiqueteras Section -->
+    <div class="tiqueteras-section">
+      <h2>
+        <ion-icon name="wallet-outline"></ion-icon>
+        Mis Tiqueteras
+      </h2>
+
+      <!-- Si no hay tiqueteras -->
+      <div class="empty-state" *ngIf="tiqueteras.length === 0">
+        <ion-icon name="wallet-outline"></ion-icon>
+        <h3>Sin Tiqueteras</h3>
+        <p>No tienes tiqueteras activas. Consulta con el administrador para adquirir una.</p>
+      </div>
+
+      <!-- Lista de tiqueteras -->
+      <div class="tiqueteras-grid" *ngIf="tiqueteras.length > 0">
+        <div class="tiquetera-card" *ngFor="let tiquetera of tiqueteras; let i = index" (click)="verDetalleTiquetera(tiquetera.id)">
+          <div class="tiquetera-header">
+            <div class="tiquetera-id">
+              <ion-icon name="card-outline"></ion-icon>
+              {{ getNombreTiquetera(tiquetera, i) }}
+            </div>
+            <div class="tiquetera-status" [class.active]="tiquetera.estado === 'activa'">
+              {{ tiquetera.estado }}
+            </div>
+          </div>
+          
+          <div class="tiquetera-balance">
+            <div class="balance-label">Saldo Disponible</div>
+            <div class="balance-amount">TICKETS {{ tiquetera.saldoDisponible }}</div>
+          </div>
+          
+          <div class="tiquetera-details">
+            <div class="detail-item">
+              <ion-icon name="calendar-outline"></ion-icon>
+              <span>Creada: {{ tiquetera.fechaCreacion | date:'dd/MM/yyyy' }}</span>
+            </div>
+            <div class="detail-item" *ngIf="tiquetera.fechaVencimiento">
+              <ion-icon name="time-outline"></ion-icon>
+              <span>Vence: {{ tiquetera.fechaVencimiento | date:'dd/MM/yyyy' }}</span>
+            </div>
+          </div>
+          
+          <div class="tiquetera-action">
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</ion-content> 

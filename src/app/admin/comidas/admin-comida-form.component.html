@@ -1,17 +1,16 @@
-<ion-header class="rt-header">
-  <ion-toolbar>
+<ion-header>
+  <ion-toolbar color="primary">
     <ion-buttons slot="start">
-      <ion-button (click)="cancelar()" class="rt-btn rt-btn--primary" aria-label="Volver">
+      <ion-button (click)="cancelar()">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Nueva Comida</ion-title>
-    <app-admin-session slot="end"></app-admin-session>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
-  <form class="rt-card" (ngSubmit)="guardar()">
+  <form (ngSubmit)="guardar()">
     <ion-item>
       <ion-label position="floating">Nombre</ion-label>
       <ion-input [(ngModel)]="nombre" name="nombre" required></ion-input>
@@ -28,7 +27,7 @@
         class="precio-input"
         name="precio"
       >
-        
+        <span slot="start" class="precio-simbolo-inline">$</span>
       </ion-input>
     </ion-item>
 
@@ -46,13 +45,13 @@
 
     <ion-row class="ion-padding-top">
       <ion-col>
-        <ion-button expand="block" color="success" (click)="guardar()" [disabled]="loading" class="rt-btn rt-btn--primary">
+        <ion-button expand="block" color="success" (click)="guardar()" [disabled]="loading">
           <ion-icon name="checkmark-outline" slot="start"></ion-icon>
           Guardar
         </ion-button>
       </ion-col>
       <ion-col>
-        <ion-button expand="block" color="medium" (click)="cancelar()" class="rt-btn rt-btn--primary">
+        <ion-button expand="block" color="medium" (click)="cancelar()">
           <ion-icon name="close-outline" slot="start"></ion-icon>
           Cancelar
         </ion-button>

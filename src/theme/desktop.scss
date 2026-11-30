@@ -1,0 +1,119 @@
+// Layout only: preserve the original theme and every rule below 992px.
+@media (min-width: 992px) {
+  ion-router-outlet ion-content::part(scroll) {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1248px;
+    margin-inline: auto;
+  }
+
+  ion-router-outlet ion-content {
+    --padding-bottom: 32px;
+  }
+
+  // Keep forms and detail pages readable without stretching their inputs.
+  ion-router-outlet :is(app-categoria-crear, app-categoria-detalle, app-estado-crear,
+      app-estado-detalle, app-usuario-crear, app-usuario-detalle,
+      app-producto-crear, app-producto-detalle, app-cliente-form,
+      app-cliente-detalle, app-tiquetera-crear, app-tiquetera-editar,
+      app-tiquetera-detalle, app-admin-comida-form, app-admin-comida-detalle,
+      app-tipo-comida-form, app-tipo-comida-detalle,
+      app-admin-config-precios-comidas, app-buscar-tiquetera,
+      app-tiquetera-consumo, app-cliente-tiquetera-detalle, app-pagos)
+    ion-content::part(scroll) {
+    max-width: 800px;
+  }
+
+  ion-router-outlet :is(ion-grid, ion-col, ion-card, ion-card-content,
+      ion-list, ion-item-sliding, ion-label, form) {
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  ion-router-outlet ion-label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  ion-router-outlet :is(ion-card-title, ion-card-subtitle, h1, h2, h3, p) {
+    overflow-wrap: anywhere;
+  }
+
+  ion-router-outlet .desktop-card-grid > ion-item {
+    margin-bottom: 0;
+  }
+
+  ion-router-outlet :is(input, select, textarea, img) {
+    max-width: 100%;
+  }
+
+  ion-router-outlet table {
+    table-layout: fixed;
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  ion-router-outlet :is(th, td) {
+    padding: 12px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+
+  ion-router-outlet .desktop-card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  .desktop-card-grid > ion-card {
+    margin: 0;
+  }
+
+  .desktop-card-grid > ion-item-sliding {
+    width: 100%;
+  }
+
+  .desktop-card-grid > ion-item-sliding > ion-item {
+    height: 100%;
+  }
+
+  ion-router-outlet ion-searchbar {
+    max-width: 640px;
+    margin-inline: auto;
+  }
+
+  ion-router-outlet ion-segment {
+    max-width: 900px;
+    margin-inline: auto;
+  }
+
+  ion-router-outlet ion-footer ion-toolbar {
+    --padding-start: max(16px, calc((100vw - 1200px) / 2));
+    --padding-end: max(16px, calc((100vw - 1200px) / 2));
+  }
+
+  ion-tab-bar {
+    justify-content: center;
+  }
+
+  ion-tab-button {
+    max-width: 220px;
+    min-height: 60px;
+  }
+
+  ion-menu {
+    --width: 340px;
+    --max-width: 90vw;
+  }
+
+  ion-menu ion-item {
+    --min-height: 56px;
+  }
+
+  ion-menu .logout-menu-item {
+    position: static !important;
+    margin-top: 24px;
+  }
+}

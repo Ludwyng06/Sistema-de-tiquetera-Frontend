@@ -1,4 +1,3 @@
-import { AdminSessionComponent } from '../admin-session.component';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
@@ -12,7 +11,7 @@ import { arrowBack } from 'ionicons/icons';
   templateUrl: './categoria-crear.component.html',
   styleUrls: ['./categoria-crear.component.scss'],
   standalone: true,
-  imports: [AdminSessionComponent, CommonModule, IonicModule, ReactiveFormsModule]
+  imports: [CommonModule, IonicModule, ReactiveFormsModule]
 })
 export class CategoriaCrearComponent {
   categoriaForm: FormGroup;

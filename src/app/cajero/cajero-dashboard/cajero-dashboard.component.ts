@@ -1,4 +1,3 @@
-import { CopCurrencyPipe } from '../../mesero/cop-currency.pipe';
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -9,16 +8,13 @@ import { AuthService, User } from '../../services/auth.service';
 import { OrdenService } from '../../services/orden.service';
 import { PreciosComidaService } from '../../services/precios-comida.service';
 import { ConfigPreciosComidasService, ConfigPreciosComidas } from '../../services/config-precios-comidas.service';
-import { apiErrorMessage } from '../../services/api-feedback';
-import { addIcons } from 'ionicons';
-import { documentTextOutline, receiptOutline, searchOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-cajero-dashboard',
   templateUrl: './cajero-dashboard.component.html',
   styleUrls: ['./cajero-dashboard.component.scss'],
   standalone: true,
-  imports: [CopCurrencyPipe, CommonModule, IonicModule]
+  imports: [CommonModule, IonicModule]
 })
 export class CajeroDashboardComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
@@ -26,7 +22,6 @@ export class CajeroDashboardComponent implements OnInit {
   operacionesHoy = 0;
   ventasHoy = 0;
   loading = true;
-  errorMessage = '';
   configPrecios: ConfigPreciosComidas | null = null;
 
   constructor(
@@ -35,7 +30,7 @@ export class CajeroDashboardComponent implements OnInit {
     private router: Router,
     private preciosComidaService: PreciosComidaService,
     private configPreciosComidasService: ConfigPreciosComidasService
-  ) { addIcons({ documentTextOutline, receiptOutline, searchOutline }); }
+  ) { }
 
   ngOnInit() {
     this.currentUser = this.authService.getCurrentUser();
@@ -51,7 +46,6 @@ export class CajeroDashboardComponent implements OnInit {
 
   async loadDashboardData() {
     this.loading = true;
-    this.errorMessage = '';
     try {
       if (!this.configPrecios) {
         this.configPrecios = await firstValueFrom(this.configPreciosComidasService.getConfig().pipe(takeUntilDestroyed(this.destroyRef)));
@@ -104,7 +98,6 @@ export class CajeroDashboardComponent implements OnInit {
       this.operacionesHoy = ordenesHoy.length;
     } catch (error) {
       console.error('Error al cargar el dashboard:', error);
-      this.errorMessage = apiErrorMessage(error, 'No se pudo cargar el resumen de caja. Intenta de nuevo.');
       this.operacionesHoy = 0;
       this.ventasHoy = 0;
     } finally {

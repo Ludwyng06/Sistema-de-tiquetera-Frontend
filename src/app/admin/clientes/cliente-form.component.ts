@@ -1,4 +1,3 @@
-import { AdminSessionComponent } from '../admin-session.component';
 import { apiErrorMessage } from '../../services/api-feedback';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -15,7 +14,7 @@ import { map, switchMap, catchError } from 'rxjs/operators';
   templateUrl: './cliente-form.component.html',
   styleUrls: ['./cliente-form.component.scss'],
   standalone: true,
-  imports: [AdminSessionComponent, CommonModule, IonicModule, ReactiveFormsModule]
+  imports: [CommonModule, IonicModule, ReactiveFormsModule]
 })
 export class ClienteFormComponent implements OnInit {
   clienteForm: FormGroup;

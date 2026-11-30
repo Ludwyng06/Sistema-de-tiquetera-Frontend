@@ -1,21 +1,23 @@
-<ion-header class="rt-header">
-  <ion-toolbar>
+<ion-header>
+  <ion-toolbar color="primary">
     <ion-buttons slot="start">
-      <ion-button aria-label="Volver" (click)="volver()" class="rt-btn rt-btn--ghost">
+      <ion-button aria-label="Volver" (click)="volver()">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Tiquetera de Cliente</ion-title>
-  <app-restaurant-session slot="end" roleName="Cajero"></app-restaurant-session>
+    <ion-buttons slot="end">
+      <ion-button aria-label="Actualizar saldo e historial" [disabled]="loading || formLoading" (click)="loadTiquetera(); loadMovimientos()">Actualizar</ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
-
-  <div class="rt-page">
-  <div class="page-actions"><ion-button aria-label="Actualizar saldo e historial" [disabled]="loading || formLoading" (click)="loadTiquetera(); loadMovimientos()" class="rt-btn rt-btn--ghost">Actualizar saldo e historial</ion-button></div>
+<ion-content class="ion-padding">
   <!-- Loading indicator -->
-  <div *ngIf="loading" class="ion-text-center ion-padding workspace-loading" role="status" aria-label="Cargando información"><div class="rt-skeleton"></div><div class="rt-skeleton"></div></div>
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+    <p>Cargando datos...</p>
+  </div>
 
   <!-- Error message -->
   <ion-item *ngIf="errorMessage" color="danger" role="alert">
@@ -23,13 +25,13 @@
   </ion-item>
 
   <!-- No se encontró tiquetera -->
-  <ion-card *ngIf="!loading && !tiquetera && !errorMessage" class="rt-card rt-empty">
+  <ion-card *ngIf="!loading && !tiquetera">
     <ion-card-header>
       <ion-card-title>Tiquetera no encontrada</ion-card-title>
     </ion-card-header>
     <ion-card-content>
       <p>La tiquetera solicitada no existe o ha sido eliminada.</p>
-      <ion-button expand="block" (click)="nuevaBusqueda()" class="rt-btn rt-btn--primary">Nueva búsqueda</ion-button>
+      <ion-button expand="block" (click)="nuevaBusqueda()">Nueva búsqueda</ion-button>
     </ion-card-content>
   </ion-card>
 
@@ -50,7 +52,7 @@
 
     <!-- Tab Información -->
     <div *ngIf="activeTab === 'info'">
-      <ion-card class="rt-card">
+      <ion-card>
         <ion-card-header>
           <ion-card-subtitle>Tiquetera #{{ tiquetera.id }}</ion-card-subtitle>
           <ion-card-title>
@@ -87,7 +89,7 @@
             color="primary"
             (click)="activeTab = 'consumo'"
             [disabled]="tiquetera.estado !== 'activa' || tiquetera.saldoDisponible <= 0"
-            class="ion-margin-top rt-btn rt-btn--primary">
+            class="ion-margin-top">
             Procesar Consumo
           </ion-button>
         </ion-card-content>
@@ -96,7 +98,7 @@
 
     <!-- Tab Consumo -->
     <div *ngIf="activeTab === 'consumo'">
-      <ion-card class="rt-card">
+      <ion-card>
         <ion-card-header>
           <ion-card-title>Registrar Consumo</ion-card-title>
           <ion-card-subtitle>Tickets disponibles: {{ tiquetera.saldoDisponible | number:'1.0-0' }}</ion-card-subtitle>
@@ -136,7 +138,7 @@
               expand="block" 
               type="submit" 
               [disabled]="consumoForm.invalid || formLoading || tiquetera.estado !== 'activa' || tiquetera.saldoDisponible <= 0"
-              class="ion-margin-top rt-btn rt-btn--primary">
+              class="ion-margin-top">
               <ion-spinner *ngIf="formLoading"></ion-spinner>
               <span *ngIf="!formLoading">Procesar Consumo</span>
             </ion-button>
@@ -147,14 +149,14 @@
 
     <!-- Tab Movimientos -->
     <div *ngIf="activeTab === 'movimientos'">
-      <ion-card class="rt-card">
+      <ion-card>
         <ion-card-header>
           <ion-card-title>Historial de Movimientos</ion-card-title>
         </ion-card-header>
         <ion-card-content>
           <p *ngIf="loadingMovimientos" role="status">Cargando movimientos...</p>
           <p *ngIf="movimientosError" role="alert">{{ movimientosError }}</p>
-          <ion-list *ngIf="!loadingMovimientos && !movimientosError" class="rt-table">
+          <ion-list *ngIf="!loadingMovimientos && !movimientosError">
             <ion-item *ngFor="let movimiento of movimientos">
               <ion-label>
                 <h3 [ngClass]="{'text-success': movimiento.tipo === 'carga', 'text-danger': movimiento.tipo === 'consumo'}">
@@ -177,7 +179,4 @@
       </ion-card>
     </div>
   </div>
-
-  </div>
-
 </ion-content>

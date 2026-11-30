@@ -1,1 +1,23 @@
-@use '../admin-ui';
+ion-content {
+  background: #181818;
+}
+
+ion-list {
+  margin-bottom: 80px;
+}
+
+ion-item {
+  --background: #232323;
+  color: #fff;
+  margin-bottom: 8px;
+  border-radius: 8px;
+}
+
+ion-label h2 {
+  font-size: 1.2em;
+  font-weight: bold;
+}
+
+ion-fab-button {
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+} 

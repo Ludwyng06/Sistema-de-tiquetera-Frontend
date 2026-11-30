@@ -1,5 +1,3 @@
-import { AdminCopPipe } from '../admin-cop.pipe';
-import { AdminSessionComponent } from '../admin-session.component';
 import { apiErrorMessage, PendingMutation } from '../../services/api-feedback';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -16,7 +14,7 @@ import { eye, create, refresh, flash, addCircle, card } from 'ionicons/icons';
   templateUrl: './tiquetera-detalle.component.html',
   styleUrls: ['./tiquetera-detalle.component.scss'],
   standalone: true,
-  imports: [AdminCopPipe, AdminSessionComponent, CommonModule, IonicModule, ReactiveFormsModule, FormsModule]
+  imports: [CommonModule, IonicModule, ReactiveFormsModule, FormsModule]
 })
 export class TiqueteraDetalleComponent implements OnInit {
   tiquetera: Tiquetera | null = null;

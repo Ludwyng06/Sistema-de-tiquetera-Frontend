@@ -1,4 +1,3 @@
-import { AdminSessionComponent } from '../admin-session.component';
 import { apiErrorMessage } from '../../services/api-feedback';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -30,7 +29,7 @@ export interface Cliente {
   templateUrl: './admin-clientes.component.html',
   styleUrls: ['./admin-clientes.component.scss'],
   standalone: true,
-  imports: [AdminSessionComponent, CommonModule, IonicModule, FormsModule]
+  imports: [CommonModule, IonicModule, FormsModule]
 })
 export class AdminClientesComponent implements OnInit {
   clientes: Cliente[] = [];

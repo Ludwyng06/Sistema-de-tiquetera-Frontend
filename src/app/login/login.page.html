@@ -1,76 +1,63 @@
-<ion-content [fullscreen]="true">
-  <main class="login-layout">
-    <section class="login-hero" aria-labelledby="brand-title">
-      <a class="brand" href="/login" aria-label="Tiquetera, inicio">
-        <span class="brand-mark"><ion-icon name="restaurant-outline" aria-hidden="true"></ion-icon></span>
-        <span id="brand-title">Tiquetera<span class="brand-dot">.</span></span>
-      </a>
-      <div class="hero-copy">
-        <p class="eyebrow">EL BUEN SERVICIO EMPIEZA AQUÍ</p>
-        <h1>Cada mesa,<br>una buena experiencia.</h1>
-        <p>Tu restaurante en sintonía. Del primer pedido al último detalle.</p>
-        <svg class="plate-art" viewBox="0 0 440 280" fill="none" aria-hidden="true" focusable="false">
-          <ellipse cx="220" cy="251" rx="145" ry="14" fill="#5A1520"/>
-          <circle cx="220" cy="135" r="111" stroke="#C9A227" stroke-width="1.5" opacity=".65"/>
-          <circle cx="220" cy="135" r="92" fill="#FAF6EF"/>
-          <circle cx="220" cy="135" r="73" stroke="#E8DFD3" stroke-width="2"/>
-          <path d="M183 151c14-40 51-56 77-31-4 29-43 60-77 31Z" fill="#C9A227"/>
-          <path d="M197 150c11-17 27-27 47-31" stroke="#7B1E2B" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M215 114c-27 0-32-19-29-35 25-2 40 14 29 35Z" fill="#2E7D4F"/>
-          <path d="M222 111c-5-24 13-36 34-32-1 23-13 36-34 32Z" fill="#47875C"/>
-          <circle cx="248" cy="160" r="10" fill="#7B1E2B"/>
-          <circle cx="270" cy="143" r="7" fill="#7B1E2B"/>
-          <path d="M69 68v48m-10-48v28c0 13 20 13 20 0V68m-10 48v88M368 68v136m0-136c-18 19-19 53 0 53" stroke="#E7C970" stroke-width="4" stroke-linecap="round"/>
-          <path d="m132 40 7 5m170 175 8 5M321 44l-6 7M124 216l7-5" stroke="#C9A227" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <p class="hero-footer">Hecho para quienes sirven con pasión.</p>
-    </section>
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>
+      Tiquetera App
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
 
-    <section class="login-form-panel" aria-labelledby="login-title">
-      <div class="login-card">
-        <span class="welcome-icon"><ion-icon name="restaurant-outline" aria-hidden="true"></ion-icon></span>
-        <p class="form-eyebrow">BIENVENIDO A TU RESTAURANTE</p>
-        <h2 id="login-title">Qué gusto verte.</h2>
-        <p class="form-intro">Ingresa a tu cuenta para continuar.</p>
-        <form [formGroup]="loginForm" (ngSubmit)="onLoginSubmit()" [attr.aria-busy]="loading">
-          <div class="login-error" *ngIf="errorMessage" role="alert">
-            <ion-icon name="information-circle-outline" aria-hidden="true"></ion-icon>
-            <span>{{ errorMessage }}</span>
-          </div>
-          <div class="field-container">
-            <label for="login-user">Usuario</label>
-            <div class="input-shell" [class.input-shell--invalid]="usuarioError">
-              <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
-              <input id="login-user" type="text" formControlName="usuario" placeholder="Tu nombre de usuario"
-                autocomplete="username" autocapitalize="none" spellcheck="false"
-                [attr.aria-invalid]="usuarioError ? 'true' : null" [attr.aria-describedby]="usuarioError ? 'user-error' : null">
+<ion-content [fullscreen]="true">
+  <div class="login-container">
+    <div class="logo-container">
+      <ion-icon name="restaurant-outline" class="logo-icon"></ion-icon>
+      <h1>Tiquetera Restaurant</h1>
+      <p>Sistema de gestión de tiqueteras</p>
+    </div>
+
+    <ion-card>
+      <ion-card-header class="ion-text-center">
+        <ion-card-title>Bienvenido</ion-card-title>
+        <ion-card-subtitle>Ingrese sus credenciales para acceder</ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <div class="form-container">
+          <form [formGroup]="loginForm" (ngSubmit)="onLoginSubmit()">
+            <div class="field-container">
+              <ion-item>
+                <ion-label position="stacked">Usuario</ion-label>
+                <ion-input aria-label="Usuario" type="text" formControlName="usuario" placeholder="Ingrese su usuario"></ion-input>
+                <ion-icon name="person" slot="start"></ion-icon>
+              </ion-item>
+              <div class="custom-error" *ngIf="usuarioError">{{ usuarioError }}</div>
             </div>
-            <p class="field-error" id="user-error" *ngIf="usuarioError">{{ usuarioError }}</p>
-          </div>
-          <div class="field-container">
-            <label for="login-password">Contraseña</label>
-            <div class="input-shell" [class.input-shell--invalid]="contrasenaError">
-              <ion-icon name="lock-closed" aria-hidden="true"></ion-icon>
-              <input id="login-password" [type]="showPassword ? 'text' : 'password'" formControlName="contrasena"
-                placeholder="Tu contraseña" autocomplete="current-password"
-                [attr.aria-invalid]="contrasenaError ? 'true' : null" [attr.aria-describedby]="contrasenaError ? 'password-error' : null">
-              <button class="password-toggle" type="button" (click)="showPassword = !showPassword"
-                [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'" [attr.aria-pressed]="showPassword">
-                <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'" aria-hidden="true"></ion-icon>
-              </button>
+
+            <div class="field-container">
+              <ion-item>
+                <ion-label position="stacked">Contraseña</ion-label>
+                <ion-input aria-label="Clave" type="password" formControlName="contrasena" placeholder="Ingrese su contraseña"></ion-input>
+                <ion-icon name="lock-closed" slot="start"></ion-icon>
+              </ion-item>
+              <div class="custom-error" *ngIf="contrasenaError">{{ contrasenaError }}</div>
             </div>
-            <p class="field-error" id="password-error" *ngIf="contrasenaError">{{ contrasenaError }}</p>
-          </div>
-          <button type="button" class="forgot-password" (click)="forgotPassword()">¿Olvidaste tu contraseña?</button>
-          <button type="submit" class="rt-btn rt-btn--primary login-submit" [disabled]="loading">
-            <ion-spinner *ngIf="loading" name="crescent" aria-hidden="true"></ion-spinner>
-            <span>{{ loading ? 'Iniciando sesión…' : 'Iniciar sesión' }}</span>
-          </button>
-          <p class="login-help">¿Necesitas una cuenta? Contacta al administrador de tu restaurante.</p>
-        </form>
-      </div>
-      <p class="form-footer">Tiquetera · Gestión de restaurante</p>
-    </section>
-  </main>
+
+            <ion-button expand="block" type="submit" [disabled]="loginForm.invalid || loading" class="ion-margin-top">
+              <ion-spinner *ngIf="loading"></ion-spinner>
+              <span *ngIf="!loading">Iniciar Sesión</span>
+            </ion-button>
+
+            <div class="forgot-password">
+              <ion-button fill="clear" size="small" (click)="forgotPassword()">
+                ¿Olvidaste tu contraseña?
+              </ion-button>
+            </div>
+          </form>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <div class="version-info">
+      <p>Versión 1.0.0</p>
+    </div>
+  </div>
 </ion-content>

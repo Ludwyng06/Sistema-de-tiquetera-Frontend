@@ -2,16 +2,15 @@
   <ion-menu *ngIf="showMenu" side="start" menuId="admin-menu" contentId="main-content" type="overlay">
     <ion-header>
       <ion-toolbar color="primary">
-        <ion-title class="rt-title">Tiquetera<span class="brand-dot">.</span></ion-title>
+        <ion-title>Menú de Administración</ion-title>
         <ion-buttons slot="end">
-          <ion-button (click)="closeMenu()" aria-label="Cerrar menú">
-            <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
+          <ion-button (click)="closeMenu()">
+            <ion-icon name="close-outline"></ion-icon>
           </ion-button>
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
     <ion-content>
-      <div class="menu-intro"><span class="menu-eyebrow">TU RESTAURANTE</span><p>Administración</p></div>
       <ion-list>
         <ion-item button (click)="navigateToSection('operaciones')">
           <ion-icon name="bar-chart-outline" slot="start"></ion-icon>

@@ -1,20 +1,20 @@
-<ion-header class="rt-header">
-  <ion-toolbar>
+<ion-header>
+  <ion-toolbar color="primary">
     <ion-buttons slot="start">
-      <ion-button aria-label="Volver" (click)="volver()" class="rt-btn rt-btn--ghost">
+      <ion-button aria-label="Volver" (click)="volver()">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Mi Tiquetera</ion-title>
-  <app-restaurant-session slot="end" roleName="Cliente"></app-restaurant-session>
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
-
-  <div class="rt-page">
+<ion-content class="ion-padding">
   <!-- Loading indicator -->
-  <div *ngIf="loading" class="ion-text-center ion-padding workspace-loading" role="status" aria-label="Cargando información"><div class="rt-skeleton"></div><div class="rt-skeleton"></div></div>
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+    <p>Cargando datos...</p>
+  </div>
 
   <!-- Error message -->
   <ion-item *ngIf="errorMessage" color="danger" role="alert">
@@ -22,20 +22,20 @@
   </ion-item>
 
   <!-- No se encontró tiquetera -->
-  <ion-card *ngIf="!loading && !tiquetera && !errorMessage" class="rt-card rt-empty">
+  <ion-card *ngIf="!loading && !tiquetera">
     <ion-card-header>
       <ion-card-title>Tiquetera no encontrada</ion-card-title>
     </ion-card-header>
     <ion-card-content>
       <p>La tiquetera solicitada no existe o ha sido eliminada.</p>
-      <ion-button expand="block" (click)="volver()" class="rt-btn rt-btn--ghost" aria-label="Volver">Volver</ion-button>
+      <ion-button expand="block" (click)="volver()">Volver</ion-button>
     </ion-card-content>
   </ion-card>
 
   <!-- Detalles de tiquetera -->
   <div *ngIf="!loading && tiquetera">
     <!-- Información de la tiquetera -->
-    <ion-card class="rt-card balance-card">
+    <ion-card>
       <ion-card-header>
         <ion-card-subtitle>Tiquetera #{{ tiquetera.id }}</ion-card-subtitle>
         <ion-card-title>{{ toNumber(tiquetera.saldoDisponible) | number:'1.0-0' }} tickets</ion-card-title>
@@ -60,14 +60,14 @@
     </ion-card>
 
     <!-- Historial de movimientos -->
-    <ion-card class="rt-card">
+    <ion-card>
       <ion-card-header>
         <ion-card-title>Historial de Movimientos</ion-card-title>
       </ion-card-header>
       <ion-card-content>
         <p *ngIf="loadingMovimientos" role="status">Cargando movimientos...</p>
         <p *ngIf="movimientosError" role="alert">{{ movimientosError }}</p>
-        <ion-list *ngIf="!loadingMovimientos && !movimientosError" class="rt-table">
+        <ion-list *ngIf="!loadingMovimientos && !movimientosError">
           <ion-item *ngFor="let movimiento of movimientos">
             <ion-label>
               <h3 [ngClass]="{'text-success': movimiento.tipo === 'carga', 'text-danger': movimiento.tipo === 'consumo'}">
@@ -89,7 +89,4 @@
       </ion-card-content>
     </ion-card>
   </div>
-
-  </div>
-
 </ion-content>
