@@ -288,11 +288,29 @@ ion-button[expand="block"] {
 }
 
 @media (min-width: 992px) {
+  :host ion-content {
+    --login-background: linear-gradient(145deg, #2b2b2b 0%, #1a1a1a 100%);
+    --background: var(--login-background) !important;
+    --padding-bottom: 0;
+    background: var(--login-background) !important;
+  }
+
+  // El límite global de escritorio centra pantallas, pero el fondo de login es completo.
+  :host ion-content::part(scroll) {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    background: var(--login-background) !important;
+  }
+
   .login-container {
+    box-sizing: border-box;
+    width: 100%;
     min-height: 100%;
     max-height: none;
     overflow: visible;
     padding: 32px;
+    background: transparent;
   }
 
   ion-card {
