@@ -14,6 +14,26 @@
       <p>Recuperación de caja, consumo concurrente de tickets y carga medida con 1.000 usuarios.</p>
     </header>
 
+    <section class="demo-section architecture" aria-labelledby="architecture-title">
+      <p class="eyebrow">00 · ARQUITECTURA</p>
+      <h2 id="architecture-title">Modelo C4</h2>
+      <ion-segment class="c4-tabs" [scrollable]="true" [value]="selectedC4.id" (ionChange)="selectC4($event.detail.value)" aria-label="Nivel del modelo C4">
+        <ion-segment-button *ngFor="let view of c4Views" [value]="view.id">
+          <ion-label>{{ view.label }}</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+      <h3 class="c4-title">{{ selectedC4.title }}</h3>
+      <p>{{ selectedC4.description }}</p>
+      <div class="actions c4-actions">
+        <ion-button (click)="c4ViewerOpen = true">Pantalla completa</ion-button>
+        <ion-button fill="outline" [href]="c4Source" target="_blank" rel="noopener noreferrer">Abrir en pestaña nueva</ion-button>
+      </div>
+      <p class="muted c4-hint">Deslice el diagrama horizontalmente en móvil. Abra el visor para ampliar el texto.</p>
+      <div class="c4-preview" tabindex="0" role="region" [attr.aria-label]="'Diagrama: ' + selectedC4.title + '. Desplazamiento horizontal disponible.'">
+        <img [src]="c4Source" [alt]="'Modelo C4: ' + selectedC4.title" />
+      </div>
+    </section>
+
     <section class="demo-section" aria-labelledby="failover-title">
       <p class="eyebrow">01 · EN VIVO</p>
       <h2 id="failover-title">Failover de caja</h2>
@@ -119,3 +139,28 @@
     </section>
   </main>
 </ion-content>
+
+<ion-modal class="c4-modal" [isOpen]="c4ViewerOpen" (didPresent)="fitC4()" (didDismiss)="c4ViewerOpen = false; fitC4()" aria-label="Visor de arquitectura C4">
+  <ng-template>
+    <div class="c4-viewer">
+      <header class="c4-viewer-header">
+        <h2>{{ selectedC4.title }}</h2>
+        <ion-button fill="outline" (click)="c4ViewerOpen = false">Cerrar</ion-button>
+      </header>
+      <div class="c4-controls" role="group" aria-label="Controles del diagrama">
+        <ion-button fill="outline" (click)="zoomC4(1 / 1.25)" [disabled]="c4Zoom <= 1" aria-label="Reducir zoom">−</ion-button>
+        <output aria-live="polite">{{ c4Zoom * 100 | number:'1.0-0' }} %</output>
+        <ion-button fill="outline" (click)="zoomC4(1.25)" [disabled]="c4Zoom >= 8" aria-label="Ampliar zoom">+</ion-button>
+        <ion-button fill="outline" (click)="fitC4()">Ajustar</ion-button>
+        <ion-button fill="outline" [href]="c4Source" target="_blank" rel="noopener noreferrer">Abrir en pestaña nueva</ion-button>
+      </div>
+      <p id="c4-viewer-help" class="c4-viewer-help">Use + / − o la rueda para ampliar; arrastre para moverse. Ajustar restablece la vista completa.</p>
+      <div class="c4-viewport" tabindex="0" role="region" aria-label="Diagrama ampliable" aria-describedby="c4-viewer-help"
+        (wheel)="wheelC4($event)" (pointerdown)="startC4Pan($event)" (pointermove)="moveC4Pan($event)"
+        (pointerup)="endC4Pan($event)" (pointercancel)="endC4Pan($event)" (lostpointercapture)="endC4Pan($event)"
+        (keydown.+)="zoomC4(1.25)" (keydown.-)="zoomC4(1 / 1.25)" (keydown.0)="fitC4()">
+        <img [src]="c4Source" [alt]="'Modelo C4: ' + selectedC4.title" [style.transform]="c4Transform" draggable="false" />
+      </div>
+    </div>
+  </ng-template>
+</ion-modal>
