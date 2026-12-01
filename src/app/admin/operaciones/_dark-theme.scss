@@ -1,0 +1,98 @@
+// Shared by operaciones and demo; the application's dark mode follows the OS.
+@mixin page {
+  @media (prefers-color-scheme: dark) {
+    :host {
+      --ops-background: #121212;
+      --ops-surface: #1f1f23;
+      --ops-inset: #18181b;
+      --ops-border: #39393f;
+      --ops-input-border: #787880;
+      --ops-text: #f1f1f1;
+      --ops-muted: #a0a0a8;
+      --ops-accent: #4c8dff;
+      --ops-good: #78dba4;
+      --ops-good-bg: #163527;
+      --ops-warning: #f2c75c;
+      --ops-warning-bg: #302919;
+      --ops-bad: #ff8e9a;
+      --ops-bad-bg: #3b2027;
+      color: var(--ops-text);
+      background: var(--ops-background);
+      color-scheme: dark;
+    }
+
+    // Override the global rule that forces black on every ion-content.
+    ion-content {
+      --background: var(--ops-background) !important;
+      --color: var(--ops-text);
+      background: var(--ops-background) !important;
+    }
+    ion-content::part(scroll) { background: var(--ops-background) !important; }
+    h1, h2, h3 { color: var(--ops-text); }
+    p, .muted, small { color: var(--ops-muted); }
+    label, .role, .metrics-grid strong { color: var(--ops-text); }
+    .eyebrow { color: var(--ops-accent); }
+    .chaos-panel, .infra-grid article, .demo-section {
+      background: var(--ops-surface);
+      color: var(--ops-text);
+      border: 1px solid var(--ops-border);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, .15);
+    }
+    .status-strip span {
+      background: #202c43;
+      color: #a8c7ff;
+      border: 1px solid #35486a;
+    }
+    input {
+      color: var(--ops-text);
+      background: var(--ops-inset);
+      border-color: var(--ops-input-border);
+    }
+    input::placeholder { color: var(--ops-muted); opacity: 1; }
+    button {
+      background: #202c43;
+      color: #a8c7ff;
+      border-color: var(--ops-accent);
+    }
+    button:focus-visible, input:focus-visible { outline-color: var(--ops-accent); }
+    ion-button {
+      --background: var(--ops-accent);
+      --background-hover: #6b9fff;
+      --background-activated: #6b9fff;
+      --color: #121212;
+      --color-hover: #121212;
+      --color-activated: #121212;
+    }
+    ion-button[color="danger"] {
+      --background: var(--ops-bad);
+      --background-hover: #ffa6af;
+      --background-activated: #ffa6af;
+    }
+    ion-button[fill="outline"] {
+      --background: transparent;
+      --background-hover: #202c43;
+      --background-activated: #202c43;
+      --color: #a8c7ff;
+      --color-hover: #a8c7ff;
+      --color-activated: #a8c7ff;
+      --border-color: var(--ops-accent);
+    }
+    .node, .stopwatch, .metrics-grid article, .feedback {
+      background: var(--ops-inset);
+      border-color: var(--ops-border);
+    }
+    .node.leader { border-color: var(--ops-warning); background: var(--ops-warning-bg); }
+    .node.leader .role { color: var(--ops-warning); }
+    .node.leader .role::before { content: '★ '; }
+    .node > p.good, .node > p.bad { display: table; padding: 4px 8px; border-radius: 6px; }
+    .node > p.good { background: var(--ops-good-bg); }
+    .node > p.bad { background: var(--ops-bad-bg); }
+    .success, .good, .metrics-grid strong.good { color: var(--ops-good); }
+    .failure, .bad, .metrics-grid strong.bad { color: var(--ops-bad); }
+    .warning, .metrics-grid strong.warning { color: var(--ops-warning); }
+    .feedback { color: var(--ops-text); border-left-color: var(--ops-accent); }
+    .error { color: var(--ops-bad); background: var(--ops-bad-bg); border-color: var(--ops-bad); }
+    .stale { opacity: 1; border-left: 4px solid var(--ops-warning); padding-left: 14px; }
+    .verdict { border-top-color: var(--ops-border); }
+  }
+}

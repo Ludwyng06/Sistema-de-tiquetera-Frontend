@@ -28,6 +28,14 @@ import { OpsInvariants } from '../../interfaces/ops.interface';
     button:disabled { opacity:.5; } button:focus-visible { outline:3px solid #174fa1; outline-offset:4px; } ul { list-style:none; padding:0; }
     li { display:flex; justify-content:space-between; gap:12px; padding:14px 0; border-top:1px solid #bdcddd; } .good { color:#11603c; } .bad { color:#a31b26; }
     @media (min-width:992px) { section { min-width:0; box-sizing:border-box; } li { flex-wrap:wrap; overflow-wrap:anywhere; } }
+    @media (prefers-color-scheme:dark) {
+      section { color:var(--ops-text, #f1f1f1); background:var(--ops-surface, #1f1f23); border:1px solid var(--ops-border, #39393f); }
+      h2 { color:var(--ops-text, #f1f1f1); } p { color:var(--ops-muted, #a0a0a8); }
+      button { color:#121212; background:var(--ops-accent, #4c8dff); }
+      button:focus-visible { outline-color:var(--ops-accent, #4c8dff); }
+      li { border-top-color:var(--ops-border, #39393f); }
+      .good { color:var(--ops-good, #78dba4); } .bad { color:var(--ops-bad, #ff8e9a); }
+    }
   `]
 })
 export class OpsInvariantsComponent {

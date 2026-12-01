@@ -3,7 +3,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Storage } from '@ionic/storage-angular';
 import { Observable, defer, from, switchMap, throwError, timeout } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { OPS_EVENT_TYPES, OpsChaosRequest, OpsEvent, OpsInvariants, OpsTopology } from '../interfaces/ops.interface';
+import { OPS_EVENT_TYPES, OpsChaosRequest, OpsContentionRequest, OpsContentionResult, OpsEvent, OpsInvariants, OpsTopology } from '../interfaces/ops.interface';
 import { AuthService } from './auth.service';
 
 @Injectable({ providedIn: 'root' })
@@ -25,6 +25,14 @@ export class OpsService {
     return this.http.post<unknown>(`${this.baseUrl}/chaos`, request, {
       headers: { 'x-chaos-token': token }
     }).pipe(timeout(10000));
+  }
+
+  contention(request: OpsContentionRequest, token: string): Observable<OpsContentionResult> {
+    // Una sola petición: el gateway ejecuta y espera todos los consumos concurrentes.
+    // No reintentar automáticamente: cada ejecución crea una tiquetera nueva.
+    return this.http.post<OpsContentionResult>(`${this.baseUrl}/experimentos/contencion`, request, {
+      headers: { 'x-chaos-token': token }
+    });
   }
 
   events(onOpen: () => void): Observable<OpsEvent> {

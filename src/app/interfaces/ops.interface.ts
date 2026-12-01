@@ -41,6 +41,25 @@ export interface OpsChaosRequest {
   target: string;
 }
 
+export interface OpsContentionRequest {
+  intentos?: number;
+  tickets?: number;
+}
+
+export interface OpsContentionResult {
+  tiqueteraId: string;
+  intentos: number;
+  tickets: number;
+  aprobados: number;
+  rechazados: number;
+  otros: Record<string, number>;
+  saldoFinal: number;
+  correcto: boolean;
+  duracionMs: number;
+  p95Ms: number;
+  invariantes: { ok: boolean | null; detalle?: string };
+}
+
 export const OPS_EVENT_TYPES = [
   'leader_changed', 'instance_down', 'instance_up', 'circuit_opened',
   'circuit_closed', 'chaos_action', 'queue_backlog'

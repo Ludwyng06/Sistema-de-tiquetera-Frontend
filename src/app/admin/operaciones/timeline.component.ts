@@ -22,6 +22,12 @@ import { OpsTimelineEntry } from '../../interfaces/ops.interface';
     h2 { margin-top:0; font-size:1.6rem; } p { color:#45536a; } ol { list-style:none; padding:0; max-height:480px; overflow:auto; }
     li { display:flex; gap:18px; padding:16px 0; border-top:1px solid #bdcddd; line-height:1.5; overflow-wrap:anywhere; }
     time { color:#244a79; font-weight:700; flex-shrink:0; } @media(max-width:480px) { li { flex-direction:column; gap:4px; } }
+    @media (prefers-color-scheme:dark) {
+      section { color:var(--ops-text, #f1f1f1); background:var(--ops-surface, #1f1f23); border:1px solid var(--ops-border, #39393f); }
+      h2 { color:var(--ops-text, #f1f1f1); } p { color:var(--ops-muted, #a0a0a8); }
+      li { border-top-color:var(--ops-border, #39393f); }
+      time { color:var(--ops-accent, #4c8dff); }
+    }
   `]
 })
 export class OpsTimelineComponent {

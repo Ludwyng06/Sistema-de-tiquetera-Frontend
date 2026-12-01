@@ -1,0 +1,121 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start"><ion-back-button defaultHref="/admin" text="Admin"></ion-back-button></ion-buttons>
+    <ion-title>Demostración</ion-title>
+    <ion-buttons slot="end"><ion-menu-button menu="admin-menu" aria-label="Abrir menú de administración"></ion-menu-button></ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main>
+    <header class="intro">
+      <p class="eyebrow">SISTEMAS DISTRIBUIDOS · SUSTENTACIÓN</p>
+      <h1>Demostración del sistema distribuido</h1>
+      <p>Recuperación de caja, consumo concurrente de tickets y carga medida con 1.000 usuarios.</p>
+    </header>
+
+    <section class="demo-section" aria-labelledby="failover-title">
+      <p class="eyebrow">01 · EN VIVO</p>
+      <h2 id="failover-title">Failover de caja</h2>
+      <p>Topología cada 1 s · última lectura: {{ lastUpdated ? (lastUpdated | date:'HH:mm:ss') : 'esperando datos' }}.</p>
+      <p *ngIf="topologyError" class="feedback error" role="alert">{{ topologyError }} La última lectura puede estar obsoleta.</p>
+      <div class="nodes-grid" [class.stale]="!topologyFresh">
+        <article class="node" *ngFor="let node of cajaNodes" [class.leader]="instance(node)?.healthy && instance(node)?.role === 'leader'">
+          <h3>{{ node }}</h3>
+          <ng-container *ngIf="instance(node) as caja; else noData">
+            <strong class="role">{{ caja.role === 'leader' ? 'LÍDER' : caja.role === 'follower' ? 'SEGUIDOR' : 'RÉPLICA' }}</strong>
+            <p [class.good]="caja.healthy" [class.bad]="!caja.healthy">{{ caja.healthy ? '● En línea' : '● Sin respuesta / caído' }}</p>
+            <p>Epoch <strong>{{ caja.epoch ?? '—' }}</strong></p>
+          </ng-container>
+          <ng-template #noData><p>Sin datos de esta instancia.</p></ng-template>
+        </article>
+      </div>
+      <p *ngIf="!topologyFresh" class="muted">Esperando una lectura actual para confirmar roles y estado.</p>
+
+      <div class="token-field">
+        <label for="demo-chaos-token">Token de caos (también requerido para contención)</label>
+        <div class="token-row">
+          <input id="demo-chaos-token" type="password" [(ngModel)]="chaosToken" autocomplete="off" spellcheck="false" placeholder="x-chaos-token" />
+          <ion-button fill="outline" (click)="chaosToken = ''" [disabled]="!chaosToken">Borrar token</ion-button>
+        </div>
+        <p class="muted">Solo en memoria. Se borra al salir de esta página.</p>
+      </div>
+      <div class="actions">
+        <ion-button color="danger" (click)="killLeader()" [disabled]="!chaosToken.trim() || !topologyFresh || !leader || chaosBusy || waitingForLeader || !!killedTarget">Tumbar al líder</ion-button>
+        <ion-button (click)="revive()" [disabled]="!chaosToken.trim() || !killedTarget || chaosBusy">Revivir {{ killedTarget }}</ion-button>
+        <ion-spinner *ngIf="chaosBusy" name="crescent" aria-label="Procesando acción de caos"></ion-spinner>
+      </div>
+      <p *ngIf="chaosError" class="feedback error" role="alert">{{ chaosError }}</p>
+      <p *ngIf="chaosMessage" class="feedback" role="status">{{ chaosMessage }}</p>
+      <div class="stopwatch" *ngIf="waitingForLeader || failoverMs !== null">
+        <p *ngIf="waitingForLeader">Esperando un nuevo líder</p>
+        <strong *ngIf="waitingForLeader">{{ seconds(elapsedMs) }} s</strong>
+        <strong *ngIf="!waitingForLeader && failoverMs !== null" class="good" role="status">Nuevo líder en {{ seconds(failoverMs) }} s</strong>
+        <p>Tiempo desde el envío de kill hasta la confirmación en topología · resolución de sondeo: 1 s.</p>
+        <p *ngIf="waitingForLeader && elapsedMs > 30000" class="warning">Aún no hay un nuevo líder confirmado. Revise el estado de caja y del gateway.</p>
+      </div>
+      <div class="timeline">
+        <p>SSE: {{ streamStatus }}</p>
+        <p *ngIf="streamError" class="feedback error" role="alert">{{ streamError }}</p>
+        <app-ops-timeline [entries]="entries"></app-ops-timeline>
+      </div>
+    </section>
+
+    <section class="demo-section" aria-labelledby="contention-title">
+      <p class="eyebrow">02 · EN VIVO</p>
+      <h2 id="contention-title">Experimento de contención</h2>
+      <p>1.000 intentos simultáneos sobre una tiquetera de 50 tickets.</p>
+      <p class="muted">Cada ejecución crea un cliente demo y una tiquetera nueva. Puede ajustar los valores antes de lanzarla.</p>
+      <form (ngSubmit)="launchExperiment()" class="experiment-form" [attr.aria-busy]="experimentBusy">
+        <div class="field">
+          <label for="demo-attempts">Intentos simultáneos</label>
+          <input id="demo-attempts" name="intentos" type="number" inputmode="numeric" min="1" max="2000" step="1" required [(ngModel)]="intentos" [disabled]="experimentBusy" />
+          <small>De 1 a 2.000</small>
+        </div>
+        <div class="field">
+          <label for="demo-tickets">Tickets iniciales</label>
+          <input id="demo-tickets" name="tickets" type="number" inputmode="numeric" min="1" max="500" step="1" required [(ngModel)]="tickets" [disabled]="experimentBusy" />
+          <small>De 1 a 500</small>
+        </div>
+        <ion-button type="submit" [disabled]="experimentBusy || !validExperiment || !chaosToken.trim()">
+          <ion-spinner *ngIf="experimentBusy" name="crescent" aria-hidden="true"></ion-spinner>
+          {{ experimentBusy ? 'Ejecutando…' : 'Lanzar experimento' }}
+        </ion-button>
+      </form>
+      <p *ngIf="!chaosToken.trim()" class="muted">Ingrese el token de caos en la sección de caja para habilitar el experimento.</p>
+      <p *ngIf="!validExperiment" class="warning">Ingrese números enteros dentro de los límites indicados.</p>
+      <p *ngIf="experimentBusy" role="status">Esperando todos los consumos concurrentes, el saldo final y las invariantes…</p>
+      <p *ngIf="experimentError" class="feedback error" role="alert">{{ experimentError }}</p>
+      <div *ngIf="result as measured" class="results">
+        <p class="muted">Tiquetera: <code>{{ measured.tiqueteraId }}</code> · {{ measured.intentos }} intentos · {{ measured.tickets }} tickets iniciales</p>
+        <div class="metrics-grid">
+          <article><span>Aprobados</span><strong class="good">{{ measured.aprobados }}</strong></article>
+          <article><span>Rechazados 409</span><strong class="warning">{{ measured.rechazados }}</strong></article>
+          <article><span>Otros</span><strong [class.bad]="otherCount > 0">{{ otherCount }}</strong></article>
+          <article><span>Saldo final</span><strong [class.bad]="measured.saldoFinal !== 0">{{ measured.saldoFinal }}</strong></article>
+          <article><span>Duración</span><strong>{{ seconds(measured.duracionMs) }} <small>s</small></strong></article>
+          <article><span>p95</span><strong>{{ measured.p95Ms | number:'1.0-1' }} <small>ms</small></strong></article>
+        </div>
+        <p *ngFor="let status of measured.otros | keyvalue" class="bad">Estado {{ status.key }}: {{ status.value }}</p>
+        <p class="invariants" [class.good]="measured.invariantes.ok === true" [class.bad]="measured.invariantes.ok === false" [class.warning]="measured.invariantes.ok === null">{{ measured.invariantes.ok === true ? 'Invariantes OK' : measured.invariantes.ok === false ? 'Invariantes FALLA' : 'Invariantes no verificables (caja no disponible)' }}</p>
+        <p *ngIf="measured.invariantes.detalle">{{ measured.invariantes.detalle }}</p>
+        <p class="verdict" [class.good]="correctResult" [class.bad]="!correctResult" role="status">{{ correctResult ? 'CORRECTO: nunca se gastó un ticket de más' : 'FALLA' }}</p>
+        <p *ngIf="correctResult && measured.invariantes.ok === null" class="warning">El consumo fue correcto. Las invariantes globales no pudieron verificarse porque la caja no está disponible.</p>
+      </div>
+    </section>
+
+    <section class="demo-section" aria-labelledby="load-title">
+      <p class="eyebrow">03 · RESULTADO MEDIDO, ESTÁTICO</p>
+      <h2 id="load-title">Carga de 1.000 usuarios</h2>
+      <p>Medido con k6 el 30-nov-2026 · red interna de Docker Compose.</p>
+      <div class="metrics-grid">
+        <article><span>Usuarios virtuales</span><strong>1.000</strong></article>
+        <article><span>Peticiones</span><strong>80.165</strong></article>
+        <article><span>Órdenes confirmadas</span><strong>3.811</strong></article>
+        <article><span>Errores 5xx</span><strong class="good">0</strong></article>
+        <article><span>Respuestas inesperadas</span><strong class="good">0</strong></article>
+        <article><span>p95</span><strong>126 <small>ms</small></strong></article>
+      </div>
+    </section>
+  </main>
+</ion-content>

@@ -1,3 +1,5 @@
+@use './dark-theme' as dark-theme;
+
 :host { font-size: 18px; color: #13243a; }
 ion-content { --background: #edf2f8; --color: #13243a; }
 main { max-width: 1720px; padding: 28px; margin: auto; }
@@ -33,3 +35,5 @@ code { font-size: inherit; overflow-wrap: anywhere; }
   .details-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
   .services-grid > *, .infra-grid > *, .details-grid > * { min-width: 0; }
 }
+
+@include dark-theme.page;
