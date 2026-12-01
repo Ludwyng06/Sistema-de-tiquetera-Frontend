@@ -12,6 +12,10 @@
     </ion-header>
     <ion-content>
       <ion-list>
+        <ion-item button (click)="navigateToSection('arquitectura')">
+          <ion-icon name="document-text-outline" slot="start"></ion-icon>
+          <ion-label>Arquitectura · Modelo C4</ion-label>
+        </ion-item>
         <ion-item button (click)="navigateToSection('demo')">
           <ion-icon name="bar-chart-outline" slot="start"></ion-icon>
           <ion-label>Demostración del sistema</ion-label>

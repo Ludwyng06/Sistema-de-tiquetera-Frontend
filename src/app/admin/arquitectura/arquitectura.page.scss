@@ -1,0 +1,41 @@
+@use '../operaciones/dark-theme' as dark-theme;
+
+:host { color: #fff; font-size: 16px; }
+ion-content { --color: #fff; }
+main { max-width: 1200px; margin: auto; padding: 24px; }
+h1 { font-size: clamp(1.8rem, 3.5vw, 2.7rem); font-weight: 750; }
+h2 { font-size: clamp(1.5rem, 2.5vw, 2rem); margin-top: 8px; }
+h3 { margin-top: 0; font-size: 1.4rem; }
+p { line-height: 1.55; }
+.intro { margin-bottom: 28px; }
+.eyebrow { color: var(--ion-color-primary-tint); font-size: .85rem; font-weight: 700; letter-spacing: .07em; }
+.demo-section { background: #323336; border-radius: 16px; padding: 26px; margin-bottom: 28px; box-shadow: 0 4px 16px rgba(0, 0, 0, .15); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.muted { color: #ced0d5; }
+ion-button { margin: 4px 0; min-height: 44px; white-space: normal; }
+@media (max-width: 700px) {
+  main { padding: 16px; }
+  .demo-section { padding: 18px; }
+}
+@include dark-theme.page;
+
+.architecture { min-width: 0; }
+.c4-tabs { max-width: 100%; --background: #222428; }
+.c4-tabs ion-segment-button { --color: #ced0d5; --color-checked: #fff; --indicator-color: #5260ff; min-height: 48px; text-transform: none; }
+.c4-title { margin: 24px 0 8px; }
+.c4-hint { font-size: .9rem; }
+.c4-preview { box-sizing: border-box; width: 100%; max-width: 100%; overflow-x: auto; background: #fff; border: 1px solid #b7bdc9; border-radius: 10px; padding: 16px; }
+.c4-preview img { display: block; width: 100%; min-width: 1000px; max-width: none; height: auto; }
+.c4-preview:focus-visible, .c4-viewport:focus-visible { outline: 3px solid #8293ff; outline-offset: 2px; }
+.c4-modal { --width: 100%; --height: 100%; --max-width: 100%; --max-height: 100%; --border-radius: 0; --background: #222428; }
+.c4-viewer { box-sizing: border-box; display: flex; flex-direction: column; height: 100%; min-height: 0; background: #222428; color: #fff; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+.c4-viewer-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.c4-viewer-header h2 { margin: 0; font-size: clamp(1.1rem, 3vw, 1.6rem); }
+.c4-viewer-header ion-button { flex-shrink: 0; }
+.c4-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.c4-controls ion-button[fill="outline"] { --background: transparent; --background-hover: #202c43; --background-activated: #202c43; --color: #a8c7ff; --color-hover: #a8c7ff; --color-activated: #a8c7ff; --border-color: #4c8dff; }
+.c4-controls output { min-width: 62px; text-align: center; font-variant-numeric: tabular-nums; }
+.c4-viewer-help { color: #ced0d5; font-size: .85rem; margin: 8px 0 12px; }
+.c4-viewport { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #fff; border: 1px solid #b7bdc9; border-radius: 8px; touch-action: none; cursor: grab; }
+.c4-viewport:active { cursor: grabbing; }
+.c4-viewport img { display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; transform-origin: center; pointer-events: none; user-select: none; }

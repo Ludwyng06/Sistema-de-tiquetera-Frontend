@@ -5,7 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { AlertController, IonicModule } from '@ionic/angular';
 import { Subject, catchError, exhaustMap, finalize, of, retry, takeUntil, throwError, timer } from 'rxjs';
-import { OpsContentionResult, OpsInstance, OpsTimelineEntry, OpsTopology } from '../../interfaces/ops.interface';
+import { OpsContentionResult, OpsEvent, OpsInstance, OpsTimelineEntry, OpsTopology } from '../../interfaces/ops.interface';
 import { apiErrorMessage } from '../../services/api-feedback';
 import { OpsService } from '../../services/ops.service';
 import { OpsTimelineComponent } from '../operaciones/timeline.component';
@@ -29,86 +29,12 @@ export class DemoPage {
   private killAccepted = false;
   private killedEpoch: number | null = null;
   private observedFailoverMs: number | null = null;
-
-  readonly c4Views = [
-    {
-      id: 'contexto', label: 'Nivel 1 Contexto', title: 'Contexto del sistema', file: '01-contexto.svg',
-      description: 'Los cuatro roles usan el mismo sistema, con permisos diferentes. PostgreSQL, Redis y RabbitMQ son infraestructura interna; no se identificaron sistemas de negocio externos en estos flujos.'
-    },
-    {
-      id: 'contenedores', label: 'Nivel 2 Contenedores', title: 'Contenedores de Tiquetera', file: '02-contenedores.svg',
-      description: 'La SPA Ionic/Angular se inicia aparte del Compose y se comunica con el gateway por HTTP/JSON y SSE para los eventos del panel admin. La vista muestra los servicios, sus réplicas y la infraestructura interna; HTTPS requiere terminación TLS adicional, ausente en este Compose.'
-    },
-    {
-      id: 'tiqueteras', label: 'Nivel 3 Tiqueteras', title: 'Componentes de Tiqueteras', file: '03-tiqueteras.svg',
-      description: 'Preflight, lookup y actualización son responsabilidades y métodos del mismo TiqueterasService, no servicios desplegados adicionales. El controlador público y el interno comparten ese servicio; las tres réplicas comparten db_tiqueteras y Redis.'
-    },
-    {
-      id: 'ordenes', label: 'Nivel 3 Órdenes', title: 'Componentes de Órdenes y su worker', file: '04-ordenes.svg',
-      description: 'Admisión y saga son responsabilidades de OrdenesService; el outbox es una entidad, no un proceso independiente. KitchenService publica y consume en ordenes-cocina, por lo que se muestran dos límites de contenedor aunque su código pertenece a apps/ordenes.'
-    }
-  ];
-  selectedC4 = this.c4Views[1];
-  c4ViewerOpen = false;
-  c4Zoom = 1;
-  c4PanX = 0;
-  c4PanY = 0;
-  private c4Pointer: { id: number; x: number; y: number } | null = null;
-
-  get c4Source(): string { return `assets/c4/${this.selectedC4.file}`; }
-
-  get c4Transform(): string {
-    return `translate(${this.c4PanX}px, ${this.c4PanY}px) scale(${this.c4Zoom})`;
-  }
-
-  selectC4(id: unknown): void {
-    const view = this.c4Views.find(candidate => candidate.id === id);
-    if (view) this.selectedC4 = view;
-    this.fitC4();
-  }
-
-  fitC4(): void {
-    this.c4Zoom = 1;
-    this.c4PanX = 0;
-    this.c4PanY = 0;
-    this.c4Pointer = null;
-  }
-
-  zoomC4(factor: number, pivotX = 0, pivotY = 0): void {
-    const zoom = Math.max(1, Math.min(8, this.c4Zoom * factor));
-    const ratio = zoom / this.c4Zoom;
-    this.c4PanX = pivotX - (pivotX - this.c4PanX) * ratio;
-    this.c4PanY = pivotY - (pivotY - this.c4PanY) * ratio;
-    this.c4Zoom = zoom;
-    if (zoom === 1) this.fitC4();
-  }
-
-  wheelC4(event: WheelEvent): void {
-    event.preventDefault();
-    const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    this.zoomC4(event.deltaY < 0 ? 1.15 : 1 / 1.15,
-      event.clientX - bounds.left - bounds.width / 2, event.clientY - bounds.top - bounds.height / 2);
-  }
-
-  startC4Pan(event: PointerEvent): void {
-    if (event.button !== 0 || this.c4Pointer) return;
-    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-    this.c4Pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
-  }
-
-  moveC4Pan(event: PointerEvent): void {
-    if (this.c4Pointer?.id !== event.pointerId) return;
-    this.c4PanX += event.clientX - this.c4Pointer.x;
-    this.c4PanY += event.clientY - this.c4Pointer.y;
-    this.c4Pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
-  }
-
-  endC4Pan(event: PointerEvent): void {
-    if (this.c4Pointer?.id !== event.pointerId) return;
-    const viewport = event.currentTarget as HTMLElement;
-    if (viewport.hasPointerCapture(event.pointerId)) viewport.releasePointerCapture(event.pointerId);
-    this.c4Pointer = null;
-  }
+  private failoverAttempt: { nodeId: string; epoch: number | null; at: number } | null = null;
+  private failoverLeaderId: string | null = null;
+  serverFailoverMs: number | null = null;
+  viewFailoverMs: number | null = null;
+  private readonly numericFormat = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 });
+  private readonly secondsFormat = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
   readonly cajaNodes = ['caja-1', 'caja-2'];
   instances: OpsInstance[] = [];
@@ -167,7 +93,34 @@ export class DemoPage {
   }
 
   seconds(milliseconds: number): string {
-    return (milliseconds / 1000).toFixed(1).replace('.', ',');
+    return this.secondsFormat.format(milliseconds / 1000);
+  }
+
+  formatNumber(value: number | null | undefined): string {
+    return value === null || value === undefined || !Number.isFinite(value) ? '—' : this.numericFormat.format(value);
+  }
+
+  private receiveEvent(event: OpsEvent): void {
+    let message = event.message;
+    if (event.type === 'leader_changed') {
+      message = `${event.nodeId} es el nuevo líder (epoch ${this.formatNumber(event.epoch)})`;
+      if (typeof event.durationMs === 'number' && Number.isFinite(event.durationMs) && event.durationMs >= 0) {
+        message += ` en ${this.seconds(event.durationMs)} s (servidor)`;
+        const attempt = this.failoverAttempt;
+        if (attempt && event.service === 'caja' && Date.parse(event.at) >= attempt.at &&
+          event.nodeId !== attempt.nodeId && (this.failoverLeaderId === null || event.nodeId === this.failoverLeaderId) &&
+          typeof event.epoch === 'number' && Number.isFinite(event.epoch) &&
+          (attempt.epoch === null || event.epoch > attempt.epoch) && this.serverFailoverMs === null) {
+          this.serverFailoverMs = event.durationMs;
+          this.failoverLeaderId = event.nodeId;
+          this.finishFailover();
+        }
+      }
+    } else if (event.type === 'queue_backlog') {
+      message = message.replace(/(cocina\.pedidos: )(\d+)( pedidos pendientes)/,
+        (_match, prefix: string, count: string, suffix: string) => `${prefix}${this.formatNumber(Number(count))}${suffix}`);
+    }
+    this.entries = [{ key: ++this.sequence, at: new Date(event.at), message }, ...this.entries].slice(0, 100);
   }
 
   ionViewWillEnter(): void {
@@ -192,14 +145,12 @@ export class DemoPage {
       retry({ resetOnSuccess: true, delay: (error, count) => {
         this.streamError = this.feedback(error);
         const delayMs = Math.min(1000 * 2 ** Math.min(count - 1, 5), 30000);
-        this.streamStatus = this.isAuthError(error) ? 'Acceso denegado' : `Reconectando en ${delayMs / 1000} s`;
+        this.streamStatus = this.isAuthError(error) ? 'Acceso denegado' : `Reconectando en ${this.formatNumber(delayMs / 1000)} s`;
         return this.isAuthError(error) ? throwError(() => error) : timer(delayMs);
       } }),
       takeUntil(this.leave$), takeUntilDestroyed(this.destroyRef)
     ).subscribe({
-      next: event => {
-        this.entries = [{ key: ++this.sequence, at: new Date(event.at), message: event.message }, ...this.entries].slice(0, 100);
-      },
+      next: event => this.receiveEvent(event),
       error: error => { this.streamError = this.feedback(error); }
     });
     timer(0, 100).pipe(takeUntil(this.leave$), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
@@ -208,8 +159,6 @@ export class DemoPage {
   }
 
   ionViewWillLeave(): void {
-    this.c4ViewerOpen = false;
-    this.fitC4();
     this.active = false;
     this.chaosToken = '';
     if (this.experimentBusy) this.experimentError = 'Se dejó de esperar la respuesta al salir. El experimento puede continuar en el servidor; su resultado no está confirmado.';
@@ -218,6 +167,7 @@ export class DemoPage {
     if (this.waitingForLeader) this.chaosMessage = 'Medición interrumpida al salir. Consulte la topología antes de continuar.';
     this.waitingForLeader = false;
     this.killStartedAt = null;
+    this.failoverAttempt = null;
   }
 
   async killLeader(): Promise<void> {
@@ -248,6 +198,10 @@ export class DemoPage {
       this.revivedTarget = '';
       this.failoverMs = null;
       this.observedFailoverMs = null;
+      this.serverFailoverMs = null;
+      this.viewFailoverMs = null;
+      this.failoverLeaderId = null;
+      this.failoverAttempt = { nodeId: leader.nodeId, epoch: leader.epoch, at: Date.now() };
       this.elapsedMs = 0;
       this.chaosMessage = '';
       this.killAccepted = false;
@@ -261,6 +215,7 @@ export class DemoPage {
           this.finishFailover();
         },
         error: error => {
+          this.failoverAttempt = null;
           this.waitingForLeader = false;
           this.killStartedAt = null;
           if (error instanceof HttpErrorResponse && [400, 401, 403].includes(error.status)) this.killedTarget = '';
@@ -285,6 +240,7 @@ export class DemoPage {
       this.killStartedAt = null;
       this.chaosMessage = 'Medición interrumpida al solicitar la recuperación del contenedor.';
     }
+    this.failoverAttempt = null;
     this.ops.chaos({ action: 'start', target }, this.chaosToken.trim()).pipe(
       takeUntil(this.leave$), takeUntilDestroyed(this.destroyRef), finalize(() => { this.chaosBusy = false; })
     ).subscribe({
@@ -325,25 +281,30 @@ export class DemoPage {
     this.lastUpdated = new Date();
     this.topologyError = '';
     const leader = this.leader;
-    if (this.waitingForLeader && this.killStartedAt !== null && this.observedFailoverMs === null &&
-      leader && leader.nodeId !== this.killedTarget && leader.epoch !== null &&
+    if (this.failoverAttempt && this.killStartedAt !== null && this.observedFailoverMs === null &&
+      leader && leader.nodeId !== this.failoverAttempt.nodeId && leader.epoch !== null &&
+      (this.failoverLeaderId === null || leader.nodeId === this.failoverLeaderId) &&
       (this.killedEpoch === null || leader.epoch > this.killedEpoch)) {
       this.observedFailoverMs = performance.now() - this.killStartedAt;
+      this.failoverLeaderId = leader.nodeId;
       this.finishFailover();
     }
     const revived = this.instance(this.revivedTarget);
     if (this.killedTarget && revived?.healthy && revived.role === 'follower') {
-      this.chaosMessage = `${revived.nodeId} volvió como SEGUIDOR · epoch ${revived.epoch ?? '—'}.`;
+      this.chaosMessage = `${revived.nodeId} volvió como SEGUIDOR · epoch ${this.formatNumber(revived.epoch)}.`;
       this.killedTarget = '';
     }
   }
 
   private finishFailover(): void {
-    if (!this.killAccepted || this.observedFailoverMs === null) return;
-    this.failoverMs = this.observedFailoverMs;
+    if (!this.killAccepted || (this.serverFailoverMs === null && this.observedFailoverMs === null)) return;
+    this.viewFailoverMs = this.observedFailoverMs;
+    this.failoverMs = this.serverFailoverMs ?? this.observedFailoverMs;
+    if (this.failoverMs === null) return;
     this.elapsedMs = this.failoverMs;
     this.waitingForLeader = false;
-    this.killStartedAt = null;
+    // Keep the start until topology confirms, even when SSE arrives first.
+    if (this.observedFailoverMs !== null) this.killStartedAt = null;
   }
 
   private isAuthError(error: unknown): boolean {

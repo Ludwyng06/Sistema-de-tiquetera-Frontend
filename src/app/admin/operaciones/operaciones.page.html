@@ -54,7 +54,7 @@
     </section>
 
     <div class="details-grid">
-      <app-ops-timeline [entries]="entries"></app-ops-timeline>
+      <app-ops-timeline [entries]="entries" (clearTimeline)="entries = []"></app-ops-timeline>
       <app-ops-invariants [result]="invariants" [loading]="invariantLoading" [error]="invariantError"
         [checkedAt]="invariantCheckedAt" (verify)="verifyInvariants()"></app-ops-invariants>
     </div>

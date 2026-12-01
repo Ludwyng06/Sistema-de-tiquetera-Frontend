@@ -14,26 +14,6 @@
       <p>Recuperación de caja, consumo concurrente de tickets y carga medida con 1.000 usuarios.</p>
     </header>
 
-    <section class="demo-section architecture" aria-labelledby="architecture-title">
-      <p class="eyebrow">00 · ARQUITECTURA</p>
-      <h2 id="architecture-title">Modelo C4</h2>
-      <ion-segment class="c4-tabs" [scrollable]="true" [value]="selectedC4.id" (ionChange)="selectC4($event.detail.value)" aria-label="Nivel del modelo C4">
-        <ion-segment-button *ngFor="let view of c4Views" [value]="view.id">
-          <ion-label>{{ view.label }}</ion-label>
-        </ion-segment-button>
-      </ion-segment>
-      <h3 class="c4-title">{{ selectedC4.title }}</h3>
-      <p>{{ selectedC4.description }}</p>
-      <div class="actions c4-actions">
-        <ion-button (click)="c4ViewerOpen = true">Pantalla completa</ion-button>
-        <ion-button fill="outline" [href]="c4Source" target="_blank" rel="noopener noreferrer">Abrir en pestaña nueva</ion-button>
-      </div>
-      <p class="muted c4-hint">Deslice el diagrama horizontalmente en móvil. Abra el visor para ampliar el texto.</p>
-      <div class="c4-preview" tabindex="0" role="region" [attr.aria-label]="'Diagrama: ' + selectedC4.title + '. Desplazamiento horizontal disponible.'">
-        <img [src]="c4Source" [alt]="'Modelo C4: ' + selectedC4.title" />
-      </div>
-    </section>
-
     <section class="demo-section" aria-labelledby="failover-title">
       <p class="eyebrow">01 · EN VIVO</p>
       <h2 id="failover-title">Failover de caja</h2>
@@ -45,7 +25,7 @@
           <ng-container *ngIf="instance(node) as caja; else noData">
             <strong class="role">{{ caja.role === 'leader' ? 'LÍDER' : caja.role === 'follower' ? 'SEGUIDOR' : 'RÉPLICA' }}</strong>
             <p [class.good]="caja.healthy" [class.bad]="!caja.healthy">{{ caja.healthy ? '● En línea' : '● Sin respuesta / caído' }}</p>
-            <p>Epoch <strong>{{ caja.epoch ?? '—' }}</strong></p>
+            <p>Epoch <strong>{{ formatNumber(caja.epoch) }}</strong></p>
           </ng-container>
           <ng-template #noData><p>Sin datos de esta instancia.</p></ng-template>
         </article>
@@ -70,14 +50,17 @@
       <div class="stopwatch" *ngIf="waitingForLeader || failoverMs !== null">
         <p *ngIf="waitingForLeader">Esperando un nuevo líder</p>
         <strong *ngIf="waitingForLeader">{{ seconds(elapsedMs) }} s</strong>
-        <strong *ngIf="!waitingForLeader && failoverMs !== null" class="good" role="status">Nuevo líder en {{ seconds(failoverMs) }} s</strong>
-        <p>Tiempo desde el envío de kill hasta la confirmación en topología · resolución de sondeo: 1 s.</p>
+        <strong *ngIf="!waitingForLeader && failoverMs !== null" class="good" role="status">{{ serverFailoverMs !== null ? 'Nuevo líder en' : 'Nuevo líder confirmado en la vista en' }} {{ seconds(failoverMs) }} s</strong>
+        <p *ngIf="!waitingForLeader && serverFailoverMs !== null" class="measurement-note">Tiempo medido por el servidor · evento SSE leader_changed.</p>
+        <p *ngIf="!waitingForLeader && viewFailoverMs !== null" class="measurement-note">Confirmado en la vista en {{ seconds(viewFailoverMs) }} s (sondeo de 1 s).</p>
+        <p *ngIf="!waitingForLeader && serverFailoverMs !== null && viewFailoverMs === null" class="measurement-note">Esperando confirmación en la vista (sondeo de 1 s).</p>
+        <p *ngIf="!waitingForLeader && serverFailoverMs === null" class="measurement-note">Tiempo de la vista desde el envío de kill; no se recibió una duración del servidor.</p>
         <p *ngIf="waitingForLeader && elapsedMs > 30000" class="warning">Aún no hay un nuevo líder confirmado. Revise el estado de caja y del gateway.</p>
       </div>
       <div class="timeline">
         <p>SSE: {{ streamStatus }}</p>
         <p *ngIf="streamError" class="feedback error" role="alert">{{ streamError }}</p>
-        <app-ops-timeline [entries]="entries"></app-ops-timeline>
+        <app-ops-timeline [entries]="entries" (clearTimeline)="entries = []"></app-ops-timeline>
       </div>
     </section>
 
@@ -89,12 +72,12 @@
       <form (ngSubmit)="launchExperiment()" class="experiment-form" [attr.aria-busy]="experimentBusy">
         <div class="field">
           <label for="demo-attempts">Intentos simultáneos</label>
-          <input id="demo-attempts" name="intentos" type="number" inputmode="numeric" min="1" max="2000" step="1" required [(ngModel)]="intentos" [disabled]="experimentBusy" />
+          <input id="demo-attempts" name="intentos" type="number" lang="es-CO" inputmode="numeric" min="1" max="2000" step="1" required [(ngModel)]="intentos" [disabled]="experimentBusy" />
           <small>De 1 a 2.000</small>
         </div>
         <div class="field">
           <label for="demo-tickets">Tickets iniciales</label>
-          <input id="demo-tickets" name="tickets" type="number" inputmode="numeric" min="1" max="500" step="1" required [(ngModel)]="tickets" [disabled]="experimentBusy" />
+          <input id="demo-tickets" name="tickets" type="number" lang="es-CO" inputmode="numeric" min="1" max="500" step="1" required [(ngModel)]="tickets" [disabled]="experimentBusy" />
           <small>De 1 a 500</small>
         </div>
         <ion-button type="submit" [disabled]="experimentBusy || !validExperiment || !chaosToken.trim()">
@@ -107,16 +90,16 @@
       <p *ngIf="experimentBusy" role="status">Esperando todos los consumos concurrentes, el saldo final y las invariantes…</p>
       <p *ngIf="experimentError" class="feedback error" role="alert">{{ experimentError }}</p>
       <div *ngIf="result as measured" class="results">
-        <p class="muted">Tiquetera: <code>{{ measured.tiqueteraId }}</code> · {{ measured.intentos }} intentos · {{ measured.tickets }} tickets iniciales</p>
+        <p class="muted">Tiquetera: <code>{{ measured.tiqueteraId }}</code> · {{ formatNumber(measured.intentos) }} intentos · {{ formatNumber(measured.tickets) }} tickets iniciales</p>
         <div class="metrics-grid">
-          <article><span>Aprobados</span><strong class="good">{{ measured.aprobados }}</strong></article>
-          <article><span>Rechazados 409</span><strong class="warning">{{ measured.rechazados }}</strong></article>
-          <article><span>Otros</span><strong [class.bad]="otherCount > 0">{{ otherCount }}</strong></article>
-          <article><span>Saldo final</span><strong [class.bad]="measured.saldoFinal !== 0">{{ measured.saldoFinal }}</strong></article>
+          <article><span>Aprobados</span><strong class="good">{{ formatNumber(measured.aprobados) }}</strong></article>
+          <article><span>Rechazados 409</span><strong class="warning">{{ formatNumber(measured.rechazados) }}</strong></article>
+          <article><span>Otros</span><strong [class.bad]="otherCount > 0">{{ formatNumber(otherCount) }}</strong></article>
+          <article><span>Saldo final</span><strong [class.bad]="measured.saldoFinal !== 0">{{ formatNumber(measured.saldoFinal) }}</strong></article>
           <article><span>Duración</span><strong>{{ seconds(measured.duracionMs) }} <small>s</small></strong></article>
-          <article><span>p95</span><strong>{{ measured.p95Ms | number:'1.0-1' }} <small>ms</small></strong></article>
+          <article><span>p95</span><strong>{{ formatNumber(measured.p95Ms) }} <small>ms</small></strong></article>
         </div>
-        <p *ngFor="let status of measured.otros | keyvalue" class="bad">Estado {{ status.key }}: {{ status.value }}</p>
+        <p *ngFor="let status of measured.otros | keyvalue" class="bad">Estado {{ status.key }}: {{ formatNumber(status.value) }}</p>
         <p class="invariants" [class.good]="measured.invariantes.ok === true" [class.bad]="measured.invariantes.ok === false" [class.warning]="measured.invariantes.ok === null">{{ measured.invariantes.ok === true ? 'Invariantes OK' : measured.invariantes.ok === false ? 'Invariantes FALLA' : 'Invariantes no verificables (caja no disponible)' }}</p>
         <p *ngIf="measured.invariantes.detalle">{{ measured.invariantes.detalle }}</p>
         <p class="verdict" [class.good]="correctResult" [class.bad]="!correctResult" role="status">{{ correctResult ? 'CORRECTO: nunca se gastó un ticket de más' : 'FALLA' }}</p>
@@ -133,34 +116,9 @@
         <article><span>Peticiones</span><strong>80.165</strong></article>
         <article><span>Órdenes confirmadas</span><strong>3.811</strong></article>
         <article><span>Errores 5xx</span><strong class="good">0</strong></article>
-        <article><span>Respuestas inesperadas</span><strong class="good">0</strong></article>
+        <article><span>Órdenes inesperadas</span><strong class="good">0</strong></article>
         <article><span>p95</span><strong>126 <small>ms</small></strong></article>
       </div>
     </section>
   </main>
 </ion-content>
-
-<ion-modal class="c4-modal" [isOpen]="c4ViewerOpen" (didPresent)="fitC4()" (didDismiss)="c4ViewerOpen = false; fitC4()" aria-label="Visor de arquitectura C4">
-  <ng-template>
-    <div class="c4-viewer">
-      <header class="c4-viewer-header">
-        <h2>{{ selectedC4.title }}</h2>
-        <ion-button fill="outline" (click)="c4ViewerOpen = false">Cerrar</ion-button>
-      </header>
-      <div class="c4-controls" role="group" aria-label="Controles del diagrama">
-        <ion-button fill="outline" (click)="zoomC4(1 / 1.25)" [disabled]="c4Zoom <= 1" aria-label="Reducir zoom">−</ion-button>
-        <output aria-live="polite">{{ c4Zoom * 100 | number:'1.0-0' }} %</output>
-        <ion-button fill="outline" (click)="zoomC4(1.25)" [disabled]="c4Zoom >= 8" aria-label="Ampliar zoom">+</ion-button>
-        <ion-button fill="outline" (click)="fitC4()">Ajustar</ion-button>
-        <ion-button fill="outline" [href]="c4Source" target="_blank" rel="noopener noreferrer">Abrir en pestaña nueva</ion-button>
-      </div>
-      <p id="c4-viewer-help" class="c4-viewer-help">Use + / − o la rueda para ampliar; arrastre para moverse. Ajustar restablece la vista completa.</p>
-      <div class="c4-viewport" tabindex="0" role="region" aria-label="Diagrama ampliable" aria-describedby="c4-viewer-help"
-        (wheel)="wheelC4($event)" (pointerdown)="startC4Pan($event)" (pointermove)="moveC4Pan($event)"
-        (pointerup)="endC4Pan($event)" (pointercancel)="endC4Pan($event)" (lostpointercapture)="endC4Pan($event)"
-        (keydown.+)="zoomC4(1.25)" (keydown.-)="zoomC4(1 / 1.25)" (keydown.0)="fitC4()">
-        <img [src]="c4Source" [alt]="'Modelo C4: ' + selectedC4.title" [style.transform]="c4Transform" draggable="false" />
-      </div>
-    </div>
-  </ng-template>
-</ion-modal>

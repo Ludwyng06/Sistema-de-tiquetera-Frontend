@@ -59,23 +59,5 @@ code { overflow-wrap: anywhere; color: inherit; }
 
 @include dark-theme.page;
 
-.architecture { min-width: 0; }
-.c4-tabs { max-width: 100%; --background: #222428; }
-.c4-tabs ion-segment-button { --color: #ced0d5; --color-checked: #fff; --indicator-color: #5260ff; min-height: 48px; text-transform: none; }
-.c4-title { margin: 24px 0 8px; }
-.c4-hint { font-size: .9rem; }
-.c4-preview { box-sizing: border-box; width: 100%; max-width: 100%; overflow-x: auto; background: #fff; border: 1px solid #b7bdc9; border-radius: 10px; padding: 16px; }
-.c4-preview img { display: block; width: 100%; min-width: 1000px; max-width: none; height: auto; }
-.c4-preview:focus-visible, .c4-viewport:focus-visible { outline: 3px solid #8293ff; outline-offset: 2px; }
-.c4-modal { --width: 100%; --height: 100%; --max-width: 100%; --max-height: 100%; --border-radius: 0; --background: #222428; }
-.c4-viewer { box-sizing: border-box; display: flex; flex-direction: column; height: 100%; min-height: 0; background: #222428; color: #fff; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
-.c4-viewer-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.c4-viewer-header h2 { margin: 0; font-size: clamp(1.1rem, 3vw, 1.6rem); }
-.c4-viewer-header ion-button { flex-shrink: 0; }
-.c4-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.c4-controls ion-button[fill="outline"] { --background: transparent; --background-hover: #202c43; --background-activated: #202c43; --color: #a8c7ff; --color-hover: #a8c7ff; --color-activated: #a8c7ff; --border-color: #4c8dff; }
-.c4-controls output { min-width: 62px; text-align: center; font-variant-numeric: tabular-nums; }
-.c4-viewer-help { color: #ced0d5; font-size: .85rem; margin: 8px 0 12px; }
-.c4-viewport { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #fff; border: 1px solid #b7bdc9; border-radius: 8px; touch-action: none; cursor: grab; }
-.c4-viewport:active { cursor: grabbing; }
-.c4-viewport img { display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; transform-origin: center; pointer-events: none; user-select: none; }
+
+.stopwatch .measurement-note { font-size: .9rem; }
